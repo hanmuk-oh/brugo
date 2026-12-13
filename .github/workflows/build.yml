@@ -16,7 +16,8 @@ jobs:
     runs-on: ubuntu-latest
     env:
       CGO_ENABLED: '0'
-      PKGS: ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui
+      PKGS: ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
+      BRUGO_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
     steps:
       - uses: actions/checkout@v7
 

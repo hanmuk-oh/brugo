@@ -22,6 +22,10 @@ type modal struct {
 	ok    func(string) tea.Cmd
 	// tab, if set, changes what is being asked for and returns the new title.
 	tab func() string
+	// yes names the confirming button of a question, and turns the other into Cancel;
+	// no, if set, is told when the answer is not yes.
+	yes string
+	no  func()
 }
 
 type menuItem struct {
@@ -36,7 +40,11 @@ type editedMsg struct {
 
 func (m *Model) Init() tea.Cmd {
 	go m.watchUsage()
-	return tea.Batch(m.listen(), m.watch())
+	var look tea.Cmd
+	if m.checkUpdates {
+		look = lookForUpdate
+	}
+	return tea.Batch(m.listen(), m.watch(), look)
 }
 
 func (m *Model) prompt(title, value string, ok func(string)) tea.Cmd {
@@ -247,6 +255,12 @@ func (m *Model) handle(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case doneMsg:
 		m.finish(msg)
 		return m, m.listen()
+	case latestMsg:
+		m.offerUpdate(msg)
+		return m, nil
+	case updatedMsg:
+		m.updated(msg)
+		return m, nil
 	case postMsg:
 		return m, tea.Batch(msg.f(), m.listen())
 	case filesMsg:
@@ -333,6 +347,9 @@ func (m *Model) closeModal(yes bool, value string) tea.Cmd {
 	md := m.modal
 	m.modal = nil
 	if !yes {
+		if md.no != nil {
+			md.no()
+		}
 		return nil
 	}
 	if md.menu != nil {

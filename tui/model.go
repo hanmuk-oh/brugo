@@ -74,14 +74,15 @@ type Model struct {
 	logs    map[string]string
 	events  chan tea.Msg
 
-	modal     *modal
-	drop      *dropdown
-	pal       *palette
-	screen    screen
-	seen      string     // signature of the files as last looked at
-	dock      *devScreen // the dev tools under the request, if open
-	dockFocus bool       // it takes the keys
-	runState  taskState  // runner, response history
+	modal        *modal
+	checkUpdates bool
+	drop         *dropdown
+	pal          *palette
+	screen       screen
+	seen         string     // signature of the files as last looked at
+	dock         *devScreen // the dev tools under the request, if open
+	dockFocus    bool       // it takes the keys
+	runState     taskState  // runner, response history
 
 	pane     *settingsPane // settings shown instead of the request; nil: the request
 	settings map[string]*settingsPane

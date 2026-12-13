@@ -19,6 +19,20 @@ go install github.com/hanmuk-oh/brugo/cmd/brugo-tui@latest
 
 That installs `brugo-tui` in `$(go env GOPATH)/bin`.
 
+## Update
+
+When a newer release exists, brugo says so at start and offers **Update** or **Cancel**. Nothing
+is replaced unless you choose Update; after Cancel it does not ask about that version again. You can
+also update from the shell:
+
+```sh
+brugo-tui update
+brugo-tui --version
+```
+
+The download is checked against the release's `SHA256SUMS`. Set `BRUGO_NO_UPDATE_CHECK=1` to stop
+brugo looking for releases.
+
 ## Build
 
 Needs Go 1.26 or later. No C compiler.
@@ -100,14 +114,10 @@ palette). The implicit grant is not supported.
 ## Limitations
 
 - gRPC requests can't be sent.
-- Digest, NTLM, AWS v4, WSSE, OAuth 1 and Akamai EdgeGrid auth are not supported by the built-in
-  engine.
+- Digest, NTLM, AWS v4, WSSE, OAuth 1 and Akamai EdgeGrid auth are not supported.
 - Scripts can't `require` arbitrary npm packages.
 - The Runner has no iteration data files.
 - Git features need `git` on `PATH`.
-
-`BRUGO_ENGINE=node` runs requests through the installed `@usebruno/cli` instead of the built-in
-engine. It needs Node and `bru`.
 
 ## Settings and data
 
@@ -125,8 +135,7 @@ brugo keeps its own settings, separate from the Bruno app's, in `~/.config/brugo
 | `BRUGO_CONFIG_DIR` | settings folder |
 | `BRUGO_WORKSPACE` | Bruno workspace that provides the global environments |
 | `BRUGO_BROWSER` | program that opens the OAuth 2.0 sign-in page |
-| `BRUGO_ENGINE` | `node` to use `@usebruno/cli` |
-| `BRU_BIN`, `BRU_CLI_DIR`, `BRU_NODE` | where to find `bru`, `@usebruno/cli` and `node` |
+| `BRUGO_NO_UPDATE_CHECK` | don't look for newer releases at start |
 | `BRUGO_DEBUG` | log engine start and stop to stderr |
 
 ## Sample collection

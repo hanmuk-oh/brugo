@@ -9,12 +9,13 @@ tui:
 	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o brugo-tui ./cmd/brugo-tui
 
 # The terminal version for every platform, in dist/.
+# A release sets BRUGO_VERSION to its tag, which `brugo-tui update` compares with.
 .PHONY: tui-all
 tui-all:
 	@for t in linux/amd64 linux/arm64 windows/amd64 darwin/arm64 darwin/amd64; do \
 		os=$${t%/*}; arch=$${t#*/}; ext=; [ $$os = windows ] && ext=.exe; \
 		echo dist/brugo-tui-$$os-$$arch$$ext; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS)" -o dist/brugo-tui-$$os-$$arch$$ext ./cmd/brugo-tui || exit 1; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS) -X github.com/hanmuk-oh/brugo/update.Version=$(BRUGO_VERSION)" -o dist/brugo-tui-$$os-$$arch$$ext ./cmd/brugo-tui || exit 1; \
 	done
 	cp LICENSE dist/
 	sh tools/notices.sh > dist/THIRD-PARTY-NOTICES.txt
@@ -37,8 +38,8 @@ run: build
 	./brugo examples/sample-api
 
 test:
-	go vet ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui
-	go test ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui
+	go vet ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
+	go test ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
 	cd gui && go vet -tags $(TAGS) ./... && go test -tags $(TAGS) ./... github.com/go-text/typesetting/font
 
 # Renders the UI offscreen after running the sample collection (mock server must be up).

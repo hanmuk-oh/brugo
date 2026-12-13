@@ -400,6 +400,8 @@ func (m *Model) dialog() string {
 	case md.input:
 		out = append(out, m.modalInput.View(), "",
 			m.z.Mark("ok", button.Render("OK ⏎"))+" "+m.z.Mark("cancel", button.Render("Cancel Esc")))
+	case md.yes != "":
+		out = append(out, m.z.Mark("ok", button.Render(md.yes+" ⏎"))+" "+m.z.Mark("cancel", button.Render("Cancel Esc")))
 	default:
 		out = append(out, m.z.Mark("ok", button.Render("Yes (y)"))+" "+m.z.Mark("cancel", button.Render("No (n)")))
 	}

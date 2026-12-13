@@ -26,10 +26,12 @@ type Config struct {
 	Parallel    map[string][]string `json:"runnerParallel,omitempty"`
 	Concurrency int                 `json:"runnerConcurrency,omitempty"`
 
-	Collections []string    `json:"collections,omitempty"` // listed in the sidebar when no workspace is active
-	Workspaces  []string    `json:"workspaces,omitempty"`  // workspace folders brugo knows
-	Zoom        float64     `json:"zoom,omitempty"`        // of the whole window; 0 = 100%
-	Prefs       Preferences `json:"preferences"`
+	Collections []string `json:"collections,omitempty"` // listed in the sidebar when no workspace is active
+	Workspaces  []string `json:"workspaces,omitempty"`  // workspace folders brugo knows
+	Zoom        float64  `json:"zoom,omitempty"`        // of the whole window; 0 = 100%
+	// SkippedUpdate is the release brugo-tui was told not to offer again.
+	SkippedUpdate string      `json:"skippedUpdate,omitempty"`
+	Prefs         Preferences `json:"preferences"`
 }
 
 // Dir is $BRUGO_CONFIG_DIR, else brugo under the user's config directory
