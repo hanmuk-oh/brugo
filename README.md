@@ -72,6 +72,29 @@ not been tried. The Windows app is new.
 Everything can be clicked. In the tree and the response a plain letter is enough; `?` lists every
 key. While brugo has the mouse, hold `Shift` to select text the terminal's way.
 
+## Run without a screen (CI)
+
+```sh
+brugo-tui run ./collection --env ci --env-var token=$TOKEN \
+  --reporter-junit results.xml --reporter-html report.html
+```
+
+It exits with 0 when everything passed, 1 when a request, test or assertion failed, and 2 when the
+run could not be made. Paths may name folders (`-r` for their subfolders) or single requests;
+`brugo-tui run --help` lists the rest: tags, bail, delay, iterations and TLS.
+
+Secret values are not stored in a collection, so give them with `--env-var`. The console output and
+both reports mask them, along with what else looks like a credential.
+
+```yaml
+# GitHub Actions
+- uses: actions/setup-go@v7
+  with:
+    go-version: stable
+- run: go install github.com/hanmuk-oh/brugo/cmd/brugo-tui@latest
+- run: brugo-tui run ./api-tests --env ci --env-var token=${{ secrets.API_TOKEN }} --reporter-junit results.xml
+```
+
 ## Features
 
 - **Requests:** HTTP, GraphQL (schema loading, docs and completion) and WebSocket. Params, headers,

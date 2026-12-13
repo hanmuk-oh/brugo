@@ -18,6 +18,8 @@ type Plan struct {
 	Iterations int // the fallback engine runs one
 	StopOnFail bool
 	Prompts    map[string]string // answers for the `{{?name}}` variables
+	EnvVars    map[string]string // override the environment's
+	Quiet      bool              // no line per request in PlanDone.Log
 	// Parallel lists the folders (collection-relative, "" = the collection) whose requests and
 	// subfolders all start together; every other folder runs them in order. Paths should be
 	// Arrange'd. The fallback engine runs everything in order.
@@ -142,6 +144,12 @@ func (e *Engine) RunPlan(p Plan, step func(Step), done func(PlanDone)) Canceler 
 		}}
 		if p.Prompts != nil {
 			msg["prompts"] = p.Prompts
+		}
+		if p.EnvVars != nil {
+			msg["envVars"] = p.EnvVars
+		}
+		if p.Quiet {
+			msg["quiet"] = true
 		}
 		sc.call(msg,
 			func(r reply) {

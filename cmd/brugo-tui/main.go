@@ -10,6 +10,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/hanmuk-oh/brugo/internal/cli"
 	"github.com/hanmuk-oh/brugo/internal/config"
 	"github.com/hanmuk-oh/brugo/internal/runner"
 	"github.com/hanmuk-oh/brugo/internal/tui"
@@ -17,6 +18,10 @@ import (
 )
 
 func main() {
+	if len(os.Args) > 1 && os.Args[1] == "run" { // a collection of that name is ./run
+		limitMemory()
+		os.Exit(cli.Run(os.Args[2:], os.Stdout, os.Stderr))
+	}
 	if len(os.Args) > 2 || len(os.Args) == 2 && (os.Args[1] == "-h" || os.Args[1] == "--help") {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
@@ -39,9 +44,7 @@ func main() {
 	if len(os.Args) == 2 {
 		dir = os.Args[1]
 	}
-	if os.Getenv("GOMEMLIMIT") == "" {
-		debug.SetMemoryLimit(160 << 20)
-	}
+	limitMemory()
 	engine := runner.NewEngine()
 	defer engine.Close()
 	m, err := tui.New(engine, config.Load(config.Dir()), dir)
@@ -58,7 +61,14 @@ func main() {
 	}
 }
 
+func limitMemory() {
+	if os.Getenv("GOMEMLIMIT") == "" {
+		debug.SetMemoryLimit(160 << 20)
+	}
+}
+
 const usage = `usage: brugo-tui [COLLECTION_DIR]
+       brugo-tui run ...     run requests without a screen (brugo-tui run --help)
        brugo-tui update      replace brugo-tui with the latest release
        brugo-tui --version`
 

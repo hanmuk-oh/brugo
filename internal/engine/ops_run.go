@@ -56,6 +56,7 @@ type rnRun struct {
 	prefs   rnPrefs
 	jar     *httpx.Jar
 	prompts map[string]string
+	quiet   bool
 	iter    int
 	total   int // iterations of a plan that runs several
 
@@ -75,9 +76,11 @@ func (l *rnLog) add(level, text string) {
 		text = "[" + l.name + "] " + text
 	}
 	l.r.logMu.Lock()
-	if l.name != "" {
+	switch {
+	case level == "engine" && l.r.quiet:
+	case l.name != "":
 		l.lines = append(l.lines, text)
-	} else {
+	default:
 		l.r.log = append(l.r.log, text)
 	}
 	l.r.logMu.Unlock()
@@ -326,6 +329,23 @@ func (r *rnRun) fill(m *rnMerged) {
 	m.folderVars, m.vars = rnRewrite(m.folderVars, r.answer), rnRewrite(m.vars, r.answer)
 }
 
+// override sets environment variables from outside. They are kept like secrets: a script that
+// writes the environment leaves their values out of the file.
+func (r *rnRun) override(vars map[string]string) {
+	if len(vars) == 0 {
+		return
+	}
+	r.s.mu.Lock()
+	defer r.s.mu.Unlock()
+	e := &r.st.env
+	if e.secret == nil {
+		e.secret = map[string]bool{}
+	}
+	for name, value := range vars {
+		e.vars[name], e.secret[name] = value, true
+	}
+}
+
 // ---- run ----
 
 type rnDraft struct {
@@ -364,6 +384,10 @@ type rnRunMsg struct {
 	Draft     *rnDraft          `json:"draft"`
 	Plan      *rnPlan           `json:"plan"`
 	Prompts   map[string]string `json:"prompts"`
+	// EnvVars override the environment for as long as the process lasts (run --env-var).
+	EnvVars map[string]string `json:"envVars"`
+	// Quiet leaves the engine's line per request out of the log.
+	Quiet bool `json:"quiet"`
 }
 
 // nodes are the requests a run command names, in order.
@@ -445,7 +469,8 @@ func rnDoRun(s *Session, c *Call) (map[string]any, error) {
 	if err != nil {
 		return done(nil, err)
 	}
-	r.prompts = m.Prompts
+	r.prompts, r.quiet = m.Prompts, m.Quiet
+	r.override(m.EnvVars)
 	top := &rnLog{r: r}
 	for _, w := range r.col.warnings {
 		top.add("warn", w)

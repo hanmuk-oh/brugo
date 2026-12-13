@@ -52,6 +52,9 @@ func newMasker(secrets []string) masker {
 	return masker{strings.NewReplacer(pairs...)}
 }
 
+// Mask blots out of a text the values in secrets and whatever looks like a credential.
+func Mask(secrets []string) func(string) string { return newMasker(secrets).text }
+
 // text masks known values and whatever looks like a credential where it stands.
 func (m masker) text(s string) string {
 	if s == "" {
