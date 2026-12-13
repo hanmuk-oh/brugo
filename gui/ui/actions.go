@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/hanmuk-oh/brugo/collection"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/collection"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // What can be done with a whole collection: rename, clone, remove, delete, import, export and

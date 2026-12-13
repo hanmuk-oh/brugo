@@ -6,8 +6,8 @@ import (
 	"gioui.org/unit"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Themes and font sizes. The colours are the package variables every screen draws with, so

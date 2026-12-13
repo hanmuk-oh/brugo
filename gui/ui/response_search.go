@@ -18,7 +18,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Search in the response body. A body small enough for the editor is one "line" of text;

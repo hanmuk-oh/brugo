@@ -39,4 +39,4 @@ sort -u "$list" | while read -r module version dir; do
 	fi
 done
 
-cat convert/LICENSES-bundled.txt
+cat internal/convert/LICENSES-bundled.txt

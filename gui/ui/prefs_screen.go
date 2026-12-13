@@ -14,7 +14,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/internal/config"
 )
 
 // The Preferences screen. Changes apply and are saved as they are made.

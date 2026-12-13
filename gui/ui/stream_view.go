@@ -19,7 +19,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // The page of a WebSocket or gRPC request: the request line, the editor and the live log.

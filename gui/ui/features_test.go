@@ -19,7 +19,7 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // saveAll saves the current page and waits for the write.

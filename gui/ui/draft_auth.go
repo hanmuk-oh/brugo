@@ -2,7 +2,7 @@ package ui
 
 import (
 	"encoding/json"
-	"github.com/hanmuk-oh/brugo/gitdiff"
+	"github.com/hanmuk-oh/brugo/internal/gitdiff"
 	"slices"
 	"strconv"
 	"strings"

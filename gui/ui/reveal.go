@@ -5,7 +5,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	"github.com/hanmuk-oh/brugo/desktop"
+	"github.com/hanmuk-oh/brugo/internal/desktop"
 )
 
 // Showing a request's file or a collection's folder in the system's file manager.

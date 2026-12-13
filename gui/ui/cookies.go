@@ -11,7 +11,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // The cookie manager. It shows and edits the engine's own jar, the one requests are sent from.

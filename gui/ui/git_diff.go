@@ -19,8 +19,8 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/gitdiff"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/gitdiff"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 const vertical = layout.Vertical

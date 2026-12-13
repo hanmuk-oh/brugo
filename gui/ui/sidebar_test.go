@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/hanmuk-oh/brugo/codegen"
+	"github.com/hanmuk-oh/brugo/internal/codegen"
 	"os"
 	"path/filepath"
 	"testing"
@@ -10,7 +10,7 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/io/pointer"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // liveHarness opens a fresh collection on the real engine.

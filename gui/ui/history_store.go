@@ -14,7 +14,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Response history on disk, under brugo's settings folder and never in a collection:

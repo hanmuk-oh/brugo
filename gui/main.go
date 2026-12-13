@@ -19,9 +19,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/hanmuk-oh/brugo/config"
 	"github.com/hanmuk-oh/brugo/gui/ui"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // preferWSLGPU makes Mesa render through the WSL GPU (d3d12) instead of the llvmpipe CPU

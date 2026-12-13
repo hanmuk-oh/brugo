@@ -2,7 +2,7 @@ package ui
 
 import (
 	"fmt"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 	"image"
 	"slices"
 	"strconv"

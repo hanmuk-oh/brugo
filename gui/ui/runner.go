@@ -13,8 +13,8 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/collection"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/collection"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // The Runner screen: pick the requests of a folder (or the collection), run them as `bru run`

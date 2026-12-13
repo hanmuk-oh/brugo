@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 	"image"
 	"path"
 	"strings"
@@ -19,7 +19,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
 type treeRow struct {

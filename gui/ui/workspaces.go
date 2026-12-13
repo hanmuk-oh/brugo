@@ -9,7 +9,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
 // Workspaces are Bruno's: a folder with workspace.yml listing collections, and global

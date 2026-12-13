@@ -2,7 +2,7 @@ package ui
 
 import (
 	"fmt"
-	"github.com/hanmuk-oh/brugo/gitdiff"
+	"github.com/hanmuk-oh/brugo/internal/gitdiff"
 	"image"
 	"image/color"
 	"os"

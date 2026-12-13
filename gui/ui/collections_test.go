@@ -17,9 +17,9 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/hanmuk-oh/brugo/collection"
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/collection"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Tests must not see, let alone change, the Bruno app's own workspace.

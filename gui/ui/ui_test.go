@@ -13,8 +13,8 @@ import (
 	"gioui.org/op"
 	"gioui.org/unit"
 
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 type harness struct {

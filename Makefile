@@ -15,7 +15,7 @@ tui-all:
 	@for t in linux/amd64 linux/arm64 windows/amd64 darwin/arm64 darwin/amd64; do \
 		os=$${t%/*}; arch=$${t#*/}; ext=; [ $$os = windows ] && ext=.exe; \
 		echo dist/brugo-tui-$$os-$$arch$$ext; \
-		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS) -X github.com/hanmuk-oh/brugo/update.Version=$(BRUGO_VERSION)" -o dist/brugo-tui-$$os-$$arch$$ext ./cmd/brugo-tui || exit 1; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS) -X github.com/hanmuk-oh/brugo/internal/update.Version=$(BRUGO_VERSION)" -o dist/brugo-tui-$$os-$$arch$$ext ./cmd/brugo-tui || exit 1; \
 	done
 	cp LICENSE dist/
 	sh tools/notices.sh > dist/THIRD-PARTY-NOTICES.txt
@@ -23,7 +23,7 @@ tui-all:
 # Rebuilds the converters built into brugo (needs Node).
 .PHONY: converters
 converters:
-	sh convert/js/build.sh
+	sh internal/convert/js/build.sh
 
 # The sample server, on http://127.0.0.1:8080. A module of its own.
 .PHONY: sample-server
@@ -43,8 +43,8 @@ run: build
 	./brugo examples/sample-api
 
 test:
-	go vet ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
-	go test ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
+	go vet ./cmd/... ./internal/...
+	go test ./cmd/... ./internal/...
 	cd examples/sample-server && go vet ./... && go test ./...
 	cd gui && go vet -tags $(TAGS) ./... && go test -tags $(TAGS) ./... github.com/go-text/typesetting/font
 

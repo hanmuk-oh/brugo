@@ -15,7 +15,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // The response panel's second row (view and actions) and the views the body editor can't do.

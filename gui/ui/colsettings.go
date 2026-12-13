@@ -2,7 +2,7 @@ package ui
 
 import (
 	"fmt"
-	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/internal/collection"
 	"slices"
 	"strconv"
 	"strings"

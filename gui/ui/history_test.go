@@ -12,8 +12,8 @@ import (
 	"gioui.org/f32"
 	"gioui.org/io/pointer"
 
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 func historyHarness(t *testing.T, dir string) *harness {

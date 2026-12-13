@@ -44,7 +44,7 @@ func TestSampleOAuth(t *testing.T) {
 		time.Sleep(50 * time.Millisecond)
 	}
 
-	fake, err := filepath.Abs(filepath.Join("..", "..", "runner", "testdata", "fake_browser.js"))
+	fake, err := filepath.Abs(filepath.Join("..", "..", "internal", "runner", "testdata", "fake_browser.js"))
 	if err != nil {
 		t.Fatal(err)
 	}

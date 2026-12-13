@@ -15,8 +15,8 @@ import (
 	"gioui.org/io/key"
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/collection"
-	"github.com/hanmuk-oh/brugo/jscomplete"
+	"github.com/hanmuk-oh/brugo/internal/collection"
+	"github.com/hanmuk-oh/brugo/internal/jscomplete"
 )
 
 const sampleBody = `{"name":"Ada","items":[{"id":1}],"content-type":"x","user":{"id":7}}`

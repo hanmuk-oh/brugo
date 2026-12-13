@@ -13,7 +13,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Response bodies live on disk: a response is written to a temporary file as it arrives, and

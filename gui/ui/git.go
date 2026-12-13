@@ -11,7 +11,7 @@ import (
 
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 type gitTab int

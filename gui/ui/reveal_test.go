@@ -6,7 +6,7 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/hanmuk-oh/brugo/desktop"
+	"github.com/hanmuk-oh/brugo/internal/desktop"
 )
 
 func TestRevealArguments(t *testing.T) {

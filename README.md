@@ -154,7 +154,7 @@ For the OAuth 2.0 authorization code requests, sign in with `kevin` / `hunter2`.
 ## Development
 
 Import and export use [Bruno's converters](https://github.com/usebruno/bruno) (MIT), built into
-brugo and run by its own JavaScript engine. `convert/js/` holds the source of that bundle;
+brugo and run by its own JavaScript engine. `internal/convert/js/` holds the source of that bundle;
 `make converters` rebuilds it (this needs Node).
 
 GitHub Actions tests and builds every push. A tag such as `v1.0.0` also makes a release with the

@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/hanmuk-oh/brugo/jscomplete"
+	"github.com/hanmuk-oh/brugo/internal/jscomplete"
 	"image"
 	"image/color"
 	"sort"

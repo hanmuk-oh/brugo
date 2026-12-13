@@ -12,7 +12,7 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // runnerHarness is a live collection with two folders, tags, a passing and a failing test.

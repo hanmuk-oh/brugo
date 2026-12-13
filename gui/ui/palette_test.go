@@ -10,7 +10,7 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/internal/config"
 )
 
 func TestCommandPalette(t *testing.T) {

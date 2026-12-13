@@ -16,9 +16,9 @@ import (
 	"gioui.org/io/pointer"
 	"gioui.org/layout"
 
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/gitdiff"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/gitdiff"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 func TestDiffLines(t *testing.T) {

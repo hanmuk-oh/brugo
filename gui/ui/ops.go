@@ -1,6 +1,6 @@
 package ui
 
-import "github.com/hanmuk-oh/brugo/collection"
+import "github.com/hanmuk-oh/brugo/internal/collection"
 
 // File operations run on the engine in the background; the reply is applied on the UI goroutine.
 

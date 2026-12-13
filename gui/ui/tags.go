@@ -9,7 +9,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
 // Request tags (`bru run --tags`).

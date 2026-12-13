@@ -9,8 +9,8 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner/wstest"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner/wstest"
 )
 
 // wait draws frames, taking background events, until ok.

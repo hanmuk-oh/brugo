@@ -10,7 +10,7 @@ import (
 	"gioui.org/f32"
 	"gioui.org/io/pointer"
 
-	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/internal/config"
 )
 
 func TestRunnerParallel(t *testing.T) {

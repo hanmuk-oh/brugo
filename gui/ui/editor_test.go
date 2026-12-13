@@ -12,7 +12,7 @@ import (
 
 	"gioui.org/io/key"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // open selects rel and waits until its editor is loaded.

@@ -8,7 +8,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/codegen"
+	"github.com/hanmuk-oh/brugo/internal/codegen"
 )
 
 // Code generation from a prepared request (what the engine would send).

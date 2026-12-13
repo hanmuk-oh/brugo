@@ -19,7 +19,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
 // The environment editor: collection environments, global (workspace) environments and the

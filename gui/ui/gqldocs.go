@@ -10,7 +10,7 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/gqlschema"
+	"github.com/hanmuk-oh/brugo/internal/gqlschema"
 )
 
 // The schema tab of a GraphQL request: fetching by introspection and browsing what it says.

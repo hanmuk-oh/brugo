@@ -9,7 +9,7 @@ import (
 	"gioui.org/layout"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Test and assertion results: a summary in the response header, the list in the Tests tab.

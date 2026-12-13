@@ -10,10 +10,10 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner"
-	"github.com/hanmuk-oh/brugo/tui"
-	"github.com/hanmuk-oh/brugo/update"
+	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/runner"
+	"github.com/hanmuk-oh/brugo/internal/tui"
+	"github.com/hanmuk-oh/brugo/internal/update"
 )
 
 func main() {

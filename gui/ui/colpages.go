@@ -10,8 +10,8 @@ import (
 	"gioui.org/widget"
 	"gioui.org/widget/material"
 
-	"github.com/hanmuk-oh/brugo/collection"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/collection"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // The pages of the collection-only settings sections.

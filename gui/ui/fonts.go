@@ -1,7 +1,7 @@
 package ui
 
 import (
-	"github.com/hanmuk-oh/brugo/desktop"
+	"github.com/hanmuk-oh/brugo/internal/desktop"
 	"os"
 	"runtime"
 

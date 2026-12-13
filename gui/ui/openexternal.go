@@ -8,8 +8,8 @@ import (
 	"gioui.org/font"
 	"gioui.org/layout"
 
-	"github.com/hanmuk-oh/brugo/desktop"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/desktop"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // Handing a response body to the program the system has for it: brugo itself only draws images.

@@ -16,7 +16,7 @@ import (
 
 	"gioui.org/widget"
 
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
 // received is a response as the engine reports it, with a JSON body of about size bytes.
