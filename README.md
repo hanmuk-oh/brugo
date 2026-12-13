@@ -95,6 +95,39 @@ both reports mask them, along with what else looks like a credential.
 - run: brugo-tui run ./api-tests --env ci --env-var token=${{ secrets.API_TOKEN }} --reporter-junit results.xml
 ```
 
+## Performance
+
+Compared with Bruno 4.4.0 on the same Windows PC (i7-11700, 48 GB) in December 2026, with a
+generated collection of 2,400 requests, each with one assertion and one test script (4,800 checks),
+sent to a server on the same machine.
+
+| Command line | brugo | Bruno CLI | Bruno CLI, developer sandbox |
+| --- | --- | --- | --- |
+| Run 2,400 requests | 9.4 s | 193–197 s | 11.4 s |
+| Peak memory for that run | 56 MB | 246 MB | 447 MB |
+| Run one request, start to exit | 0.12 s | 1.46 s | not measured |
+| Peak memory for one request | 28 MB | 195 MB | not measured |
+
+| Desktop app, the collection open | brugo | Bruno |
+| --- | --- | --- |
+| Memory at rest | 40 MB | 450 MB |
+| Until the window appears | 0.4 s | 2.2 s |
+| From start until the collection is usable | 0.8 s | about 3 s to start, 3.3 s to open |
+| Processes | 1 | 4 |
+
+What these numbers do and don't say:
+
+- Most of the gap in run time is Bruno's default sandbox running test scripts. With
+  `--sandbox=developer` the two take about the same time.
+- A server on the same machine shows the largest difference. Against an API that takes a while to
+  answer, both spend most of the run waiting.
+- Desktop memory is the private working set, as Task Manager shows it, summed over the app's
+  processes. Both apps started with a new, empty profile; the figures are medians of three starts.
+- On the command line the 2,400 requests were run twice with each tool (once with the developer
+  sandbox), and the single request five times.
+- Scrolling and search were not measured, and brugo does less than Bruno (see
+  [Limitations](#limitations)).
+
 ## Features
 
 - **Requests:** HTTP, GraphQL (schema loading, docs and completion) and WebSocket. Params, headers,
