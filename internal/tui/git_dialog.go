@@ -152,7 +152,7 @@ func (s *gitScreen) askView(w, h int) string {
 			}
 			style := button
 			if b.on != nil && b.on() {
-				style = button.Background(cAccent).Foreground(lipgloss.Color("#000000"))
+				style = button.Background(cAccent).Foreground(cOnAccent)
 			}
 			put(m.z.Mark("gita:"+b.id, style.Render(label)))
 		}

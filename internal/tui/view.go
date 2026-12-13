@@ -13,18 +13,22 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
+// The colours of the desktop app's dark theme (gui/ui/theme.go), which follow the app icon.
 var (
-	cAccent color.Color = lipgloss.Color("#e5a50a")
-	cLine   color.Color = lipgloss.Color("#4a4a4a")
-	cMuted  color.Color = lipgloss.Color("#888888")
-	cOK     color.Color = lipgloss.Color("#3fb950")
-	cFail   color.Color = lipgloss.Color("#f85149")
-	cPut    color.Color = lipgloss.Color("#4493f8")
+	cAccent color.Color = lipgloss.Color("#9d72ff")
+	cLine   color.Color = lipgloss.Color("#3a365a")
+	cMuted  color.Color = lipgloss.Color("#a6a2c3")
+	cOK     color.Color = lipgloss.Color("#3fd08a")
+	cFail   color.Color = lipgloss.Color("#ff7069")
+	cPut    color.Color = lipgloss.Color("#6aadff")
+	cWarn   color.Color = lipgloss.Color("#f2c14e")
+	// text on the accent
+	cOnAccent color.Color = lipgloss.Color("#130c38")
 
 	muted  = lipgloss.NewStyle().Foreground(cMuted)
 	accent = lipgloss.NewStyle().Foreground(cAccent).Bold(true)
 	chosen = lipgloss.NewStyle().Reverse(true)
-	button = lipgloss.NewStyle().Background(lipgloss.Color("#3a3a3a")).Foreground(lipgloss.Color("#ffffff")).Padding(0, 1)
+	button = lipgloss.NewStyle().Background(lipgloss.Color("#302c54")).Foreground(lipgloss.Color("#e8e4fb")).Padding(0, 1)
 )
 
 // clean strips what a file or a server could use to drive the terminal.
@@ -40,7 +44,7 @@ func clean(s string) string {
 }
 
 func methodStyle(m string) lipgloss.Style {
-	c := cAccent
+	c := cWarn
 	switch strings.ToUpper(m) {
 	case "GET":
 		c = cOK
@@ -322,7 +326,7 @@ func (m *Model) request(l layout) string {
 	if d.dirty() {
 		save = "Save ●"
 	}
-	right := m.z.Mark("send", button.Background(cAccent).Foreground(lipgloss.Color("#000000")).Render(sendLabel)) + " " +
+	right := m.z.Mark("send", button.Background(cAccent).Foreground(cOnAccent).Render(sendLabel)) + " " +
 		m.z.Mark("save", button.Render(save))
 	if d.dirty() {
 		right += " " + m.z.Mark("discard", button.Render("Discard"))
