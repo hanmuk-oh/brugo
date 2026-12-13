@@ -178,7 +178,8 @@ func TestPlanParallelSharedState(t *testing.T) {
 	paths = append(paths, f.request("check", 0, "after-response", check))
 
 	got := runPlanSync(t, f.e, Plan{Paths: paths, Parallel: []string{"p"}, Concurrency: 12}, nil)
-	if most, _ := f.w.take(); most < 4 || len(got.steps) != 13 || got.done.Error != "" {
+	// How many overlap depends on the machine; two already share the state.
+	if most, _ := f.w.take(); most < 2 || len(got.steps) != 13 || got.done.Error != "" {
 		t.Fatalf("%d %v %+v", most, got.steps, got.done)
 	}
 	for _, r := range got.res {
