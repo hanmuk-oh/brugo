@@ -25,6 +25,14 @@ tui-all:
 converters:
 	sh internal/convert/js/build.sh
 
+# Rebuilds the icon resources that go puts into the Windows exes, after assets/app-icon.ico changes.
+# Gio takes the window's icon from resource #1.
+WINRES := go run github.com/tc-hib/go-winres@v0.3.3 make --in assets/winres.json --arch amd64
+.PHONY: icons
+icons:
+	$(WINRES) --out gui/rsrc
+	$(WINRES) --out cmd/brugo-tui/rsrc
+
 # The sample server, on http://127.0.0.1:8080. A module of its own.
 .PHONY: sample-server
 sample-server:
