@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Collection}} · test report · {{.When}}</title>
+<style>
+  :root { --bg:#fff; --fg:#17152a; --muted:#615d80; --line:#dddbea; --box:#f5f4fb; --ok:#14784a; --bad:#b3261e; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17152a; --fg:#eceaf7; --muted:#a6a2c3; --line:#3a365a; --box:#1f1c36; --ok:#3fd08a; --bad:#ff7069; } }
+  body { margin:0 auto; max-width:980px; padding:24px 16px; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui, "Segoe UI", sans-serif; }
+  h1 { margin:0 0 4px; font-size:22px; }
+  dl { display:grid; grid-template-columns:max-content 1fr; gap:2px 16px; margin:12px 0; }
+  dt, .muted { color:var(--muted); }
+  dd { margin:0; }
+  .totals { display:flex; gap:16px; font-size:16px; font-weight:600; margin:12px 0 20px; }
+  .pass .mark, .ok { color:var(--ok); }
+  .fail .mark, .bad { color:var(--bad); }
+  .skip .mark { color:var(--muted); }
+  article { border-top:1px solid var(--line); padding:10px 0; }
+  .head { display:flex; flex-wrap:wrap; gap:8px; align-items:baseline; }
+  .name { font-weight:600; }
+  .status { margin-left:auto; }
+  .url { overflow-wrap:anywhere; color:var(--muted); font-size:12px; }
+  ul { list-style:none; margin:4px 0 0; padding:0 0 0 20px; }
+  li { overflow-wrap:anywhere; white-space:pre-wrap; }
+  details { margin:6px 0 0 20px; }
+  summary { cursor:pointer; color:var(--muted); }
+  pre { background:var(--box); border:1px solid var(--line); border-radius:6px; padding:8px; white-space:pre-wrap; overflow-wrap:anywhere; max-height:420px; overflow:auto; font:12px/1.45 ui-monospace, "Cascadia Mono", Consolas, monospace; }
+  h3 { font-size:12px; margin:10px 0 2px; color:var(--muted); }
+  footer { border-top:1px solid var(--line); margin-top:12px; padding-top:10px; color:var(--muted); font-size:12px; }
+  @media print { pre { max-height:none; } }
+</style>
+</head>
+<body>
+<h1>{{.Collection}}</h1>
+<div class="muted">Test report</div>
+<dl>
+  <dt>Environment</dt><dd>{{or .Environment "none"}}</dd>
+  <dt>Run</dt><dd>{{.When}} · took {{.Lasted}}</dd>
+  <dt>Run by</dt><dd>{{.RunBy}}</dd>
+  <dt>Collection commit</dt><dd>{{if .Commit}}{{.Commit}}{{if .Dirty}} <span class="bad">with uncommitted changes</span>{{end}}{{else}}not in a git repository{{end}}</dd>
+  <dt>brugo</dt><dd>{{.Version}}</dd>
+</dl>
+<div class="totals"><span class="ok">{{.Passed}} passed</span><span class="bad">{{.Failed}} failed</span><span class="muted">{{.Skipped}} skipped</span></div>
+{{if .Note}}<p class="bad">{{.Note}}</p>{{end}}
+{{range .Rows}}<article class="{{.State}}">
+  <div class="head">
+    <span class="mark">{{if eq .State "pass"}}✓{{else if eq .State "fail"}}✗{{else}}–{{end}}</span>
+    <span class="muted">{{.Method}}</span>
+    <span class="name">{{.Name}}</span>
+    <span class="muted">{{.Path}}</span>
+    <span class="status">{{if .Why}}<span class="muted">{{.Why}}</span>{{else}}{{.Status}} · {{.Time}}{{end}}</span>
+  </div>
+  {{if .URL}}<div class="url">{{.URL}}</div>{{end}}
+  {{if .Error}}<ul><li class="bad">{{.Error}}</li></ul>{{end}}
+  {{if .Checks}}<ul>{{range .Checks}}<li class="{{if .Pass}}ok{{else}}bad{{end}}">{{if .Pass}}✓{{else}}✗{{end}} {{.Text}}</li>{{end}}</ul>{{end}}
+  {{with .Content}}<details open><summary>Request and response</summary>
+    {{if .ReqHeaders}}<h3>Request headers</h3><pre>{{range .ReqHeaders}}{{.Name}}: {{.Value}}
+{{end}}</pre>{{end}}
+    {{if .ReqBody}}<h3>Request body</h3><pre>{{.ReqBody}}</pre>{{end}}
+    {{if .Headers}}<h3>Response headers</h3><pre>{{range .Headers}}{{.Name}}: {{.Value}}
+{{end}}</pre>{{end}}
+    {{if .Body}}<h3>Response body</h3><pre>{{.Body}}</pre>{{end}}
+  </details>{{end}}
+</article>
+{{end}}
+<footer>
+{{if .LeftOut}}<div>{{.LeftOut}} more failures are listed without their request and response.</div>{{end}}
+<div>Secrets are masked by the names they go under and by the values brugo knows to be secret. Read the report through before sharing it.</div>
+</footer>
+</body>
+</html>

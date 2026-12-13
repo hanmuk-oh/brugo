@@ -66,11 +66,13 @@ type runnerScreen struct {
 	running  bool
 	done     *runner.PlanDone
 	took     time.Duration
+	started  time.Time
+	env      string // as it was when the run began, for the report
 	filter   int
 	selected *runRow
 
 	closeBtn, runBtn, againBtn, cancelBtn, configBtn, resultsBtn widget.Clickable
-	allBtn, noneBtn, orderBtn                                    widget.Clickable
+	allBtn, noneBtn, orderBtn, saveBtn                           widget.Clickable
 	filters                                                      [4]widget.Clickable
 	pickList, optionList, rowList                                widget.List
 	split                                                        split
@@ -390,6 +392,7 @@ func (u *UI) startPlan(p runner.Plan) {
 	}
 	s.plan, s.rows, s.selected, s.done = p, nil, nil, nil
 	s.running, s.results, s.filter = true, true, showAll
+	s.started, s.env = time.Now(), u.environmentLabel()
 	s.rowList.Position = layout.Position{}
 	u.runLabel, u.runStart = u.runnerTitle(), time.Now()
 	done := make(chan struct{})

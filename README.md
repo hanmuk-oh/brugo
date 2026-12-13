@@ -82,6 +82,7 @@ key. While brugo has the mouse, hold `Shift` to select text the terminal's way.
   with PKCE).
 - **Responses:** search, copy, save to a file or as an example, history, and test results.
 - **Runner:** run a folder or the whole collection, optionally with folders in parallel.
+  A finished run can be saved as one HTML report, with secrets masked, to share or keep as evidence.
 - **Collections:** several collections and workspaces, folder and collection settings, cookies and
   cloning from git.
 - **Import and export:** import Postman, Insomnia, OpenAPI, Swagger, WSDL and Bruno files; export

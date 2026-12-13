@@ -1,0 +1,67 @@
+package tui
+
+import (
+	"context"
+	"os"
+	"path/filepath"
+	"strings"
+
+	tea "charm.land/bubbletea/v2"
+
+	"github.com/hanmuk-oh/brugo/internal/report"
+	"github.com/hanmuk-oh/brugo/internal/update"
+)
+
+// saveReport writes the finished run as one HTML file.
+func (s *runScreen) saveReport() tea.Cmd {
+	m := s.m
+	if s.running || !s.results || len(s.rows) == 0 || m.col.Root != s.root {
+		return nil
+	}
+	name := m.col.Name + " report " + s.started.Format("2006-01-02 1504")
+	dir, def := downloadPath(name, "html")
+	return m.ask("Save the report to (relative: Downloads)", def, func(path string) {
+		if rest, ok := strings.CutPrefix(path, "~"); ok {
+			if home, err := os.UserHomeDir(); err == nil {
+				path = filepath.Join(home, rest)
+			}
+		}
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(dir, path)
+		}
+		write := func() tea.Cmd {
+			if err := s.writeReport(path); err != nil {
+				m.status = "Couldn't save the report: " + err.Error()
+			} else {
+				m.status = "Saved the report to " + path
+			}
+			return nil
+		}
+		if st, err := os.Stat(path); err == nil && !st.IsDir() {
+			m.confirm("Replace "+clean(filepath.Base(path))+"?", write)
+			return
+		}
+		write()
+	})
+}
+
+func (s *runScreen) writeReport(path string) error {
+	known, err := s.m.eng.Call("completions", map[string]any{"path": ""})
+	if err != nil {
+		return err
+	}
+	info := report.Info{
+		Collection: s.m.col.Name, Environment: s.env, RunBy: report.Who(), Version: update.Current(),
+		Started: s.started, Took: s.took, Note: s.note,
+	}
+	info.Commit, info.Dirty = report.Commit(context.Background(), s.root)
+	var items []report.Item
+	for _, row := range s.rows {
+		items = append(items, report.Item{Name: row.name, Path: row.rel, Method: row.method, Iteration: row.iteration, Result: row.result})
+	}
+	var page strings.Builder
+	if err := report.HTML(&page, info, items, report.Secrets(known)); err != nil {
+		return err
+	}
+	return os.WriteFile(path, []byte(page.String()), 0o600)
+}

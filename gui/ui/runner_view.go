@@ -40,6 +40,9 @@ func (u *UI) runnerView(gtx C) D {
 	if s.againBtn.Clicked(gtx) {
 		u.runAgain()
 	}
+	if s.saveBtn.Clicked(gtx) {
+		u.saveReport()
+	}
 	if s.runBtn.Clicked(gtx) && s.invalid() == "" {
 		u.startPlan(u.screenPlan())
 	}
@@ -76,6 +79,9 @@ func (u *UI) runnerHeader(gtx C) D {
 		add(&s.cancelBtn, "Cancel run", false, true)
 	case s.results:
 		items = append(items, layout.Rigid(gap(6)), layout.Rigid(u.buttonWith(&s.againBtn, playIcon, "Run again", true, u.run == nil)))
+		if s.done != nil {
+			add(&s.saveBtn, "Save report", false, true)
+		}
 		add(&s.configBtn, "Configure", false, true)
 	case s.running:
 		add(&s.resultsBtn, "Show the run", false, true)

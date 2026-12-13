@@ -67,6 +67,9 @@ type runScreen struct {
 	running    bool
 	summary    string
 	kept       int // body bytes held
+	started    time.Time
+	took       time.Duration
+	env, note  string // for the report: what was run against, why it stopped early
 	stop       runner.Canceler
 
 	mu    sync.Mutex
@@ -184,6 +187,11 @@ func (s *runScreen) deliver(f func()) {
 
 func (s *runScreen) run(p runner.Plan) {
 	s.plan, s.rows, s.kept, s.summary = p, nil, 0, ""
+	s.started, s.took, s.note = time.Now(), 0, ""
+	s.env = s.m.env()
+	if g := s.m.global; g != "" {
+		s.env = strings.TrimPrefix(s.env+" + global "+g, " + ")
+	}
 	s.running, s.results, s.failedOnly = true, true, false
 	s.list.at, s.list.top = 0, 0
 	s.stop = s.m.eng.RunPlan(p,
@@ -253,6 +261,17 @@ func (s *runScreen) finish(d runner.PlanDone) {
 	}[d.Halt]
 	if d.Error != "" {
 		reason = "the run failed"
+	}
+	s.took = d.Wall
+	switch {
+	case d.Error != "":
+		s.note = "The run failed: " + d.Error
+	case d.Halt == runner.HaltCancelled:
+		s.note = "The run was cancelled."
+	case d.Halt == runner.HaltFailure:
+		s.note = "The run stopped after the first failure."
+	case d.Halt == runner.HaltScript:
+		s.note = "A script stopped the run."
 	}
 	type at struct {
 		rel       string
@@ -448,6 +467,8 @@ func (s *runScreen) key(msg tea.KeyPressMsg) tea.Cmd {
 		s.again(true)
 	case "v":
 		s.failedOnly, s.list.at = !s.failedOnly, 0
+	case "s":
+		return s.saveReport()
 	case "o":
 		if !s.running {
 			s.results = false
@@ -477,6 +498,8 @@ func (s *runScreen) click(msg tea.MouseClickMsg) tea.Cmd {
 		s.again(false)
 	case !s.running && m.in("run:failed", msg):
 		s.again(true)
+	case !s.running && m.in("run:save", msg):
+		return s.saveReport()
 	case !s.running && m.in("run:options", msg):
 		s.results = false
 	case m.in("run:filter", msg):
@@ -534,7 +557,7 @@ func (s *runScreen) view(w, h int) string {
 		bar += s.button("run:cancel", "Cancel Esc") + s.button("run:filter", filter)
 	} else {
 		bar += s.button("run:again", "Rerun r") + s.button("run:failed", "Run failed x") + s.button("run:filter", filter) +
-			s.button("run:options", "Options o")
+			s.button("run:save", "Save report s") + s.button("run:options", "Options o")
 	}
 	bar += s.button("run:close", "Close")
 	for _, l := range wrapped(state, w-4, 2) { // the outcome is read whole
