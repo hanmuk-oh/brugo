@@ -142,6 +142,7 @@ func (u *UI) revealInTree(rel string) {
 	i := row()
 	if i < 0 { // the filter hides it
 		u.filter.SetText("")
+		u.picked.Clear()
 		i = row()
 	}
 	if at := u.tree.Position; i >= 0 && (i < at.First || i >= at.First+at.Count-1) {

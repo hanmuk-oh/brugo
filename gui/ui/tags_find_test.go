@@ -4,6 +4,8 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"gioui.org/io/key"
 )
 
 func shownNames(u *UI) (out []string) {
@@ -27,13 +29,28 @@ func TestFindRequestsByTag(t *testing.T) {
 
 	u.toggleTag("smoke")
 	h.frame()
-	if got := strings.Join(shownNames(u), ","); got != "Admin stats,List users" || u.filter.Text() != "#smoke" {
+	if got := strings.Join(shownNames(u), ","); got != "Admin stats,List users" || u.filter.Text() != "" {
 		t.Fatalf("filtered by smoke: %q, box %q", got, u.filter.Text())
 	}
+	u.filter.SetText("admin") // the box narrows what is ticked
+	if got := strings.Join(shownNames(u), ","); got != "Admin stats" {
+		t.Fatalf("smoke and admin: %q", got)
+	}
+	u.filter.SetText("")
+	u.toggleTag("negative") // either tag
+	if got := len(shownNames(u)); got != 3 {
+		t.Fatalf("smoke or negative: %v", shownNames(u))
+	}
+	u.toggleMethod("POST")
+	if got := shownNames(u); len(got) != 0 {
+		t.Fatalf("and a method no request has: %v", got)
+	}
+	u.toggleMethod("POST")
+	u.toggleTag("negative")
 	u.toggleTag("smoke")
 	h.frame()
-	if u.filter.Text() != "" {
-		t.Fatalf("a second press leaves %q", u.filter.Text())
+	if u.filtering() {
+		t.Fatalf("a second tick leaves %v", u.picked.Picked())
 	}
 
 	u.filter.SetText("negative") // a plain word finds tags too
@@ -66,5 +83,41 @@ func TestTagsFollowASave(t *testing.T) {
 	h.frame()
 	if !slices.Contains(u.tagNames, "nightly") || !slices.Equal(u.tags["health.yml"], []string{"nightly"}) {
 		t.Errorf("after the save: %v, %v", u.tagNames, u.tags["health.yml"])
+	}
+}
+
+func TestFilterButton(t *testing.T) {
+	h := runnerHarness(t)
+	u := h.u
+	u.waitOps()
+	h.frame()
+	u.filterBtn.Click()
+	h.frame()
+	if !u.filterOpen {
+		t.Fatal("the button opens nothing")
+	}
+	u.methodChips["GET"].Click()
+	u.tagBoxes["slowish"].Value = true
+	u.toggleTag("slowish") // as a click on its box does
+	h.frame()
+	if got := strings.Join(u.picked.Picked(), " "); got != "GET #slowish" {
+		t.Fatalf("picked %q", got)
+	}
+	h.press(key.NameEscape, 0)
+	h.frame()
+	if u.filterOpen || !u.filtering() {
+		t.Fatalf("escape: open %v, filtering %v", u.filterOpen, u.filtering())
+	}
+	u.pickedChips["GET"].Click()
+	h.frame()
+	if got := strings.Join(u.picked.Picked(), " "); got != "#slowish" {
+		t.Fatalf("after removing GET: %q", got)
+	}
+	u.filterBtn.Click()
+	h.frame()
+	u.filterClear.Click()
+	h.frame()
+	if u.filtering() {
+		t.Errorf("cleared, still %v", u.picked.Picked())
 	}
 }

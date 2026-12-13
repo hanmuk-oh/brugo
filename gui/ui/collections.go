@@ -43,6 +43,7 @@ type colState struct {
 	collapsed    map[string]bool
 	selected     string
 	filter       string
+	picked       collection.Filter
 	tree         widget.List
 	pages        []*page
 	restore      map[string]sessionPage
@@ -73,7 +74,7 @@ func (u *UI) stash() {
 		u.mgr.states = map[string]*colState{}
 	}
 	u.mgr.states[u.col.Root] = &colState{
-		collapsed: u.collapsed, selected: u.selected, filter: u.filter.Text(), tree: u.tree,
+		collapsed: u.collapsed, selected: u.selected, filter: u.filter.Text(), picked: u.picked, tree: u.tree,
 		pages: u.pages, restore: u.restore, results: u.results, summary: u.summary, log: u.log, tab: u.tab,
 	}
 }
@@ -87,6 +88,7 @@ func (u *UI) arrive() {
 		u.collapsed, u.selected, u.tree, u.pages = s.collapsed, s.selected, s.tree, s.pages
 		u.results, u.summary, u.log, u.tab, u.restore = s.results, s.summary, s.log, s.tab, s.restore
 		u.filter.SetText(s.filter)
+		u.picked = s.picked
 		u.refresh("")
 		u.prunePages()
 		u.checkDisk()
@@ -120,6 +122,7 @@ func (u *UI) closeView() {
 	u.pending, u.popup, u.drag = 0, nil, nil
 	clear(u.spans)
 	u.filter.SetText("")
+	u.picked.Clear()
 	u.relist()
 }
 

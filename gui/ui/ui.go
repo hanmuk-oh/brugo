@@ -217,6 +217,7 @@ type UI struct {
 
 	filter widget.Editor
 	tagIndex
+	filterUI
 	tree       widget.List
 	rows       map[string]*treeRow
 	workspace  string // Bruno workspace providing global environments
@@ -332,6 +333,7 @@ func (u *UI) Open(p string) {
 	u.tabDrag, u.tabMove = tabDrag{}, nil
 	u.complete.vars, u.complete.secrets, u.complete.loaded, u.complete.key = nil, nil, false, ""
 	u.filter.SetText("")
+	u.picked.Clear()
 	u.col = collection.Load(root, f)
 	u.envIdx = defaultEnv(u.col.Envs)
 	if name, chosen := u.cfg.Envs[root]; chosen {
@@ -605,9 +607,10 @@ func (u *UI) visible() []int {
 	f := strings.TrimSpace(u.filter.Text())
 	query := collection.ParseQuery(f, u.tagNames)
 	var out []int
+	filtering := u.filtering()
 	for i, n := range u.col.Nodes {
-		if f != "" {
-			if !n.IsDir && query.Match(n, u.tags[n.Rel]) {
+		if filtering {
+			if !n.IsDir && query.Match(n, u.tags[n.Rel]) && u.picked.Match(n, u.tags[n.Rel]) {
 				out = append(out, i)
 			}
 			continue
@@ -781,6 +784,8 @@ func (u *UI) shortcuts(gtx C) {
 				u.popup = nil
 			} else if u.extra.find.open {
 				u.extra.find.open = false
+			} else if u.filterOpen {
+				u.filterOpen = false
 			} else if u.globalDD.open || u.colDD.open {
 				u.globalDD.open, u.colDD.open = false, false
 			} else if u.run != nil {

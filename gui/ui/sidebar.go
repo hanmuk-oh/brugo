@@ -278,7 +278,12 @@ func (u *UI) sidebar(gtx C) D {
 	fill(gtx, colPanel)
 	u.syncTags()
 	vis := u.visible()
-	filtering := strings.TrimSpace(u.filter.Text()) != ""
+	filtering := u.filtering()
+	if u.filterBtn.Clicked(gtx) {
+		u.filterOpen = !u.filterOpen
+		u.tagSearch.SetText("")
+		gtx.Execute(op.InvalidateCmd{})
+	}
 	if u.addItemBtn.Clicked(gtx) {
 		u.newItemMenu()
 	}
@@ -301,11 +306,19 @@ func (u *UI) sidebar(gtx C) D {
 						return u.searchInput(gtx, &u.filter, "Filter requests…  (Ctrl+F)")
 					}),
 					layout.Rigid(gap(6)),
+					layout.Rigid(func(gtx C) D {
+						if !u.picked.Active() {
+							return u.iconButton(&u.filterBtn, filterIcon)(gtx)
+						}
+						gtx.Constraints.Min = image.Point{}
+						return u.push(&u.filterBtn, "", btnStyle{kind: btnPrimary, lead: filterIcon}, true)(gtx)
+					}),
+					layout.Rigid(gap(6)),
 					layout.Rigid(u.iconButton(&u.addItemBtn, plusIcon)),
 				)
 			})
 		}),
-		layout.Rigid(u.tagBar),
+		layout.Rigid(u.filterArea),
 		layout.Flexed(1, func(gtx C) D {
 			size := gtx.Constraints.Max
 			defer func() {

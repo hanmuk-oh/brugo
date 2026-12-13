@@ -212,7 +212,7 @@ func (m *Model) moveArgs(rel, target string, where int) (dir, before string, ok 
 
 func (m *Model) moveKey(k string) bool {
 	rel := m.sel
-	if m.node(rel) == nil || m.tagFilter != "" { // a filtered list shows no order to change
+	if m.node(rel) == nil || m.filter.Active() { // a filtered list shows no order to change
 		return false
 	}
 	switch k {
@@ -255,7 +255,7 @@ func (m *Model) moveItems(rel string) []menuItem {
 // ---------------------------------------------------------------- dragging
 
 // The tree's first row on screen: under the header, the border and the collection's name.
-const treeFirstRow = 3 // without the line of tags
+const treeFirstRow = 3 // without the line of filters
 
 type treeDrag struct {
 	rel    string
@@ -273,7 +273,7 @@ func (m *Model) dragTree(msg tea.Mouse) {
 	}
 	d.active = true
 	l, rows := m.layout(), m.treeRows()
-	first := treeFirstRow + m.tagLines()
+	first := treeFirstRow + m.filterLines()
 	vis := m.visible()
 	// At either end the tree scrolls along.
 	if msg.Y <= first && m.treeTop > 0 {

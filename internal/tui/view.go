@@ -94,8 +94,8 @@ func box(lines []string, w, h int, focused bool) string {
 	return strings.Join(append(out, b.Render("╰"+strings.Repeat("─", in)+"╯")), "\n")
 }
 
-// treeRows leaves room for the title, the tags and the New button.
-func (m *Model) treeRows() int { return m.layout().mainH - 2 - 2 - m.tagLines() }
+// treeRows leaves room for the title, the ticked filters and the New button.
+func (m *Model) treeRows() int { return m.layout().mainH - 2 - 2 - m.filterLines() }
 
 func (m *Model) resize(w, h int) {
 	m.w, m.h = w, h
@@ -252,7 +252,8 @@ func (m *Model) tree(l layout) string {
 		}
 	}
 	m.treeTop = max(min(m.treeTop, len(vis)-rows), 0)
-	name := accent.Render(cut(clean(m.col.Name), l.treeW-6-lipgloss.Width(m.dropMark(""))))
+	funnel := m.filterButton()
+	name := accent.Render(cut(clean(m.col.Name), l.treeW-7-lipgloss.Width(m.dropMark(""))-lipgloss.Width(funnel)))
 	if m.settingsDirty("") {
 		name += accent.Render(" ●")
 	}
@@ -260,10 +261,12 @@ func (m *Model) tree(l layout) string {
 		name = chosen.Render(ansi.Strip(name))
 	}
 	// The name opens the collection's settings, the ▾ switches collections.
-	out := []string{m.z.Mark("colname", name) + m.z.Mark("colswitch", muted.Render(" ▾")) + m.dropMark("")}
-	head := 1 + m.tagLines()
+	title := m.z.Mark("colname", name) + m.z.Mark("colswitch", muted.Render(" ▾")) + m.dropMark("")
+	title += strings.Repeat(" ", max(l.treeW-4-lipgloss.Width(name)-2-lipgloss.Width(m.dropMark(""))-lipgloss.Width(funnel), 1)) + funnel
+	out := []string{title}
+	head := 1 + m.filterLines()
 	if head > 1 {
-		out = append(out, m.tagLine(l.treeW-4))
+		out = append(out, m.filterLine(l.treeW-4))
 	}
 	for i := m.treeTop; i < len(vis) && i < m.treeTop+rows; i++ {
 		n := vis[i]
@@ -479,6 +482,7 @@ func (m *Model) render() string {
 		d := m.dialog()
 		full = splice(full, max((m.w-lipgloss.Width(d))/2, 0), max((l.mainH-lipgloss.Height(d))/2, 1), d)
 	}
+	full = m.filterWindow(full)
 	out := m.overlay(m.z.Scan(full))
 	out = m.completionView(out)
 	if m.pal != nil {

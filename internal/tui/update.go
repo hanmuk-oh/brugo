@@ -395,6 +395,9 @@ func (m *Model) key(msg tea.KeyPressMsg) tea.Cmd {
 	if m.pal != nil {
 		return m.paletteKey(msg)
 	}
+	if m.filtering != nil {
+		return m.filterKey(msg)
+	}
 	k := msg.String()
 	if m.drop != nil {
 		return m.dropKey(k)
@@ -588,6 +591,9 @@ func (m *Model) click(msg tea.MouseClickMsg) tea.Cmd {
 	if m.pal != nil {
 		return m.paletteClick(msg)
 	}
+	if m.filtering != nil {
+		return m.filterClick(msg)
+	}
 	if m.drop != nil {
 		return m.dropClick(msg)
 	}
@@ -637,7 +643,13 @@ func (m *Model) click(msg tea.MouseClickMsg) tea.Cmd {
 		}
 		return cmd
 	}
-	if left && m.clickTag(msg) {
+	if left && m.in("filter", msg) {
+		cmd := m.setFocus(focusTree)
+		m.openFilter()
+		return cmd
+	}
+	if left && m.in("unfilter", msg) {
+		m.clearFilter()
 		return m.setFocus(focusTree)
 	}
 	for i, n := range m.visible() {
@@ -653,7 +665,7 @@ func (m *Model) click(msg tea.MouseClickMsg) tea.Cmd {
 		m.pick(n.Rel)
 		if left {
 			m.pin(n.Rel)
-			if m.tagFilter == "" {
+			if !m.filter.Active() {
 				m.dragged = &treeDrag{rel: n.Rel, y: msg.Y}
 			}
 		}
@@ -789,6 +801,8 @@ func (m *Model) wheel(msg tea.MouseWheelMsg) {
 	switch {
 	case m.pal != nil:
 		m.pal.at = max(min(m.pal.at+delta/3, len(m.pal.shown)-1), 0)
+	case m.filtering != nil:
+		m.filterWheel(delta)
 	case m.drop != nil:
 		m.drop.at = max(min(m.drop.at+delta/3, len(m.drop.items)-1), 0)
 	case m.modal != nil:

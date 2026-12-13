@@ -60,7 +60,7 @@ func (m *Model) looked(msg filesMsg) {
 		m.seen = ""
 	case m.seen == "":
 		m.seen = msg.sig
-	case msg.sig != m.seen && m.modal == nil && m.pal == nil && m.drop == nil && m.screen == nil && m.dragged == nil:
+	case msg.sig != m.seen && m.modal == nil && m.pal == nil && m.drop == nil && m.filtering == nil && m.screen == nil && m.dragged == nil:
 		m.seen = msg.sig
 		m.diskChanged()
 	}

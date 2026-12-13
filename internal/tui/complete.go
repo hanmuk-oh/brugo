@@ -151,7 +151,7 @@ var scriptModes = map[string]string{"Pre": jscomplete.ModePre, "Post": jscomplet
 
 // typingIn is the box being typed in.
 func (m *Model) typingIn() (textBox, bool) {
-	if m.modal != nil || m.pal != nil || m.drop != nil {
+	if m.modal != nil || m.pal != nil || m.drop != nil || m.filtering != nil {
 		return textBox{}, false
 	}
 	if m.screen != nil {

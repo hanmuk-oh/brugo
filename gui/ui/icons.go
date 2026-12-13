@@ -33,6 +33,11 @@ func plusIcon(c color.NRGBA) func(C, int) {
 	}
 }
 
+// filterIcon draws a funnel.
+func filterIcon(c color.NRGBA) func(C, int) {
+	return shape(c, pts(0.06, 0.12, 0.94, 0.12, 0.62, 0.52, 0.62, 0.92, 0.38, 0.77, 0.38, 0.52))
+}
+
 // searchIcon draws a magnifier: a lens and its handle.
 func searchIcon(c color.NRGBA) func(C, int) {
 	return func(gtx C, px int) {

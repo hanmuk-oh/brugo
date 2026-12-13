@@ -46,7 +46,7 @@ func (m *Model) offerUpdate(msg latestMsg) {
 		return
 	}
 	// Not over something the user is in the middle of.
-	if m.modal != nil || m.pal != nil || m.drop != nil {
+	if m.modal != nil || m.pal != nil || m.drop != nil || m.filtering != nil {
 		m.status = msg.version + " is available: quit and run brugo-tui update"
 		return
 	}

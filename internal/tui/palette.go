@@ -169,7 +169,7 @@ func (p *palette) byTag(q string) {
 // openPalette starts with the given text; ">" shows commands only.
 func (m *Model) openPalette(text string) tea.Cmd {
 	m.commit()
-	m.drop = nil
+	m.drop, m.filtering = nil, nil
 	p := &palette{input: textinput.New(), all: m.commands()}
 	p.input.Prompt = ""
 	p.input.Placeholder = "Search requests and commands"

@@ -81,8 +81,8 @@ key. While brugo has the mouse, hold `Shift` to select text the terminal's way.
 - **Auth:** basic, bearer, API key and OAuth 2.0 (client credentials, password, authorization code
   with PKCE).
 - **Responses:** search, copy, save to a file or as an example, history, and test results.
-- **Tags:** shown beside each request and as a list to filter by; `#tag` searches them. In the
-  terminal, `f` goes through them.
+- **Filtering:** the funnel beside the filter box (in the terminal, `Filter` or `f`) narrows the
+  tree by method and tag; `#tag` in the box or the search finds by tag too.
 - **Runner:** run a folder or the whole collection, optionally with folders in parallel.
   A finished run can be saved as one HTML report, with secrets masked, to share or keep as evidence. It opens in your browser once saved; the Windows app asks where to save it with Explorer's own dialog.
 - **Collections:** several collections and workspaces, folder and collection settings, cookies and

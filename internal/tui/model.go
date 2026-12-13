@@ -55,6 +55,8 @@ type Model struct {
 	w, h   int
 	envIdx int // -1: no environment
 	tagIndex
+	filter    collection.Filter
+	filtering *filterPanel // open
 	sel, cur  string
 	collapsed map[string]bool
 	treeTop   int
@@ -135,7 +137,8 @@ func (m *Model) load(root string, f collection.Format) {
 	m.envIdx, m.sel, m.cur, m.treeTop, m.status = -1, "", "", 0, ""
 	m.collapsed, m.docs, m.live = map[string]bool{}, map[string]*doc{}, map[string]*liveStream{}
 	m.results, m.logs = map[string]*runner.Result{}, map[string]string{}
-	m.screen, m.drop, m.pane = nil, nil, nil
+	m.screen, m.drop, m.pane, m.filtering = nil, nil, nil, nil
+	m.filter.Clear()
 	m.settings = map[string]*settingsPane{}
 	for _, want := range []string{"local", "dev", "development"} {
 		if i := slices.IndexFunc(m.col.Envs, func(e string) bool { return strings.EqualFold(e, want) }); i >= 0 {
@@ -205,8 +208,8 @@ func (m *Model) node(rel string) *collection.Node {
 }
 
 func (m *Model) visible() []collection.Node {
-	if m.syncTags(); m.tagFilter != "" {
-		return m.tagged()
+	if m.syncTags(); m.filter.Active() {
+		return m.filtered()
 	}
 	var out []collection.Node
 	for _, n := range m.col.Nodes {
