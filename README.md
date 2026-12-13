@@ -103,8 +103,9 @@ sent to a server on the same machine.
 
 | Command line | brugo | Bruno CLI | Bruno CLI, developer sandbox |
 | --- | --- | --- | --- |
-| Run 2,400 requests | 9.4 s | 193–197 s | 11.4 s |
-| Peak memory for that run | 56 MB | 246 MB | 447 MB |
+| Run 2,400 requests | 9.2 s | 193–197 s | 11.4 s |
+| CPU time for that run | 10.9 s | about 178 s | 11.3 s |
+| Peak memory for that run | 66 MB | 246 MB | 447 MB |
 | Run one request, start to exit | 0.12 s | 1.46 s | not measured |
 | Peak memory for one request | 28 MB | 195 MB | not measured |
 
@@ -118,13 +119,15 @@ sent to a server on the same machine.
 What these numbers do and don't say:
 
 - Most of the gap in run time is Bruno's default sandbox running test scripts. With
-  `--sandbox=developer` the two take about the same time.
+  `--sandbox=developer` the two are much closer.
+- While it runs several requests, brugo collects garbage less often: less CPU for more memory.
+  `GOGC=100 brugo-tui run` gives the smaller footprint back, for about a third more CPU.
 - A server on the same machine shows the largest difference. Against an API that takes a while to
   answer, both spend most of the run waiting.
 - Desktop memory is the private working set, as Task Manager shows it, summed over the app's
   processes. Both apps started with a new, empty profile; the figures are medians of three starts.
-- On the command line the 2,400 requests were run twice with each tool (once with the developer
-  sandbox), and the single request five times.
+- On the command line the 2,400 requests were run three times with brugo, twice with Bruno (once
+  with the developer sandbox), and the single request five times.
 - Scrolling and search were not measured, and brugo does less than Bruno (see
   [Limitations](#limitations)).
 

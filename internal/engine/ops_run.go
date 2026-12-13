@@ -496,6 +496,10 @@ func rnDoRun(s *Session, c *Call) (map[string]any, error) {
 		}
 	}
 
+	if len(items) > 1 || (m.Plan != nil && m.Plan.Iterations > 1) {
+		defer rnCollectLess()()
+	}
+
 	if m.Plan != nil {
 		halt, err := r.runPlan(*m.Plan, items)
 		return done(map[string]any{"halt": halt}, err)
