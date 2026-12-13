@@ -843,7 +843,8 @@ func (u *UI) topBar(gtx C) D {
 	dims := layout.Inset{Top: 9, Bottom: 9, Left: sp3, Right: sp3}.Layout(gtx, func(gtx C) D {
 		if u.col == nil {
 			gtx.Constraints.Min.Y = gtx.Dp(ctlH)
-			return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Rigid(u.label(fsTitle, "brugo", colFg, boldFont)))
+			return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Rigid(appIconMark),
+				layout.Rigid(layout.Spacer{Width: sp2}.Layout), layout.Rigid(u.label(fsTitle, "brugo", colFg, boldFont)))
 		}
 		// A narrow window has tighter gaps, a shorter name and Run all as its icon alone.
 		wide, apart, runAll := unit.Dp(18), unit.Dp(14), "Run all"
@@ -855,6 +856,7 @@ func (u *UI) topBar(gtx C) D {
 			nameW = 130
 		}
 		items := []layout.FlexChild{
+			layout.Rigid(appIconMark), layout.Rigid(layout.Spacer{Width: sp2}.Layout),
 			layout.Rigid(func(gtx C) D {
 				gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(nameW))
 				if u.colBtn.Clicked(gtx) {

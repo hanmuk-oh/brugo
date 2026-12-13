@@ -103,6 +103,7 @@ func ink(c color.RGBA, bg color.NRGBA) bool {
 
 // baseline is the row on which most glyphs in r end.
 func baseline(img *image.RGBA, r image.Rectangle, bg color.NRGBA) int {
+	r = r.Intersect(img.Bounds()) // outside the image is no ink
 	count := map[int]int{}
 	for x := r.Min.X; x < r.Max.X; x++ {
 		for y := r.Max.Y - 1; y >= r.Min.Y; y-- {

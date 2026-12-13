@@ -1,25 +1,39 @@
 # brugo
 
-A terminal client for [Bruno](https://www.usebruno.com/) collections, written in Go. Send, edit and
-test requests over SSH, in WSL, or anywhere else without a window.
+A terminal client and a Windows desktop app for [Bruno](https://www.usebruno.com/) collections,
+written in Go. Send, edit and test requests in a window, or over SSH, in WSL and anywhere else
+without one.
 
-![brugo showing a request and its response, with the collection tree on the left](assets/screenshot.png)
+![brugo-tui showing a request and its response, with the collection tree on the left](assets/screenshot.png)
+
+![The Windows app after running the sample collection](assets/screenshot-gui.png)
 
 brugo reads OpenCollection YAML collections (`opencollection.yml`) and legacy `.bru` collections
 (`bruno.json`). It is one binary and needs neither Node nor `bru`.
 
 ## Install
 
-Download a binary for your platform from the
-[latest release](https://github.com/hanmuk-oh/brugo/releases/latest), or with Go 1.26 or later:
+Download from the [latest release](https://github.com/hanmuk-oh/brugo/releases/latest):
+
+| You want | File |
+|---|---|
+| The Windows app | `brugo-gui-windows-amd64.exe` |
+| The terminal version | `brugo-tui-<os>-<arch>` for Linux, Windows or macOS |
+
+The Windows app is one file with nothing to install. It is not code-signed, so Windows SmartScreen
+asks once: choose **More info**, then **Run anyway**. To update it, download the new file.
+
+The terminal version can also be installed with Go 1.26 or later:
 
 ```sh
 go install github.com/hanmuk-oh/brugo/cmd/brugo-tui@latest
 ```
 
-That installs `brugo-tui` in `$(go env GOPATH)/bin`.
+That installs `brugo-tui` in `$(go env GOPATH)/bin`. The Windows app can't be installed this way.
 
 ## Update
+
+This is for the terminal version.
 
 When a newer release exists, brugo says so at start and offers **Update** or **Cancel**. Nothing
 is replaced unless you choose Update; after Cancel it does not ask about that version again. You can
@@ -40,11 +54,14 @@ Needs Go 1.26 or later. No C compiler.
 ```sh
 make tui        # builds ./brugo-tui
 make tui-all    # Linux, Windows and macOS binaries in dist/
+make windows    # the Windows app, ./brugo.exe
+make release    # everything a release carries, in dist/
 ```
 
 Without `make`: `CGO_ENABLED=0 go build -o brugo-tui ./cmd/brugo-tui`
 
-brugo is used on Linux and WSL. The macOS and native Windows builds compile but have not been tried.
+The terminal version is used on Linux and WSL; its macOS and native Windows builds compile but have
+not been tried. The Windows app is new.
 
 ## Run
 

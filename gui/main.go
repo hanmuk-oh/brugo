@@ -96,6 +96,9 @@ func main() {
 	app.Main()
 }
 
+// ownFrame: on Windows the top bar is the title bar, as in VS Code.
+func ownFrame() bool { return runtime.GOOS == "windows" && os.Getenv("BRUGO_NATIVE_FRAME") == "" }
+
 func loop(w *app.Window, engine *runner.Engine, start string, cfg *config.Config) error {
 	th := ui.NewTheme()
 	u := ui.New(th, engine, start, w.Invalidate, cfg)
@@ -106,8 +109,7 @@ func loop(w *app.Window, engine *runner.Engine, start string, cfg *config.Config
 	var size image.Point // last windowed size in dp, saved on close
 	windowed, focused := true, true
 	w.Option(app.Title(u.Title()), app.Size(unit.Dp(width), unit.Dp(height)), app.MinSize(unit.Dp(720), unit.Dp(420)))
-	// On Windows the top bar is the title bar, as in VS Code.
-	if runtime.GOOS == "windows" && os.Getenv("BRUGO_NATIVE_FRAME") == "" {
+	if ownFrame() {
 		w.Option(app.Decorated(false))
 		u.UseOwnFrame()
 	}
@@ -169,6 +171,9 @@ func renderSnapshot(engine *runner.Engine, start, out string, w, h int, autorun 
 	defer win.Release()
 
 	u := ui.New(ui.NewTheme(), engine, start, nil, nil)
+	if ownFrame() {
+		u.UseOwnFrame()
+	}
 	if sel != "" {
 		u.Select(sel)
 	}

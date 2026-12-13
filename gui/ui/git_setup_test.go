@@ -70,7 +70,7 @@ func TestGitSetupInit(t *testing.T) {
 	if got := h.gitEntries(); got != "Git: Set Up Repository…" {
 		t.Error(got)
 	}
-	h.click(415, 24, pointer.ButtonPrimary)
+	h.click(447, 24, pointer.ButtonPrimary)
 	h.gitSettle()
 	if !u.gitShown() {
 		t.Fatal("the button did not open the setup screen")
@@ -159,12 +159,12 @@ func TestGitMissing(t *testing.T) {
 	if got := h.gitEntries(); got != "" {
 		t.Error(got)
 	}
-	h.click(415, 24, pointer.ButtonPrimary)
+	h.click(447, 24, pointer.ButtonPrimary)
 	h.gitSettle()
 	if u.gitShown() || u.git.shown {
 		t.Fatal("the button is not inert")
 	}
-	h.move(415, 24)
+	h.move(447, 24)
 	if !u.git.tipShown {
 		t.Fatal("no tooltip")
 	}

@@ -1,5 +1,6 @@
 #!/bin/sh
-# Prints the licences of everything built into brugo-tui, on any of its platforms: Go itself,
+# Prints the licences of everything built into brugo-tui, on any of its platforms, and into the
+# Windows desktop app: Go itself,
 # the Go modules and the bundled JavaScript. A module without a licence file is an error.
 set -eu
 cd "$(dirname "$0")/.."
@@ -11,6 +12,8 @@ for t in linux/amd64 linux/arm64 windows/amd64 darwin/arm64 darwin/amd64; do
 	GOOS=${t%/*} GOARCH=${t#*/} go list -deps \
 		-f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' ./cmd/brugo-tui >>"$list"
 done
+GOOS=windows GOARCH=amd64 go list -C gui -deps \
+	-f '{{with .Module}}{{if not .Main}}{{.Path}} {{.Version}} {{.Dir}}{{end}}{{end}}' . >>"$list"
 
 section() {
 	printf '%s\n%s\n\n' '==============================================================================' "$1"

@@ -20,6 +20,11 @@ tui-all:
 	cp LICENSE dist/
 	sh tools/notices.sh > dist/THIRD-PARTY-NOTICES.txt
 
+# Everything a release carries: the terminal version and the Windows desktop app.
+.PHONY: release
+release: tui-all
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C gui -trimpath -ldflags="$(LDFLAGS) -H=windowsgui" -o ../dist/brugo-gui-windows-amd64.exe .
+
 # Rebuilds the converters built into brugo (needs Node).
 .PHONY: converters
 converters:

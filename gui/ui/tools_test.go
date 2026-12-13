@@ -117,7 +117,7 @@ func TestPreferencesApplyAndPersist(t *testing.T) {
 		t.Fatal("stored theme not applied")
 	}
 	New(NewTheme(), u.engine, u.col.Root, nil, nil)
-	if colBg != rgb(0x1e1f22) || textScale != 1 || codeScale != 1 || !followByDefault {
+	if colBg != rgb(0x17152a) || textScale != 1 || codeScale != 1 || !followByDefault {
 		t.Fatal("defaults not restored")
 	}
 }

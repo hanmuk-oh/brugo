@@ -1,5 +1,5 @@
-# Tests the terminal version and builds it for every platform. A v* tag also makes a release.
-# The desktop GUI is not released.
+# Tests brugo, builds the terminal version for every platform and the desktop app for Windows.
+# A v* tag also makes a release. The desktop app's own tests need a GPU and run locally only.
 name: build
 
 on:
@@ -31,14 +31,17 @@ jobs:
       - name: Test
         run: go test $PKGS
 
+      - name: Vet the Windows app
+        run: GOOS=windows go vet -C gui ./...
+
       - name: Build
         run: |
-          make tui-all
-          cd dist && sha256sum brugo-tui-* > SHA256SUMS
+          make release
+          cd dist && sha256sum brugo-* > SHA256SUMS
 
       - uses: actions/upload-artifact@v7
         with:
-          name: brugo-tui
+          name: brugo
           path: dist/
           if-no-files-found: error
 
@@ -49,12 +52,14 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v7
+
       - uses: actions/download-artifact@v8
         with:
-          name: brugo-tui
+          name: brugo
           path: dist
 
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --notes-file .github/release-notes.md --generate-notes
