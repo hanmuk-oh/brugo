@@ -14,8 +14,8 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"brugo/config"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 func write(t *testing.T, root, name, text string) {

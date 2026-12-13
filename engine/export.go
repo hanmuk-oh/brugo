@@ -9,8 +9,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"brugo/engine/format"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/format"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // ItemJSON is a request as the UI and Bruno's libraries see it.

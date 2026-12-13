@@ -7,7 +7,7 @@ import (
 	"context"
 	"encoding/json"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // Side is one version of a file.

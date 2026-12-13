@@ -22,7 +22,7 @@ import (
 	"github.com/coder/websocket"
 	"github.com/klauspost/compress/zstd"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 func vars() *model.Scopes {

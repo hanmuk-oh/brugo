@@ -12,7 +12,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/mattn/go-runewidth"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // A response on the whole main area, with search. The request on screen, the history and the

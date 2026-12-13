@@ -12,7 +12,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // ymlParse returns a document and its top mapping.

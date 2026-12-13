@@ -5,7 +5,7 @@ package tui
 import (
 	"strings"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 type colState struct {

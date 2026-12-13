@@ -14,8 +14,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/collection"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 func collectionName(root string) string {

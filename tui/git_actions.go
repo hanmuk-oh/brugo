@@ -12,9 +12,9 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/collection"
-	"brugo/gitdiff"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/gitdiff"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 type gitOpts struct {

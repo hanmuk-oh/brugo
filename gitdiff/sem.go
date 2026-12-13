@@ -13,7 +13,7 @@ import (
 	"strconv"
 	"strings"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // Kind says which parser reads the file at p, from its name and what the versions hold.

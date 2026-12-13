@@ -9,7 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 type Format string

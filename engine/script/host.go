@@ -14,7 +14,7 @@ import (
 
 	"github.com/dop251/goja"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // host is what prelude.js builds the script API on.

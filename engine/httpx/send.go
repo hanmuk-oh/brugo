@@ -25,7 +25,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 	"software.sslmate.com/src/go-pkcs12"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 const (

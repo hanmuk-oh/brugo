@@ -25,9 +25,9 @@ import (
 
 	"github.com/dop251/goja"
 
-	"brugo/engine"
-	"brugo/engine/format"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine"
+	"github.com/hanmuk-oh/brugo/engine/format"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 //go:embed bundle.js.gz

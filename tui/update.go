@@ -10,7 +10,7 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"github.com/mattn/go-runewidth"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // modal is a question over the screen: a line of input, a yes/no, or a menu.

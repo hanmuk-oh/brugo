@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 func TestSearchInResponse(t *testing.T) {

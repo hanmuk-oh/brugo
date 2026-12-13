@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // parsed is a file's content as model types, with the collection's config.

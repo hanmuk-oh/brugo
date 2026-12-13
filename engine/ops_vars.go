@@ -15,8 +15,8 @@ import (
 	"strings"
 	"sync"
 
-	"brugo/engine/format"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/format"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // Parts of Session.State this part reads and others write:

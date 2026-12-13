@@ -10,7 +10,7 @@ import (
 
 	"github.com/coder/websocket"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 const maxMessage = 32 << 20

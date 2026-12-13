@@ -8,8 +8,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/gitdiff"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/gitdiff"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // nameRow puts what a file defines before its path.

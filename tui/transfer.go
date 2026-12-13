@@ -11,8 +11,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/collection"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // convert runs a conversion in the background; then runs on the UI goroutine.

@@ -11,8 +11,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/desktop"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/desktop"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // openFile and showPath are replaced by tests.

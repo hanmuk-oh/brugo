@@ -6,7 +6,7 @@ import (
 	"slices"
 	"sync"
 
-	"brugo/engine"
+	"github.com/hanmuk-oh/brugo/engine"
 )
 
 // Native reports whether requests run in brugo's own Go engine, which they do unless the

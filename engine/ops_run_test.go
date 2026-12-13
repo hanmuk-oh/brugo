@@ -14,9 +14,9 @@ import (
 	"testing"
 	"time"
 
-	"brugo/engine/httpx"
-	"brugo/engine/model"
-	"brugo/engine/script"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/script"
 )
 
 // rnFake stands in for httpx and script. A script is words: next=<name>, set=<var>, stop, skip.

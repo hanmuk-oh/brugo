@@ -8,9 +8,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/config"
-	"brugo/runner"
-	"brugo/tui"
+	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/tui"
 )
 
 func main() {

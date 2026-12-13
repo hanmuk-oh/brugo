@@ -15,9 +15,9 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"brugo/engine/httpx"
-	"brugo/engine/model"
-	"brugo/engine/script"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/script"
 )
 
 // Bodies larger than this are not sent a second time as exact bytes.

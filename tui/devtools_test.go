@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"brugo/config"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 func TestDevtools(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
 )
 
 func cookieMap(c httpx.Cookie) map[string]any {

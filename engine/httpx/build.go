@@ -16,7 +16,7 @@ import (
 	"regexp"
 	"strings"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // Build resolves a request: variables, path and query params, body, and auth other than

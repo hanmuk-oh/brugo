@@ -11,7 +11,7 @@ import (
 	"path"
 	"strings"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 const rnIntrospection = `query IntrospectionQuery {

@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"brugo/jscomplete"
+	"github.com/hanmuk-oh/brugo/jscomplete"
 )
 
 type TypeRef struct {

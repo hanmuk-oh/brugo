@@ -9,7 +9,7 @@ import (
 
 	"github.com/dop251/goja"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // sendConfig is the part of Axios's request options bru.sendRequest honours.

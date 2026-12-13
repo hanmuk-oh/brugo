@@ -9,7 +9,7 @@ import (
 
 	"github.com/dop251/goja"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // Context is what a script can see and change. Scripts write through Vars, Req and Res.

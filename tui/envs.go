@@ -11,7 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/collection"
+	"github.com/hanmuk-oh/brugo/collection"
 )
 
 const (

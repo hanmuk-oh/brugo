@@ -13,8 +13,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"brugo/config"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // applyPrefs puts the stored preferences into effect.

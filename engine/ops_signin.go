@@ -14,9 +14,9 @@ import (
 	"sync"
 	"time"
 
-	"brugo/engine/format"
-	"brugo/engine/httpx"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/format"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 // The code that knows environments, collection files and preferences sets these two, so that

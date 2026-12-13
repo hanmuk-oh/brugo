@@ -13,8 +13,8 @@ import (
 	"slices"
 	"strings"
 
-	"brugo/engine/format"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/format"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 type rnNode struct {

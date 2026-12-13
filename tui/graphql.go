@@ -14,7 +14,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"brugo/gqlschema"
+	"github.com/hanmuk-oh/brugo/gqlschema"
 )
 
 // gqlState is the schema of one request and where its documentation is open.

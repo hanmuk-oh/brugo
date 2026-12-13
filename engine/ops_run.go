@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"brugo/engine/httpx"
-	"brugo/engine/model"
-	"brugo/engine/script"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/script"
 )
 
 // The other parts of the engine, replaceable in tests.

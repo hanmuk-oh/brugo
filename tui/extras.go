@@ -11,7 +11,7 @@ import (
 	"charm.land/bubbles/v2/textarea"
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/collection"
+	"github.com/hanmuk-oh/brugo/collection"
 )
 
 // ---------------------------------------------------------------- global environment

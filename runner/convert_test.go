@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"brugo/collection"
+	"github.com/hanmuk-oh/brugo/collection"
 )
 
 const postmanSample = `{

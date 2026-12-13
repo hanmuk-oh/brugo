@@ -14,9 +14,9 @@ import (
 	tea "charm.land/bubbletea/v2"
 	zone "github.com/lrstanley/bubblezone/v2"
 
-	"brugo/collection"
-	"brugo/config"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/config"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 type focus int

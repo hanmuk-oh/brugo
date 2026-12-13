@@ -17,8 +17,8 @@ import (
 
 	"github.com/coder/websocket"
 
-	"brugo/engine/httpx"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 const rnMaxEventText = 1 << 20

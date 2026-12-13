@@ -24,8 +24,8 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 
-	"brugo/gqlschema"
-	"brugo/jscomplete"
+	"github.com/hanmuk-oh/brugo/gqlschema"
+	"github.com/hanmuk-oh/brugo/jscomplete"
 )
 
 type textBox struct {

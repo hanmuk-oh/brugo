@@ -24,21 +24,22 @@ tui-all:
 converters:
 	sh convert/js/build.sh
 
+# The GUI (gui/) is a module of its own.
 .PHONY: build windows run test snapshot clean
 build:
-	go build -tags $(TAGS) -trimpath -ldflags="$(LDFLAGS)" -o brugo .
+	go build -C gui -tags $(TAGS) -trimpath -ldflags="$(LDFLAGS)" -o ../brugo .
 
 # Native Windows binary, cross-compiled (Gio needs no C compiler there).
 windows:
-	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS) -H=windowsgui" -o brugo.exe .
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C gui -trimpath -ldflags="$(LDFLAGS) -H=windowsgui" -o ../brugo.exe .
 
 run: build
 	./brugo examples/sample-api
 
 test:
-	go vet -tags $(TAGS) . ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./ui
-	go test -tags $(TAGS) . ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./ui
-	go test github.com/go-text/typesetting/font
+	go vet ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui
+	go test ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui
+	cd gui && go vet -tags $(TAGS) ./... && go test -tags $(TAGS) ./... github.com/go-text/typesetting/font
 
 # Renders the UI offscreen after running the sample collection (mock server must be up).
 snapshot: build

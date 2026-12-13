@@ -1,6 +1,6 @@
 package runner
 
-import conversion "brugo/convert"
+import conversion "github.com/hanmuk-oh/brugo/convert"
 
 // Converted is what a conversion reports back.
 type Converted = conversion.Result

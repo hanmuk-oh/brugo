@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"brugo/collection"
+	"github.com/hanmuk-oh/brugo/collection"
 )
 
 func write(t *testing.T, path, text string) {

@@ -19,7 +19,7 @@ import (
 	"sync"
 	"time"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 type OAuthParam struct {

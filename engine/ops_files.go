@@ -18,8 +18,8 @@ import (
 	"syscall"
 	"time"
 
-	"brugo/engine/format"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/format"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 type filesMsg = map[string]any

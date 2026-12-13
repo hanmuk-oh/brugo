@@ -8,8 +8,8 @@ import (
 	"path"
 	"strings"
 
-	"brugo/collection"
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/collection"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // Name is what a file of a collection defines. The zero value is any other file.

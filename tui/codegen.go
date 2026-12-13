@@ -9,7 +9,7 @@ import (
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"
 
-	"brugo/codegen"
+	"github.com/hanmuk-oh/brugo/codegen"
 )
 
 type codeScreen struct {

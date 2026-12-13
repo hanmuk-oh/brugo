@@ -3,8 +3,8 @@ package tui
 // The diff of the Git screen: both versions of a file, read off the UI goroutine and compared by
 // the gitdiff package, the desktop app's: line by line, and field by field for Bruno's files.
 import (
-	"brugo/gitdiff"
 	"context"
+	"github.com/hanmuk-oh/brugo/gitdiff"
 	"slices"
 	"strconv"
 	"strings"
@@ -12,7 +12,7 @@ import (
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
 
-	"brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner"
 )
 
 // gitSide is one version of a file.

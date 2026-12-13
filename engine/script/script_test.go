@@ -10,7 +10,7 @@ import (
 	"testing"
 	"time"
 
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 func kv(name, value string) model.KV { return model.KV{Name: name, Value: value, Enabled: true} }

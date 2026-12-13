@@ -8,6 +8,17 @@ test requests over SSH, in WSL, or anywhere else without a window.
 brugo reads OpenCollection YAML collections (`opencollection.yml`) and legacy `.bru` collections
 (`bruno.json`). It is one binary and needs neither Node nor `bru`.
 
+## Install
+
+Download a binary for your platform from the
+[latest release](https://github.com/hanmuk-oh/brugo/releases/latest), or with Go 1.26 or later:
+
+```sh
+go install github.com/hanmuk-oh/brugo/cmd/brugo-tui@latest
+```
+
+That installs `brugo-tui` in `$(go env GOPATH)/bin`.
+
 ## Build
 
 Needs Go 1.26 or later. No C compiler.
@@ -147,5 +158,5 @@ the binaries to `dist/THIRD-PARTY-NOTICES.txt`; releases include it.
 
 ## Desktop app
 
-The repository also contains a desktop GUI (`ui/`, built with [Gio](https://gioui.org)). It is still
+The repository also contains a desktop GUI (`gui/`, built with [Gio](https://gioui.org)). It is still
 being tested and is not released.

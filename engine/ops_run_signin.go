@@ -7,8 +7,8 @@ import (
 	"path"
 	"strings"
 
-	"brugo/engine/httpx"
-	"brugo/engine/model"
+	"github.com/hanmuk-oh/brugo/engine/httpx"
+	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
 func init() {
