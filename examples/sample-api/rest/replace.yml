@@ -1,0 +1,31 @@
+info:
+  name: PUT replace
+  type: http
+  seq: 4
+
+http:
+  method: PUT
+  url: "{{serverUrl}}/users/{{restUser}}"
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Ada King",
+        "email": "king@example.com"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.name
+      operator: eq
+      value: Ada King
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,38 @@
+info:
+  name: CreateUser
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{serverUrl}}/soap"
+  headers:
+    - name: Content-Type
+      value: text/xml
+  body:
+    type: xml
+    data: |-
+      <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
+        <soap:Body>
+          <CreateUser>
+            <name>Soap</name>
+            <email>soap@example.com</email>
+          </CreateUser>
+        </soap:Body>
+      </soap:Envelope>
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: contains
+      value: <name>Soap</name>
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

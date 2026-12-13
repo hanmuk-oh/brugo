@@ -1,0 +1,21 @@
+info:
+  name: Without signing in (401)
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{serverUrl}}/auth/basic"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "401"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

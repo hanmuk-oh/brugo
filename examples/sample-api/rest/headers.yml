@@ -1,0 +1,27 @@
+info:
+  name: Headers, echoed back
+  type: http
+  seq: 10
+
+http:
+  method: GET
+  url: "{{serverUrl}}/echo"
+  headers:
+    - name: X-Request-Id
+      value: "{{$guid}}"
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.headers["X-Request-Id"].length
+      operator: eq
+      value: "1"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

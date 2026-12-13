@@ -1,0 +1,38 @@
+info:
+  name: "Mutation: create"
+  type: graphql
+  seq: 4
+
+graphql:
+  method: POST
+  url: "{{serverUrl}}/graphql"
+  body:
+    query: |-
+      mutation Create($name: String!, $email: String!) {
+        createUser(name: $name, email: $email) {
+          id
+        }
+      }
+    variables: |-
+      {
+        "name": "Gql",
+        "email": "gql@example.com"
+      }
+
+runtime:
+  scripts:
+    - type: after-response
+      code: bru.setVar("gqlUser", res.body.data.createUser.id);
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.createUser.id
+      operator: isNumber
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

@@ -1,0 +1,31 @@
+info:
+  name: "Consumer: join a group"
+  type: http
+  seq: 4
+
+http:
+  method: POST
+  url: "{{serverUrl}}/kafka/consumers/{{group}}"
+  headers:
+    - name: Content-Type
+      value: application/vnd.kafka.json.v2+json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "{{consumer}}",
+        "format": "json"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

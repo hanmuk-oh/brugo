@@ -1,0 +1,39 @@
+info:
+  name: OAuth 2.0 implicit grant
+  type: http
+  seq: 7
+
+http:
+  method: GET
+  url: "{{baseUrl}}/oauth/userinfo"
+  auth:
+    type: oauth2
+    flow: implicit
+    authorizationUrl: "{{baseUrl}}/oauth/authorize"
+    callbackUrl: http://127.0.0.1:53682/callback
+    credentials:
+      clientId: brugo-implicit
+    scope: photo
+    tokenConfig:
+      id: implicit
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: false
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: Get the token in the Auth tab first (kevin / hunter2), then Send.

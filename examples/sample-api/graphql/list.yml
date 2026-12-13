@@ -1,5 +1,5 @@
 info:
-  name: GraphQL query
+  name: "Query: list"
   type: graphql
   seq: 1
 
@@ -8,22 +8,20 @@ graphql:
   url: "{{serverUrl}}/graphql"
   body:
     query: |-
-      query User($id: Int!) {
-        user(id: $id) {
-          name
-          email
-        }
-      }
-    variables: |-
       {
-        "id": 1
+        users {
+          id
+          name
+        }
       }
 
 runtime:
   assertions:
-    - expression: res.body.data.user.name
+    - expression: res.status
       operator: eq
-      value: Alice
+      value: "200"
+    - expression: res.body.data.users[0].name
+      operator: isString
 
 settings:
   encodeUrl: true

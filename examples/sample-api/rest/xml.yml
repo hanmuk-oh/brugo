@@ -1,0 +1,27 @@
+info:
+  name: "Body: XML"
+  type: http
+  seq: 13
+
+http:
+  method: POST
+  url: "{{serverUrl}}/echo"
+  body:
+    type: xml
+    data: <note><to>brugo</to></note>
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.body
+      operator: contains
+      value: <to>brugo</to>
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

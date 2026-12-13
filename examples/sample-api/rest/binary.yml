@@ -1,0 +1,30 @@
+info:
+  name: "Body: a file"
+  type: http
+  seq: 16
+
+http:
+  method: POST
+  url: "{{serverUrl}}/echo"
+  body:
+    type: file
+    data:
+      - filePath: files/hello.txt
+        contentType: text/plain
+        selected: true
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.body
+      operator: contains
+      value: hello from a file
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

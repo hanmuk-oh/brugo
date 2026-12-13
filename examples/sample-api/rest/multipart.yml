@@ -1,0 +1,35 @@
+info:
+  name: "Body: multipart with a file"
+  type: http
+  seq: 15
+
+http:
+  method: POST
+  url: "{{serverUrl}}/upload"
+  body:
+    type: multipart-form
+    data:
+      - name: note
+        type: text
+        value: hello
+      - name: file
+        type: file
+        value:
+          - files/hello.txt
+        contentType: text/plain
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.files[0].name
+      operator: eq
+      value: hello.txt
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

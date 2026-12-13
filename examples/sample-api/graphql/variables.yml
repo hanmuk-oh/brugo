@@ -1,0 +1,35 @@
+info:
+  name: "Query: with variables"
+  type: graphql
+  seq: 2
+
+graphql:
+  method: POST
+  url: "{{serverUrl}}/graphql"
+  body:
+    query: |-
+      query User($id: Int!) {
+        user(id: $id) {
+          name
+          email
+        }
+      }
+    variables: |-
+      {
+        "id": 1
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.user.email
+      operator: isString
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

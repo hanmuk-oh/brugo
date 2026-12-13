@@ -1,0 +1,33 @@
+info:
+  name: PATCH part of it
+  type: http
+  seq: 5
+
+http:
+  method: PATCH
+  url: "{{serverUrl}}/users/{{restUser}}"
+  body:
+    type: json
+    data: |-
+      {
+        "email": "ada@king.test"
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.name
+      operator: eq
+      value: Ada King
+    - expression: res.body.email
+      operator: eq
+      value: ada@king.test
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

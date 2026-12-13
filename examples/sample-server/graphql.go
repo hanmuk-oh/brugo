@@ -41,6 +41,35 @@ func graphqlHandler(s *Store) http.Handler {
 					return s.Create(User{Name: p.Args["name"].(string), Email: p.Args["email"].(string)}), nil
 				},
 			},
+			"updateUser": {
+				Type: user,
+				Args: graphql.FieldConfigArgument{
+					"id":    {Type: graphql.NewNonNull(graphql.Int)},
+					"name":  {Type: graphql.String},
+					"email": {Type: graphql.String},
+				},
+				Resolve: func(p graphql.ResolveParams) (any, error) {
+					u, ok := s.Get(p.Args["id"].(int))
+					if !ok {
+						return nil, nil
+					}
+					if name, ok := p.Args["name"].(string); ok {
+						u.Name = name
+					}
+					if email, ok := p.Args["email"].(string); ok {
+						u.Email = email
+					}
+					s.Update(u)
+					return u, nil
+				},
+			},
+			"deleteUser": {
+				Type: graphql.Boolean,
+				Args: graphql.FieldConfigArgument{"id": {Type: graphql.NewNonNull(graphql.Int)}},
+				Resolve: func(p graphql.ResolveParams) (any, error) {
+					return s.Delete(p.Args["id"].(int)), nil
+				},
+			},
 		}}),
 	})
 	if err != nil {

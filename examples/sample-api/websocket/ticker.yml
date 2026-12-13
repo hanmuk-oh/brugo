@@ -1,19 +1,16 @@
 info:
-  name: WebSocket echo
+  name: Server pushes
   type: websocket
-  seq: 5
+  seq: 2
 
 websocket:
-  url: "{{serverUrl}}/ws"
+  url: "{{serverUrl}}/ws/ticker?count=5&interval=500ms"
   message:
     - title: message 1
       selected: true
       message:
         type: json
-        data: |-
-          {
-            "hello": "brugo"
-          }
+        data: "{}"
 
 settings:
   timeout: 0

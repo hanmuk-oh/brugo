@@ -1,0 +1,28 @@
+info:
+  name: Slow response
+  type: http
+  seq: 26
+
+http:
+  method: GET
+  url: "{{serverUrl}}/users?delay=1s"
+  params:
+    - name: delay
+      value: 1s
+      type: query
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.responseTime
+      operator: gte
+      value: "900"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

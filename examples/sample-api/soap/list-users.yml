@@ -1,7 +1,7 @@
 info:
-  name: SOAP GetUser
+  name: ListUsers
   type: http
-  seq: 2
+  seq: 3
 
 http:
   method: POST
@@ -14,7 +14,7 @@ http:
     data: |-
       <soap:Envelope xmlns:soap="http://schemas.xmlsoap.org/soap/envelope/">
         <soap:Body>
-          <GetUser><id>1</id></GetUser>
+          <ListUsers/>
         </soap:Body>
       </soap:Envelope>
 
@@ -25,7 +25,7 @@ runtime:
       value: "200"
     - expression: res.body
       operator: contains
-      value: Alice
+      value: ListUsersResponse
 
 settings:
   encodeUrl: true

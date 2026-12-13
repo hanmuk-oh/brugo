@@ -1,0 +1,35 @@
+info:
+  name: GetUser (1.2)
+  type: http
+  seq: 2
+
+http:
+  method: POST
+  url: "{{serverUrl}}/soap"
+  headers:
+    - name: Content-Type
+      value: application/soap+xml
+  body:
+    type: xml
+    data: |-
+      <soap:Envelope xmlns:soap="http://www.w3.org/2003/05/soap-envelope">
+        <soap:Body>
+          <GetUser><id>1</id></GetUser>
+        </soap:Body>
+      </soap:Envelope>
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: contains
+      value: soap-envelope
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

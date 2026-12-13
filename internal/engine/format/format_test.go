@@ -10,7 +10,10 @@ import (
 	"strings"
 	"testing"
 
+	"fmt"
 	"github.com/hanmuk-oh/brugo/internal/engine/model"
+	"io/fs"
+	"slices"
 )
 
 // parsed is a file's content as model types, with the collection's config.
@@ -346,5 +349,42 @@ func TestSavesAsBrunoDoes(t *testing.T) {
 				t.Fatalf("line %d\nBruno: %q\nbrugo: %q", i+1, a[min(from, len(a)):min(i+4, len(a))], b[min(from, len(b)):min(i+4, len(b))])
 			}
 		})
+	}
+}
+
+// Saving a file of the sample collection, as Bruno wrote it, leaves it as it was.
+func TestSampleCollectionSavesUnchanged(t *testing.T) {
+	root := filepath.Join("..", "..", "..", "examples", "sample-api")
+	err := filepath.WalkDir(root, func(file string, d fs.DirEntry, err error) error {
+		// the files written by hand are not in Bruno's layout; the environment is one
+		rel, _ := filepath.Rel(root, file)
+		top, _, _ := strings.Cut(filepath.ToSlash(rel), "/")
+		if err != nil || d.IsDir() || !slices.Contains([]string{"rest", "graphql", "soap", "sse", "websocket", "kafka", "auth"}, top) ||
+			filepath.Ext(file) != ".yml" || rel == filepath.Join("auth", "login.yml") {
+			return err
+		}
+		src, err := os.ReadFile(file)
+		if err != nil {
+			return err
+		}
+		kind := "request"
+		if d.Name() == "folder.yml" {
+			kind = "folder"
+		}
+		parsed, err := parseKind(kind, src, YML)
+		if err != nil {
+			return fmt.Errorf("%s: %w", rel, err)
+		}
+		out, err := stringify(parsed, YML)
+		if err != nil {
+			return fmt.Errorf("%s: %w", rel, err)
+		}
+		if string(out) != string(src) {
+			t.Errorf("%s changes when saved:\n%s", rel, out)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
 }

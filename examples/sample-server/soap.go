@@ -17,6 +17,11 @@ type soapRequest struct {
 		GetUser *struct {
 			ID int `xml:"id"`
 		} `xml:"GetUser"`
+		CreateUser *struct {
+			Name  string `xml:"name"`
+			Email string `xml:"email"`
+		} `xml:"CreateUser"`
+		ListUsers *struct{} `xml:"ListUsers"`
 	} `xml:"Body"`
 }
 
@@ -31,6 +36,16 @@ type getUserResponse struct {
 	User    User     `xml:"user"`
 }
 
+type createUserResponse struct {
+	XMLName xml.Name `xml:"CreateUserResponse"`
+	User    User     `xml:"user"`
+}
+
+type listUsersResponse struct {
+	XMLName xml.Name `xml:"ListUsersResponse"`
+	Users   []User   `xml:"user"`
+}
+
 type soapFault struct {
 	XMLName xml.Name `xml:"soap:Fault"`
 	Code    string   `xml:"faultcode,omitempty"`
@@ -39,7 +54,7 @@ type soapFault struct {
 	Text12  string   `xml:"soap:Reason>soap:Text,omitempty"`
 }
 
-// soapHandler answers GetUser in the SOAP version the client used.
+// soapHandler answers GetUser, CreateUser and ListUsers in the SOAP version the client used.
 func soapHandler(s *Store) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		ns, contentType := soap11, "text/xml; charset=utf-8"
@@ -65,7 +80,15 @@ func soapHandler(s *Store) http.Handler {
 			fault("invalid SOAP envelope")
 			return
 		}
-		if req.Body.GetUser == nil {
+		switch {
+		case req.Body.ListUsers != nil:
+			reply(http.StatusOK, listUsersResponse{Users: s.List()})
+			return
+		case req.Body.CreateUser != nil:
+			in := req.Body.CreateUser
+			reply(http.StatusOK, createUserResponse{User: s.Create(User{Name: in.Name, Email: in.Email})})
+			return
+		case req.Body.GetUser == nil:
 			fault("unknown operation")
 			return
 		}

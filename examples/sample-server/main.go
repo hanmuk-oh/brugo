@@ -1,4 +1,5 @@
-// Sample server to try requests against: REST, GraphQL, SOAP, WebSocket and SSE, and under
+// Sample server to try requests against: REST, GraphQL, SOAP, WebSocket, SSE, Kafka over HTTP and the usual ways of
+// signing a request, and under
 // /sample/ the API that ../sample-api is written for.
 package main
 
@@ -24,11 +25,15 @@ func newHandler() http.Handler {
 	store := newStore()
 	mux := http.NewServeMux()
 	registerREST(mux, store)
+	registerExtra(mux, store)
+	registerKafka(mux)
+	registerAuth(mux, store)
 	mux.Handle("/sample/", http.StripPrefix("/sample", newSample().handler()))
 	mux.Handle("POST /graphql", graphqlHandler(store))
 	mux.Handle("POST /soap", soapHandler(store))
 	mux.HandleFunc("GET /ws", wsHandler)
 	mux.HandleFunc("GET /sse", sseHandler)
+	mux.HandleFunc("GET /ws/ticker", tickerHandler)
 	return inject(mux)
 }
 

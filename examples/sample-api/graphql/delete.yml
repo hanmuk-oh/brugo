@@ -1,0 +1,33 @@
+info:
+  name: "Mutation: delete"
+  type: graphql
+  seq: 6
+
+graphql:
+  method: POST
+  url: "{{serverUrl}}/graphql"
+  body:
+    query: |-
+      mutation Delete($id: Int!) {
+        deleteUser(id: $id)
+      }
+    variables: |-
+      {
+        "id": {{gqlUser}}
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.data.deleteUser
+      operator: eq
+      value: "true"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

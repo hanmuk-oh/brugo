@@ -1,0 +1,37 @@
+info:
+  name: "Body: JSON"
+  type: http
+  seq: 11
+
+http:
+  method: POST
+  url: "{{serverUrl}}/echo"
+  body:
+    type: json
+    data: |-
+      {
+        "nested": {
+          "list": [
+            1,
+            2,
+            3
+          ]
+        },
+        "ok": true
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.body
+      operator: contains
+      value: nested
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

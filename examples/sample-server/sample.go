@@ -23,7 +23,7 @@ import (
 var (
 	passwords = map[string]string{"kevin": "hunter2"}
 	// OAuth client id -> secret. A public client has none and must use PKCE.
-	clients = map[string]string{"brugo-pkce": "", "brugo-web": "web-secret", "brugo-machine": "machine-secret"}
+	clients = map[string]string{"brugo-pkce": "", "brugo-implicit": "", "brugo-web": "web-secret", "brugo-machine": "machine-secret"}
 )
 
 // demoRedirect resolves nowhere, so only a client that watches the browser gets the code. It is
@@ -175,6 +175,10 @@ func authorizeProblem(q url.Values) string {
 	switch {
 	case !registered && !local:
 		return "redirect_uri must be on this machine (http://127.0.0.1 or http://localhost)"
+	case q.Get("client_id") == "brugo-implicit":
+		if q.Get("response_type") != "token" {
+			return "brugo-implicit is for response_type=token"
+		}
 	case q.Get("response_type") != "code":
 		return "only response_type=code is supported"
 	case secret == "" && (q.Get("code_challenge") == "" || q.Get("code_challenge_method") != "S256"):
@@ -241,6 +245,19 @@ func (s *sample) approve(w http.ResponseWriter, r *http.Request) {
 		back.Set("error", "access_denied")
 	case passwords[q.Get("username")] == "" || passwords[q.Get("username")] != q.Get("password"):
 		signInForm(w, q, "Wrong user or password.")
+		return
+	case q.Get("client_id") == "brugo-implicit":
+		// no code to exchange: the token itself, in the fragment
+		token := newSecret()
+		s.mu.Lock()
+		s.tokens[token] = map[string]any{"client_id": "brugo-implicit", "grant_type": "implicit",
+			"sub": q.Get("username"), "scope": q.Get("scope")}
+		s.mu.Unlock()
+		back.Set("access_token", token)
+		back.Set("token_type", "Bearer")
+		back.Set("expires_in", "3600")
+		w.Header().Set("Location", q.Get("redirect_uri")+"#"+back.Encode())
+		w.WriteHeader(http.StatusFound)
 		return
 	default:
 		c := newSecret()

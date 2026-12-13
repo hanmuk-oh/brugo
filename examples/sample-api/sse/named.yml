@@ -1,0 +1,34 @@
+info:
+  name: Named events, quickly
+  type: http
+  seq: 2
+
+http:
+  method: GET
+  url: "{{serverUrl}}/sse?count=3&interval=100ms&event=tick"
+  params:
+    - name: count
+      value: "3"
+      type: query
+    - name: interval
+      value: 100ms
+      type: query
+    - name: event
+      value: tick
+      type: query
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: contains
+      value: "event: tick"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

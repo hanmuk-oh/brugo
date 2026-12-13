@@ -140,9 +140,9 @@ brugo keeps its own settings, separate from the Bruno app's, in `~/.config/brugo
 
 ## Sample collection
 
-`examples/sample-api` has a bearer-token login flow, scripts, tests, assertions, two environments,
-OAuth 2.0 requests, GraphQL, SOAP, WebSocket and SSE requests, and one request that fails on
-purpose. It talks to `examples/sample-server`:
+`examples/sample-api` has one folder each for sign-in methods, OAuth 2.0, REST, GraphQL, SOAP,
+server-sent events, WebSocket and Kafka over HTTP, with scripts, tests and assertions. It talks
+to [`examples/sample-server`](examples/sample-server):
 
 ```sh
 go run -C examples/sample-server . &    # http://127.0.0.1:8080
@@ -150,6 +150,9 @@ go run -C examples/sample-server . &    # http://127.0.0.1:8080
 ```
 
 For the OAuth 2.0 authorization code requests, sign in with `kevin` / `hunter2`.
+
+Some requests fail on purpose or for now: `users/get-missing-user` shows a failed assertion, and
+`auth/not-in-brugo` holds sign-in methods brugo can't send yet (Bruno can).
 
 ## Development
 

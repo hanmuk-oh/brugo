@@ -1,0 +1,27 @@
+info:
+  name: "Body: text"
+  type: http
+  seq: 12
+
+http:
+  method: POST
+  url: "{{serverUrl}}/echo"
+  body:
+    type: text
+    data: plain words
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.body
+      operator: eq
+      value: plain words
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

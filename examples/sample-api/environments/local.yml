@@ -8,3 +8,11 @@ variables:
     value: kevin
   - name: password
     value: hunter2
+  - name: apiToken
+    value: brugo-token
+  - name: apiKey
+    value: brugo-key
+  - name: group
+    value: brugo
+  - name: consumer
+    value: c1

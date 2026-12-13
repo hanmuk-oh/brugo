@@ -1,0 +1,32 @@
+info:
+  name: "Consumer: subscribe"
+  type: http
+  seq: 5
+
+http:
+  method: POST
+  url: "{{serverUrl}}/kafka/consumers/{{group}}/instances/{{consumer}}/subscription"
+  headers:
+    - name: Content-Type
+      value: application/vnd.kafka.json.v2+json
+  body:
+    type: json
+    data: |-
+      {
+        "topics": [
+          "orders"
+        ]
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "204"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

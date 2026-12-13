@@ -1,0 +1,29 @@
+info:
+  name: API key in the query
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{serverUrl}}/auth/apikey"
+  auth:
+    type: apikey
+    key: api_key
+    value: "{{apiKey}}"
+    placement: query
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.method
+      operator: eq
+      value: apikey
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

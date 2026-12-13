@@ -1,0 +1,30 @@
+info:
+  name: WSSE
+  type: http
+  seq: 4
+
+http:
+  method: GET
+  url: "{{serverUrl}}/auth/wsse"
+  auth:
+    type: wsse
+    username: kevin
+    password: hunter2
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.method
+      operator: eq
+      value: wsse
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
+
+docs: "The user and password are written out: Bruno CLI hashes a {{variable}} as it stands."

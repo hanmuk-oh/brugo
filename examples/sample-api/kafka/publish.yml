@@ -1,0 +1,47 @@
+info:
+  name: Publish
+  type: http
+  seq: 1
+
+http:
+  method: POST
+  url: "{{serverUrl}}/kafka/topics/orders"
+  headers:
+    - name: Content-Type
+      value: application/vnd.kafka.json.v2+json
+  body:
+    type: json
+    data: |-
+      {
+        "records": [
+          {
+            "key": "order-1",
+            "value": {
+              "item": "coffee",
+              "qty": 2
+            }
+          },
+          {
+            "value": {
+              "item": "tea",
+              "qty": 1
+            }
+          }
+        ]
+      }
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.offsets.length
+      operator: eq
+      value: "2"
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

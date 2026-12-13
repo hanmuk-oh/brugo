@@ -1,0 +1,28 @@
+info:
+  name: Subscribe as a stream (SSE)
+  type: http
+  seq: 8
+
+http:
+  method: GET
+  url: "{{serverUrl}}/kafka/topics/orders/stream?wait=2s"
+  params:
+    - name: wait
+      value: 2s
+      type: query
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body
+      operator: contains
+      value: coffee
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

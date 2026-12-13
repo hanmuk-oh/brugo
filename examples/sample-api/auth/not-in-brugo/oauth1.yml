@@ -1,0 +1,38 @@
+info:
+  name: OAuth 1.0
+  type: http
+  seq: 5
+
+http:
+  method: GET
+  url: "{{serverUrl}}/auth/oauth1?list=all"
+  params:
+    - name: list
+      value: all
+      type: query
+  auth:
+    type: oauth1
+    consumerKey: brugo-consumer
+    consumerSecret: consumer-secret
+    accessToken: brugo-access
+    accessTokenSecret: access-secret
+    signatureMethod: HMAC-SHA1
+    version: "1.0"
+    placement: header
+    includeBodyHash: false
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.method
+      operator: eq
+      value: oauth1
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

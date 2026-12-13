@@ -1,0 +1,31 @@
+info:
+  name: "Body: form"
+  type: http
+  seq: 14
+
+http:
+  method: POST
+  url: "{{serverUrl}}/form"
+  body:
+    type: form-urlencoded
+    data:
+      - name: name
+        value: brugo
+      - name: tag
+        value: a b
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.form.tag[0]
+      operator: eq
+      value: a b
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true
