@@ -59,23 +59,44 @@ func textSize(r *runner.Result) int {
 	return n
 }
 
+// keep writes the texts of r to its file, unless that was done before.
+func (s *bodyStore) keep(r *runner.Result) error {
+	if r.Parked != "" {
+		return nil
+	}
+	path, err := s.write(r)
+	if err != nil {
+		return err
+	}
+	r.Parked = path
+	runtime.AddCleanup(r, func(p string) { os.Remove(p) }, path)
+	return nil
+}
+
+// slim drops the original of a big response whose shown text is a reindented copy of it: as
+// large again, and in the file for when it is asked for. Only responses that say they are text
+// qualify, so that telling how to show one never takes the bytes.
+func (s *bodyStore) slim(r *runner.Result) {
+	if len(r.Raw) < bigBody || r.Body == r.Raw || r.Size == 0 ||
+		!textualType(contentType(&runner.Result{Headers: r.Headers})) || s.keep(r) != nil {
+		return
+	}
+	r.Raw, r.Bytes, r.Slim = "", nil, true
+	s.releaseSoon()
+}
+
 // park moves the texts of r to its file. If that can't be written they stay where they are.
 func (s *bodyStore) park(r *runner.Result) {
 	if r == nil || r.Away || textSize(r) < smallBody {
 		return
 	}
-	if r.Parked == "" {
-		path, err := s.write(r)
-		if err != nil {
-			return
-		}
-		r.Parked = path
-		runtime.AddCleanup(r, func(p string) { os.Remove(p) }, path)
+	if s.keep(r) != nil {
+		return
 	}
 	if textSize(r) >= bigBody {
 		s.releaseSoon()
 	}
-	r.Body, r.Raw, r.Bytes, r.Away = "", "", nil, true
+	r.Body, r.Raw, r.Bytes, r.Away, r.Slim = "", "", nil, true, false
 }
 
 // load brings the texts of a parked response back.
@@ -84,34 +105,69 @@ func (s *bodyStore) load(r *runner.Result) {
 		return
 	}
 	r.Away = false
-	b, err := os.ReadFile(r.Parked)
-	if err != nil || len(b) < 24 {
+	raw, data, body, err := readParked(r.Parked, true)
+	if err != nil {
 		r.BodyDropped = true // deleted from under us, say by a cleaner of temporary files
 		return
 	}
-	rest := b[24:]
-	next := func(n uint64) []byte {
-		n = min(n, uint64(len(rest)))
-		part := rest[:n:n]
-		rest = rest[n:]
-		return part
+	r.Raw, r.Bytes, r.Body = raw, data, body
+}
+
+// readParked reads a file made by write. Each text is read on its own, so that dropping one
+// frees it; the body is left out if not wanted.
+func readParked(path string, wantBody bool) (raw string, data []byte, body string, err error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", nil, "", err
+	}
+	defer f.Close()
+	head := make([]byte, 24)
+	if _, err = io.ReadFull(f, head); err != nil {
+		return "", nil, "", err
+	}
+	read := func(n uint64) []byte {
+		if err != nil {
+			return nil
+		}
+		var st os.FileInfo
+		if st, err = f.Stat(); err != nil {
+			return nil
+		}
+		p := make([]byte, min(n, uint64(st.Size()))) // a damaged length asks for no more than there is
+		_, err = io.ReadFull(f, p)
+		return p
 	}
 	// The strings are views of what was read, which nothing writes to.
 	text := func(p []byte) string { return unsafe.String(unsafe.SliceData(p), len(p)) }
-	bytesLen, rawLen, bodyLen := bin.LittleEndian.Uint64(b), bin.LittleEndian.Uint64(b[8:]), bin.LittleEndian.Uint64(b[16:])
+	bytesLen, rawLen, bodyLen := bin.LittleEndian.Uint64(head), bin.LittleEndian.Uint64(head[8:]), bin.LittleEndian.Uint64(head[16:])
 	if bytesLen != same {
-		r.Bytes = next(bytesLen)
+		data = read(bytesLen)
 	}
 	if rawLen == same {
-		r.Raw = text(r.Bytes)
+		raw = text(data)
 	} else {
-		r.Raw = text(next(rawLen))
+		raw = text(read(rawLen))
 	}
 	if bodyLen == same {
-		r.Body = r.Raw
-	} else {
-		r.Body = text(next(bodyLen))
+		body = raw
+	} else if wantBody {
+		body = text(read(bodyLen))
 	}
+	return raw, data, body, err
+}
+
+// whole brings back what slim left in the file.
+func (u *UI) whole(r *runner.Result) {
+	if r == nil || !r.Slim {
+		return
+	}
+	r.Slim = false
+	raw, data, _, err := readParked(r.Parked, false)
+	if err != nil {
+		r.BodyDropped = true
+		return
+	}
+	r.Raw, r.Bytes = raw, data
 }
 
 func (s *bodyStore) write(r *runner.Result) (string, error) {
@@ -193,8 +249,11 @@ func (u *UI) show(r *runner.Result) {
 			u.bodies.park(old)
 		}
 		u.bodies.shown = r
+	} else if !r.Away {
+		return
 	}
 	u.bodies.load(r)
+	u.bodies.slim(r)
 }
 
 // forgetViews drops the copies and editors made from r.
@@ -207,7 +266,7 @@ func (u *UI) forgetViews(r *runner.Result) {
 	}
 	f := &u.extra.find
 	if f.textOf.of == r {
-		f.textOf, f.lines, f.cont = findKey{}, nil, nil
+		f.textOf, f.lines = findKey{}, textLines{}
 		clear(f.shaped)
 		clear(f.lineEds)
 	}

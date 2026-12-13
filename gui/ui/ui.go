@@ -1043,6 +1043,7 @@ func (u *UI) tabText(r *runner.Result) string {
 		u.resp.show(r)
 		return u.resp.pretty
 	}
+	u.whole(r)
 	return r.Raw
 }
 

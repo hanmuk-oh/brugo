@@ -44,6 +44,7 @@ type Result struct {
 	BodyDropped bool // read back from history, where this body was too large to keep
 
 	Parked string // the file the UI wrote Body, Raw and Bytes to; "" = none
+	Slim   bool   // Body is in memory, Raw and Bytes are only in that file
 	Away   bool   // they are there and not here
 }
 

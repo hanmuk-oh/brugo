@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"image"
 	"image/color"
-	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -47,8 +46,7 @@ type findState struct {
 	jump    bool // scroll the current match into view
 
 	textOf      findKey // what lines were split from
-	lines       []string
-	cont        []bool // which lines carry on in the next: see chunkLines
+	lines       textLines
 	shaped      map[int]struct{}
 	shapedBytes int
 	lineEds     map[int]*widget.Editor // large bodies: editors for the lines that have matches
@@ -69,23 +67,19 @@ func (u *UI) openFind() {
 	f.ed.SetCaret(f.ed.Len(), 0) // select the old query, so typing replaces it
 }
 
-// findMatches is a case-insensitive search returning rune positions. cont[i], where given, says
-// that lines[i] carries on in the next one: a match across such a break is found, and is marked
-// where it starts.
-func findMatches(lines []string, query string, cont ...bool) []match {
+// findMatches is a case-insensitive search returning rune positions. A match across the break
+// of a long line is found, and is marked where it starts.
+func findMatches(lines textLines, query string) []match {
 	if query == "" {
 		return nil
 	}
 	q := strings.Map(unicode.ToLower, query)
 	n := utf8.RuneCountInString(q)
 	var out []match
-	for i, j := 0, 0; i < len(lines); i = j + 1 {
-		for j = i; j < len(cont) && cont[j]; j++ {
+	for i, j := 0, 0; i < lines.len(); i = j + 1 {
+		for j = i; lines.carries(j); j++ {
 		}
-		line := lines[i]
-		if j > i {
-			line = strings.Join(lines[i:j+1], "")
-		}
+		line := lines.text[lines.starts[i]:lines.end(j)] // the pieces lie end to end
 		low := strings.Map(unicode.ToLower, line)
 		runes := 0
 		k, before := i, 0 // the piece the match starts in, and the runes ahead of it
@@ -96,7 +90,7 @@ func findMatches(lines []string, query string, cont ...bool) []match {
 			}
 			runes += utf8.RuneCountInString(low[:at])
 			for k < j {
-				in := utf8.RuneCountInString(lines[k])
+				in := utf8.RuneCountInString(lines.at(k))
 				if runes < before+in {
 					break
 				}
@@ -114,7 +108,7 @@ func findMatches(lines []string, query string, cont ...bool) []match {
 }
 
 // bodyLines is the text the Body tab shows, split the way it is shown.
-func (u *UI) bodyLines(r *runner.Result) []string {
+func (u *UI) bodyLines(r *runner.Result) textLines {
 	f := &u.extra.find
 	k := findKey{of: r, raw: u.resp.raw}
 	if f.textOf == k {
@@ -123,44 +117,18 @@ func (u *UI) bodyLines(r *runner.Result) []string {
 	f.textOf = k
 	clear(f.lineEds)
 	clear(f.shaped)
-	f.cont = nil
 	u.resp.show(r)
 	s := u.resp.pretty
 	if u.resp.raw {
+		u.whole(r)
 		s = r.Raw
 	}
 	if len(r.Body) <= maxHighlight {
-		f.lines = []string{s}
+		f.lines = wholeText(s)
 	} else {
-		f.lines, f.cont = chunkLines(splitLines(strings.ReplaceAll(s, "\t", "    ")))
+		f.lines = splitChunked(strings.ReplaceAll(s, "\t", "    "))
 	}
 	return f.lines
-}
-
-// maxLineBytes is where a line of a large body is broken: shaping a minified document as one
-// line takes hundreds of times its size.
-const maxLineBytes = 1 << 10
-
-// chunkLines breaks the long lines. cont marks the pieces that the next one carries on from,
-// and is nil when nothing was broken.
-func chunkLines(lines []string) (out []string, cont []bool) {
-	if !slices.ContainsFunc(lines, func(l string) bool { return len(l) > maxLineBytes }) {
-		return lines, nil
-	}
-	for _, l := range lines {
-		for len(l) > maxLineBytes {
-			n := maxLineBytes
-			for n > 0 && !utf8.RuneStart(l[n]) {
-				n--
-			}
-			if n == 0 {
-				n = maxLineBytes
-			}
-			out, cont, l = append(out, l[:n]), append(cont, true), l[n:]
-		}
-		out, cont = append(out, l), append(cont, false)
-	}
-	return out, cont
 }
 
 // The shaper keeps the layout of the last thousand strings it was given, at some hundred times
@@ -192,7 +160,7 @@ func (u *UI) search(r *runner.Result) {
 	}
 	f.key = k
 	lines := u.bodyLines(r)
-	f.matches = findMatches(lines, k.query, f.cont...)
+	f.matches = findMatches(lines, k.query)
 	f.cur, f.jump = 0, len(f.matches) > 0
 }
 
@@ -345,7 +313,7 @@ func (u *UI) largeBody(gtx C, r *runner.Result) D {
 	return boxed(gtx, func(gtx C) D {
 		view, width := gtx.Constraints.Max.Y, gtx.Constraints.Max.X
 		rowY := 0 // of the next line, while the list shows the first one
-		return material.List(u.th, &u.content).Layout(gtx, len(lines), func(gtx C, i int) D {
+		return material.List(u.th, &u.content).Layout(gtx, lines.len(), func(gtx C, i int) D {
 			var here []match
 			if f.open {
 				a := sort.Search(len(f.matches), func(k int) bool { return f.matches[k].line >= i })
@@ -355,10 +323,11 @@ func (u *UI) largeBody(gtx C, r *runner.Result) D {
 			if i == 0 {
 				rowY = 0
 			}
-			f.countShaped(i, lines[i])
+			line := lines.at(i)
+			f.countShaped(i, line)
 			if len(here) == 0 {
 				// A copy: what the shaper keeps would otherwise hold the whole body in memory.
-				d := u.monoLabel(strings.Clone(lines[i]), colFg)(gtx)
+				d := u.monoLabel(strings.Clone(line), colFg)(gtx)
 				rowY += d.Size.Y
 				return d
 			}
@@ -371,7 +340,7 @@ func (u *UI) largeBody(gtx C, r *runner.Result) D {
 					clear(f.lineEds) // those still in view are made again
 				}
 				ed = &widget.Editor{ReadOnly: true}
-				ed.SetText(lines[i])
+				ed.SetText(line)
 				f.lineEds[i] = ed
 			}
 			gtx.Constraints.Min.Y = 0

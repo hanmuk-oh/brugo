@@ -81,6 +81,9 @@ func fileName(s string) string {
 
 // downloadBytes is what goes into the file, and a remark if it isn't exactly what was received.
 func downloadBytes(r *runner.Result) ([]byte, string, error) {
+	if r.BodyDropped {
+		return nil, "", errors.New("the body is no longer there")
+	}
 	if r.Bytes != nil {
 		return r.Bytes, "", nil
 	}
@@ -95,6 +98,7 @@ func (u *UI) download(key string) {
 	if r == nil || n == nil {
 		return
 	}
+	u.whole(r)
 	data, note, err := downloadBytes(r)
 	if err != nil {
 		u.summary = "Couldn't download: " + err.Error()
@@ -162,6 +166,7 @@ func (u *UI) saveExample(key string) {
 	if r == nil || n == nil || r.Status == 0 {
 		return
 	}
+	u.whole(r)
 	response, err := exampleResponse(r)
 	if err != nil {
 		u.summary = "Couldn't save the example: " + err.Error()

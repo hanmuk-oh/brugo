@@ -124,7 +124,7 @@ func TestHexLine(t *testing.T) {
 }
 
 func TestSearch(t *testing.T) {
-	got := findMatches([]string{"Ada ada", "한글 ADA", ""}, "ada")
+	got := findMatches(splitChunked("Ada ada\n한글 ADA\n"), "ada")
 	want := []match{{0, 0, 3}, {0, 4, 7}, {1, 3, 6}}
 	if len(got) != len(want) {
 		t.Fatalf("%v", got)

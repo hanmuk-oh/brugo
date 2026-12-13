@@ -3,6 +3,7 @@ package ui
 import (
 	"encoding/json"
 	"strings"
+	"unsafe"
 
 	"gioui.org/layout"
 	"gioui.org/widget"
@@ -22,6 +23,11 @@ type respView struct {
 	asRaw  bool
 }
 
+// indented reports whether s is JSON as the run writes it out, two spaces a level.
+func indented(s string) bool {
+	return strings.HasPrefix(s, "{\n  ") || strings.HasPrefix(s, "[\n  ")
+}
+
 func (v *respView) show(r *runner.Result) {
 	if v.of == r {
 		return
@@ -29,7 +35,9 @@ func (v *respView) show(r *runner.Result) {
 	v.of, v.pretty, v.lang = r, r.Body, langNone
 	trimmed := strings.TrimSpace(r.Body)
 	switch {
-	case json.Valid([]byte(trimmed)):
+	case indented(trimmed): // the run did it: a second pass costs several times the body
+		v.lang = langJSON
+	case json.Valid(unsafe.Slice(unsafe.StringData(trimmed), len(trimmed))): // only read
 		v.lang = langJSON
 		if s, ok := prettyJSON(trimmed); ok && s != r.Body { // usually it is: keep one copy
 			v.pretty = s
@@ -47,6 +55,7 @@ func (u *UI) responseText(gtx C, r *runner.Result) D {
 		v.ed.ReadOnly = true
 		text := v.pretty
 		if v.raw {
+			u.whole(r)
 			text = r.Raw
 		}
 		v.ed.SetText(text)

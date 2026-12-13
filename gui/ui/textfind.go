@@ -192,7 +192,7 @@ func (u *UI) updateFind(gtx C, ed *widget.Editor) bool {
 	if text, q := ed.Text(), f.query.Text(); text != f.text || q != f.q {
 		f.jump = q != f.q && q != ""
 		f.text, f.q = text, q
-		f.matches, f.cur = findMatches([]string{text}, q), 0
+		f.matches, f.cur = findMatches(wholeText(text), q), 0
 	}
 	return true
 }

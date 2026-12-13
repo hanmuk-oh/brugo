@@ -40,6 +40,7 @@ var openFile = func(path string) error {
 
 // openBody writes the body to a temporary file and opens that.
 func (u *UI) openBody(r *runner.Result, key string) {
+	u.whole(r)
 	data, _, err := downloadBytes(r)
 	if err != nil {
 		u.summary = "Couldn't open: " + err.Error()
