@@ -8,9 +8,6 @@ import (
 )
 
 func TestBruEnvironmentFiles(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	root := t.TempDir()
 	write := func(rel, text string) {
 		p := filepath.Join(root, rel)
@@ -25,7 +22,7 @@ func TestBruEnvironmentFiles(t *testing.T) {
 	original := "vars {\r\n  host: http://x\r\n  ~off: v\r\n}\r\nvars:secret [\r\n  token\r\n]\r\ncolor: #ff0000\r\n"
 	write("environments/dev.bru", original)
 
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	t.Cleanup(e.Close)
 	e.Open(root, "")
 	call := func(op string, args map[string]any) map[string]any {

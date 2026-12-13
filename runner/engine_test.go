@@ -94,14 +94,11 @@ func runSync(t *testing.T, e *Engine, target string, recursive bool) Done {
 }
 
 func TestResidentEngineKeepsRuntimeVariables(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	srv := testServer()
 	defer srv.Close()
 	root := writeCollection(t, srv.URL)
 
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	defer e.Close()
 	e.Open(root, "local")
 
@@ -129,36 +126,8 @@ func TestResidentEngineKeepsRuntimeVariables(t *testing.T) {
 	}
 }
 
-func TestFallbackEngineRunsBruCLI(t *testing.T) {
-	if Native() {
-		t.Skip("the Go engine has no bru CLI to fall back to")
-	}
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	srv := testServer()
-	defer srv.Close()
-	root := writeCollection(t, srv.URL)
-
-	t.Setenv("BRU_NODE", "/nonexistent/node") // force the sidecar to fail
-	e := NewEngine(BruBin())
-	defer e.Close()
-	e.Open(root, "local")
-
-	d := runSync(t, e, "", true)
-	if e.Resident() {
-		t.Fatal("expected fallback engine")
-	}
-	if len(d.Results) != 2 || !d.Results["login.yml"].Passed || !d.Results["me.yml"].Passed {
-		t.Fatalf("collection run via bru CLI: %s %+v\n%s", d.Summary, d.Results, d.Log)
-	}
-}
-
 // The UI keys results by slash-separated paths, on Windows too, from both engines.
 func TestNestedResultsUseSlashPaths(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	srv := testServer()
 	defer srv.Close()
 	root := writeCollection(t, srv.URL)
@@ -175,7 +144,7 @@ func TestNestedResultsUseSlashPaths(t *testing.T) {
 
 	for _, node := range []string{"", "/nonexistent/node"} { // resident, then fallback
 		t.Setenv("BRU_NODE", node)
-		e := NewEngine(BruBin())
+		e := NewEngine()
 		e.Open(root, "local")
 		d := runSync(t, e, "", true)
 		if d.Results["sub/nested.yml"] == nil {
@@ -187,9 +156,6 @@ func TestNestedResultsUseSlashPaths(t *testing.T) {
 
 // A variable that only the global (workspace) environment defines must reach the request.
 func TestGlobalEnvironment(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	srv := testServer()
 	defer srv.Close()
 	root := writeCollection(t, srv.URL)
@@ -208,7 +174,7 @@ func TestGlobalEnvironment(t *testing.T) {
 
 	for _, node := range []string{"", "/nonexistent/node"} { // resident, then fallback
 		t.Setenv("BRU_NODE", node)
-		e := NewEngine(BruBin())
+		e := NewEngine()
 		e.Open(root, "") // no collection environment
 		e.SetGlobalEnv(ws, "dev")
 		d := runSync(t, e, "login.yml", false)

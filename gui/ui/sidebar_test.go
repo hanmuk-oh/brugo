@@ -16,10 +16,7 @@ import (
 // liveHarness opens a fresh collection on the real engine.
 func liveHarness(t *testing.T) *harness {
 	t.Helper()
-	if _, err := runner.LocateCLI(runner.BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	e := runner.NewEngine(runner.BruBin())
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	out, err := e.Call("newCollection", map[string]any{"parent": t.TempDir(), "name": "Live"})
 	if err != nil {

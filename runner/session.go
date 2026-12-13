@@ -12,12 +12,6 @@ import (
 
 // What happened since brugo started: console output and the requests that were sent.
 
-//go:embed sidecar_extra.js
-var sidecarExtraJS []byte
-
-// The sidecar is one script, written out from sidecarJS.
-func init() { sidecarJS = append(slices.Clip(sidecarJS), sidecarExtraJS...) }
-
 const (
 	maxLogs     = 2000
 	maxNetwork  = 300
@@ -71,18 +65,6 @@ func (s *session) console(line []byte) {
 	if json.Unmarshal(line, &m) == nil {
 		s.add(LogEntry{At: time.UnixMilli(m.At), Level: m.Level, Text: StripANSI(m.Text)})
 	}
-}
-
-// text records the output of a `bru run`, which only arrives when it is over.
-func (s *session) text(log string) {
-	now := time.Now()
-	var out []LogEntry
-	for _, l := range strings.Split(strings.TrimRight(log, "\n"), "\n") {
-		if l != "" {
-			out = append(out, LogEntry{At: now, Level: "engine", Text: l})
-		}
-	}
-	s.add(out...)
 }
 
 func kept(body string) string {
@@ -156,7 +138,7 @@ func (e *Engine) ClearNetwork() {
 	s.net = nil
 }
 
-func (s *sidecar) listen(f func([]byte)) {
+func (s *link) listen(f func([]byte)) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.onConsole = f

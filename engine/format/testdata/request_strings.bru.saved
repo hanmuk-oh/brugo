@@ -1,0 +1,82 @@
+meta {
+  name: 한글 "요청": #1
+  type: http
+  seq: 2
+  tags: [
+    true
+    1
+    태그
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: none
+  auth: none
+}
+
+params:query {
+  "q: x": true
+}
+
+headers {
+  h0: true
+  h1: null
+  h2: 123
+  h3: 1.5
+  h4: 0x1A
+  h5: 1:30
+  h6: 2026-01-02
+  h7: ~
+  h8: -
+  h9: - a
+  h10: ? a
+  h11: a: b
+  h12: a #b
+  h13: #b
+  h14: {a}
+  h15: [a]
+  h16: *a
+  h17: &a
+  h18: !a
+  h19: |a
+  h20: >a
+  h21: %a
+  h22: @a
+  h23: `a
+  h24: "a"
+  h25: 'a'
+  h26: a "b" c
+  h27: it's "both"
+  h28: lead
+  h29: trail
+  h30: back\slash
+  h31: 
+  h32: yes
+  h33: no
+  h34: on
+  h35: off
+  h36: =
+  h37: <<
+  h38: 한글 값
+  h39: emoji 🚀
+  h40: 한글: "따옴표"
+  h41: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+  h42: '''
+    a
+    b
+  '''
+  h43: '''
+    a
+    b
+  '''
+  h44: nbsp end
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

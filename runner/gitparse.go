@@ -5,13 +5,7 @@ package runner
 import (
 	_ "embed"
 	"encoding/json"
-	"slices"
 )
-
-//go:embed sidecar_git.js
-var sidecarGitJS []byte
-
-func init() { sidecarJS = append(slices.Clip(sidecarJS), sidecarGitJS...) }
 
 // BrunoFile is the text of a file to parse. Kind is request, folder, collection or
 // environment; Format is yml or bru.

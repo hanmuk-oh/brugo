@@ -155,8 +155,7 @@ func TestDividersFollowThePointer(t *testing.T) {
 
 func TestDividerSizesAreKeptAndBounded(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("BRU_NODE", "/nonexistent/node")
-	e := runner.NewEngine("/nonexistent/bru")
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	sample := filepath.Join("..", "..", "examples", "sample-api")
 	open := func() *harness {

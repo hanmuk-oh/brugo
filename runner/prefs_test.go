@@ -15,10 +15,7 @@ import (
 
 func liveEngine(t *testing.T) *Engine {
 	t.Helper()
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	t.Cleanup(e.Close)
 	<-e.ready
 	return e
@@ -245,24 +242,6 @@ func TestTLSPrefs(t *testing.T) {
 	checkTLS(t, e, ca)
 }
 
-func TestTLSPrefsWithoutResidentEngine(t *testing.T) {
-	if Native() {
-		t.Skip("the Go engine has no bru CLI to fall back to")
-	}
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	root, ca := tlsSetup(t)
-	t.Setenv("BRU_NODE", "/nonexistent/node")
-	e := NewEngine(BruBin())
-	t.Cleanup(e.Close)
-	e.Open(root, "")
-	checkTLS(t, e, ca)
-	if e.Resident() {
-		t.Fatal("expected the fallback engine")
-	}
-}
-
 func TestProxyPrefs(t *testing.T) {
 	proxy := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		io.WriteString(w, "via proxy "+r.URL.String())
@@ -318,15 +297,8 @@ func TestConsoleAndNetworkLog(t *testing.T) {
 	if logs, after := e.Console(); len(logs) != 0 || after == rev || len(e.Network()) != 0 {
 		t.Fatal("clear")
 	}
-	m, err := e.EngineMemory()
-	if err != nil || m.RSS == 0 || m.HeapUsed == 0 || m.PID == 0 {
-		t.Fatalf("memory: %+v %v", m, err)
-	}
 	if runtime.GOOS == "linux" && ResidentMemory() == 0 {
 		t.Error("own memory unknown")
-	}
-	if m.CPU == 0 {
-		t.Error("engine CPU time unknown")
 	}
 	for start := time.Now(); time.Since(start) < 100*time.Millisecond; {
 	}

@@ -124,16 +124,23 @@ func ocOAuth2(c M) any {
 		owner.str("password", c["password"])
 		o.sub("resourceOwner", owner)
 	}
-	o.str("scope", c["scope"])
-	if grant == "authorization_code" || grant == "implicit" {
-		o.str("state", c["state"])
-	}
-	if grant == "authorization_code" && c["pkce"] != nil {
-		if truthy(c["pkce"]) {
-			o.add("pkce", om{})
-		} else {
-			o.add("pkce", om{{"disabled", true}})
+	// Bruno puts the additional parameters before these for an authorization code, after them
+	// for the other grants.
+	scoped := func() {
+		o.str("scope", c["scope"])
+		if grant == "authorization_code" || grant == "implicit" {
+			o.str("state", c["state"])
 		}
+		if grant == "authorization_code" && c["pkce"] != nil {
+			if truthy(c["pkce"]) {
+				o.add("pkce", om{})
+			} else {
+				o.add("pkce", om{{"disabled", true}})
+			}
+		}
+	}
+	if grant != "authorization_code" {
+		scoped()
 	}
 	var extra om
 	for _, p := range []struct{ kind, key string }{{"authorization", "authorizationRequest"}, {"token", "accessTokenRequest"}, {"refresh", "refreshTokenRequest"}} {
@@ -154,6 +161,9 @@ func ocOAuth2(c M) any {
 		extra.list(p.key, l)
 	}
 	o.sub("additionalParameters", extra)
+	if grant == "authorization_code" {
+		scoped()
+	}
 	var token om
 	token.str("id", c["credentialsId"])
 	switch str(c["tokenPlacement"]) {

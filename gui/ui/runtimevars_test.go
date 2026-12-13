@@ -32,24 +32,6 @@ func TestSecretRuntimeVars(t *testing.T) {
 	}
 }
 
-func TestRuntimeVarsWithoutResidentEngine(t *testing.T) {
-	if runner.Native() {
-		t.Skip("the Go engine is always resident")
-	}
-	h := newHarness(t)
-	h.wait(t, "the fallback", func() bool { return h.u.engine.Status() != "starting engine…" })
-	if got := h.u.varsLabel(); got != "Runtime vars (n/a)" {
-		t.Errorf("label = %q", got)
-	}
-	h.u.openVars()
-	h.frame()
-	h.shot(t, "vars-unavailable")
-	h.press(key.NameEscape, 0)
-	if h.u.runtimeVars.open {
-		t.Error("Esc didn't close the popup")
-	}
-}
-
 func TestRuntimeVarsPopup(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json")

@@ -254,9 +254,6 @@ func newGitHarness(t *testing.T) *gitHarness {
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("no git")
 	}
-	if _, err := runner.LocateCLI(runner.BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	dir := t.TempDir()
 	cfg := filepath.Join(dir, "gitconfig")
 	os.WriteFile(cfg, []byte("[user]\n\tname = Tester\n\temail = t@example.com\n[init]\n\tdefaultBranch = main\n"), 0o644)
@@ -274,7 +271,7 @@ func newGitHarness(t *testing.T) *gitHarness {
 	h.git("remote", "add", "origin", h.remote)
 	h.git("push", "-q", "-u", "origin", "main")
 
-	e := runner.NewEngine(runner.BruBin())
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	h.harness = &harness{u: New(NewTheme(), e, filepath.Join(h.repo, "api"), nil, config.Load(""))}
 	h.settle()
@@ -596,24 +593,6 @@ func TestGitConflictAndNoEngine(t *testing.T) {
 	if u.gitShown() {
 		t.Fatal("the button did not close the Git screen")
 	}
-
-	// Without the resident engine the diff falls back to text.
-	h.edit("api/users/create-user.yml", "method: PATCH", "method: HEAD")
-	if runner.Native() {
-		return // there is no running without the resident engine
-	}
-	plain := newHarness(t)
-	plain.u.Open(filepath.Join(h.repo, "api"))
-	plain.frame()
-	plain.u.gitWait()
-	plain.u.openGit(gitChanges)
-	plain.frame()
-	plain.u.gitWait()
-	d := plain.u.git.view.diff
-	if d == nil || d.fields != nil || !strings.Contains(rowsText(d), "resident engine") || !strings.Contains(rowsText(d), "method: HEAD") {
-		t.Fatalf("%+v", d)
-	}
-	plain.shot(t, "git-no-engine")
 }
 
 func TestGitNames(t *testing.T) {

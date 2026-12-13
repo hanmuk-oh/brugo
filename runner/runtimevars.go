@@ -4,16 +4,10 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
-	"slices"
 )
 
 // The runtime variables of the resident engine: what bru.setVar and post-response vars left.
 // `bru run` keeps none between runs, so without the resident engine these return ErrReadOnly.
-
-//go:embed sidecar_vars.js
-var sidecarVarsJS []byte
-
-func init() { sidecarJS = append(slices.Clip(sidecarJS), sidecarVarsJS...) }
 
 // RuntimeVar is one runtime variable. Value is the text of a string, else its JSON.
 type RuntimeVar struct {

@@ -63,20 +63,3 @@ func (e *Engine) ClearCookies(domain string) error {
 	_, err := e.Call("cookieClear", map[string]any{"domain": domain})
 	return err
 }
-
-// Memory is the resident engine's own account of its memory.
-type Memory struct {
-	RSS, HeapUsed, HeapTotal uint64
-	PID                      int
-	CPU                      uint64 // microseconds on the processor since it started
-}
-
-func (e *Engine) EngineMemory() (Memory, error) {
-	reply, err := e.Call("stats", nil)
-	if err != nil {
-		return Memory{}, err
-	}
-	var m Memory
-	err = decode(reply, &m)
-	return m, err
-}

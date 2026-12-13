@@ -1,7 +1,6 @@
 package runner
 
 import (
-	"errors"
 	"os"
 	"path/filepath"
 	"testing"
@@ -113,16 +112,4 @@ func TestRuntimeVarsDuringARun(t *testing.T) {
 	}
 	c.Cancel()
 	<-done
-}
-
-func TestRuntimeVarsWithoutResidentEngine(t *testing.T) {
-	if Native() {
-		t.Skip("the Go engine has no bru CLI to fall back to")
-	}
-	t.Setenv("BRU_NODE", "/nonexistent/node")
-	e := NewEngine("/nonexistent/bru")
-	defer e.Close()
-	if _, err := e.RuntimeVars(); !errors.Is(err, ErrReadOnly) {
-		t.Fatalf("err = %v", err)
-	}
 }

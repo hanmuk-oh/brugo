@@ -25,41 +25,15 @@ type engineView struct {
 	open                          bool
 	btn, scrim                    widget.Clickable
 	restartBtn, copyBtn, closeBtn widget.Clickable
-	dd                            dropdown
 	list                          widget.List
 	panel                         bool // tag that keeps clicks inside the popup
-}
-
-// engines are the ones brugo can run requests with: its own, and Bruno's (needs Node).
-var engines = []string{"brugo engine", "Bruno CLI"}
-
-func engineIndex() int {
-	if runner.Native() {
-		return 0
-	}
-	return 1
-}
-
-// chooseEngine switches to engines[i], keeps the choice and restarts.
-func (u *UI) chooseEngine(i int) {
-	if i == engineIndex() || runner.EngineForced() {
-		return
-	}
-	u.restartWith("Change engine", "Change", "Using "+engines[i], func() {
-		runner.UseBrunoCLI(i == 1)
-		u.cfg.Engine = ""
-		if i == 1 {
-			u.cfg.Engine = "node"
-		}
-		u.saveConfig()
-	})
 }
 
 // engineStatus is the status bar's engine line; clicking it opens the popup.
 func (u *UI) engineStatus(gtx C, status string, dot color.NRGBA) D {
 	v := &u.engineInfo
 	if v.btn.Clicked(gtx) {
-		v.open, v.dd.open = !v.open, false
+		v.open = !v.open
 		gtx.Execute(op.InvalidateCmd{})
 	}
 	gtx.Constraints.Min.X = 0
@@ -96,11 +70,7 @@ func (u *UI) engineKeys(gtx C) {
 			break
 		}
 		if e, ok := ev.(key.Event); ok && e.State == key.Press {
-			if v.dd.open {
-				v.dd.open = false
-			} else {
-				v.open = false
-			}
+			v.open = false
 			gtx.Execute(op.InvalidateCmd{})
 		}
 	}
@@ -108,59 +78,35 @@ func (u *UI) engineKeys(gtx C) {
 
 // engineRows is what the popup says about the engine, as name and value.
 func engineRows(in runner.Info) [][2]string {
-	mode, state := "Resident (one Node process for every request)", "Running"
+	state := "Running"
 	switch in.State {
 	case runner.EngineStarting:
-		mode, state = "—", "Starting…"
-	case runner.EnginePerRun:
-		mode, state = "bru run for each send (variables don't carry over)", "Resident engine not running"
+		state = "Starting…"
+	case runner.EngineStopped:
+		state = "Stopped"
 	}
-	if runner.Native() && in.State == runner.EngineResident {
-		return [][2]string{{"State", state}, {"Mode", "brugo's own engine (no Node)"}, {"Version", in.CLIVersion}, {"Last error", cmp.Or(in.Error, "—")}}
-	}
-	pid := "—"
-	if in.PID > 0 {
-		pid = fmt.Sprint(in.PID)
-	}
-	or := func(s string) string { return cmp.Or(s, "—") }
-	return [][2]string{
-		{"State", state},
-		{"Mode", mode},
-		{"Bruno CLI", or(in.CLIVersion)},
-		{"Node", or(in.NodeVersion)},
-		{"Process ID", pid},
-		{"bru path", or(in.Bru)},
-		{"CLI package", or(in.CLIDir)},
-		{"Node path", or(in.Node)},
-		{"Last error", or(in.Error)},
-	}
+	return [][2]string{{"State", state}, {"Engine", "brugo"}, {"Version", cmp.Or(in.Version, "—")}, {"Last error", cmp.Or(in.Error, "—")}}
 }
 
 // restartEngine starts a new engine, asking first when there is something to lose.
 func (u *UI) restartEngine() {
-	u.restartWith("Restart engine", "Restart", "Engine restarted", func() {})
-}
-
-// restartWith applies a change and restarts the engine, once the user agrees to what is lost.
-func (u *UI) restartWith(title, yes, summary string, apply func()) {
 	do := func() {
 		u.waitOps()
 		for _, p := range u.live {
 			u.streamDisconnect(p)
 		}
-		apply()
 		u.engine.Restart()
 		u.resetTokens()
 		u.vars = nil
 		u.complete.vars, u.complete.secrets, u.complete.loaded, u.complete.key = nil, nil, false, ""
-		u.summary = summary
+		u.summary = "Engine restarted"
 	}
 	if !u.engine.Resident() {
 		do()
 		return
 	}
-	u.confirm(title, "Runtime variables, values typed for secret variables, OAuth 2.0 tokens "+
-		"and open WebSocket or gRPC connections will be lost.", yes, true, do)
+	u.confirm("Restart engine", "Runtime variables, values typed for secret variables, OAuth 2.0 tokens "+
+		"and open WebSocket or gRPC connections will be lost.", "Restart", true, do)
 }
 
 func (u *UI) layoutEngine(gtx C) {
@@ -186,7 +132,7 @@ func (u *UI) layoutEngine(gtx C) {
 		gtx.Execute(op.InvalidateCmd{})
 	}
 	if v.scrim.Clicked(gtx) || v.closeBtn.Clicked(gtx) {
-		v.open, v.dd.open = false, false
+		v.open = false
 		gtx.Execute(op.InvalidateCmd{})
 		return
 	}
@@ -224,27 +170,7 @@ func (u *UI) engineBody(gtx C, in runner.Info, rows [][2]string) D {
 	}
 	// A run or a start under way would be cut off.
 	ready := u.run == nil && in.State != runner.EngineStarting
-	// The other engine can't be picked while one is busy, or when BRUGO_ENGINE decides.
-	v.dd.off = func(i int) bool { return i != engineIndex() && (!ready || runner.EngineForced()) }
-	items := []layout.Widget{
-		func(gtx C) D {
-			return layout.Flex{Alignment: layout.Middle}.Layout(gtx,
-				layout.Rigid(fixedWidth(96, u.label(fsSmall, "Engine", colMuted, font.Font{}))),
-				layout.Rigid(func(gtx C) D {
-					v.dd.alignLeft, v.dd.valueWidth = true, 200
-					gtx.Constraints.Min.X = 0
-					d, picked, ok := u.dropdown(gtx, &v.dd, "", "", engines, engineIndex())
-					if ok && ready {
-						v.open = false
-						u.chooseEngine(picked)
-						gtx.Execute(op.InvalidateCmd{})
-					}
-					return d
-				}),
-			)
-		},
-		vgap(8),
-	}
+	var items []layout.Widget
 	for _, r := range rows {
 		col := colFg
 		if r[0] == "Last error" && in.Error != "" {
@@ -253,8 +179,8 @@ func (u *UI) engineBody(gtx C, in runner.Info, rows [][2]string) D {
 		items = append(items, row(r[0], u.label(fsSmall, r[1], col, font.Font{})))
 	}
 	restart := "Restart engine"
-	if in.State == runner.EnginePerRun {
-		restart = "Start resident engine"
+	if in.State == runner.EngineStopped {
+		restart = "Start engine"
 	}
 	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
 		layout.Flexed(1, func(gtx C) D {

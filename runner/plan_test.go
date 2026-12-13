@@ -51,13 +51,10 @@ func runPlanSync(t *testing.T, e *Engine, p Plan, onStart func(Canceler)) planRu
 
 func planEngine(t *testing.T) (*Engine, string) {
 	t.Helper()
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	srv := testServer()
 	t.Cleanup(srv.Close)
 	root := writeCollection(t, srv.URL)
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	t.Cleanup(e.Close)
 	e.Open(root, "local")
 	return e, root
@@ -153,25 +150,5 @@ func TestPlanTags(t *testing.T) {
 	slices.Sort(list)
 	if strings.Join(list, ",") != "area,smoke" || len(tags) != 1 {
 		t.Fatalf("tags %v", tags)
-	}
-}
-
-func TestPlanWithoutResidentEngine(t *testing.T) {
-	if Native() {
-		t.Skip("the Go engine has no bru CLI to fall back to")
-	}
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	srv := testServer()
-	defer srv.Close()
-	root := writeCollection(t, srv.URL)
-	t.Setenv("BRU_NODE", "/nonexistent/node")
-	e := NewEngine(BruBin())
-	defer e.Close()
-	e.Open(root, "local")
-	got := runPlanSync(t, e, Plan{Paths: []string{"me.yml", "login.yml"}, StopOnFail: true}, nil)
-	if e.Resident() || got.done.Halt != HaltFailure || !slices.Equal(got.steps, []string{"me.yml#0 failed", "login.yml#0 skipped"}) {
-		t.Fatalf("%v %+v", got.steps, got.done)
 	}
 }

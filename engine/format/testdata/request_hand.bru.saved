@@ -1,0 +1,42 @@
+meta {
+  name: Hand written
+  type: http
+  seq: 1
+}
+
+get {
+  url: http://x/{{id}}
+  body: json
+  auth: none
+}
+
+headers {
+  @description('say "hi"')
+  @custom('1')
+  X-A: spaced
+  empty: 
+}
+
+body:json {
+  {"legacy": true}
+}
+
+vars:pre-request {
+  @number
+  @description('''
+    two
+    lines
+  ''')
+  n: 12
+  @boolean
+  ~@b: true
+}
+
+assert {
+  res.body.a b: eq 1
+}
+
+script:pre-request {
+  // }
+  go();
+}

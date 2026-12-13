@@ -9,10 +9,7 @@ import (
 
 func residentEngine(t *testing.T) *Engine {
 	t.Helper()
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	t.Cleanup(e.Close)
 	if _, err := e.Call("ping", nil); err != nil {
 		t.Fatalf("resident engine: %v (%s)", err, e.Status())

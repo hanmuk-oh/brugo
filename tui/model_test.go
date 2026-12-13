@@ -57,7 +57,7 @@ runtime:
         test("ok", function () { expect(res.getStatus()).to.equal(200); });
 `)
 	write(t, root, "evil.yml", "info:\n  name: Evil\n  type: http\n  seq: 2\n\nhttp:\n  method: GET\n  url: \"{{base}}/evil\"\n")
-	eng := runner.NewEngine(runner.BruBin())
+	eng := runner.NewEngine()
 	t.Cleanup(eng.Close)
 	m, err := New(eng, config.Load(""), root)
 	if err != nil {

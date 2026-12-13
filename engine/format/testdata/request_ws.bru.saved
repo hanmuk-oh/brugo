@@ -1,0 +1,47 @@
+meta {
+  name: Socket
+  type: ws
+  seq: 3
+}
+
+ws {
+  url: ws://{{host}}
+  body: ws
+  auth: inherit
+}
+
+headers {
+  A: b
+}
+
+body:ws {
+  name: one
+  type: json
+  selected: true
+  content: '''
+    {
+      "a": 1
+    }
+  '''
+}
+
+body:ws {
+  name: two
+  type: text
+  content: '''
+    hi
+  '''
+}
+
+settings {
+  encodeUrl: false
+  timeout: 1000
+  keepAliveInterval: 30
+}
+
+docs {
+  # Title
+  
+  Some *docs*: with `code`
+  - item
+}

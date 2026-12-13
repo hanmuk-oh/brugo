@@ -53,53 +53,13 @@ func TestSidebarPlusButtons(t *testing.T) {
 	}
 }
 
-func TestEnginePopup(t *testing.T) {
-	if runner.Native() {
-		t.Skip("the Go engine has no per-run fallback")
-	}
-	h := newHarness(t)
-	h.u.engine.Call("ping", nil) // waits for the start to give up
-	h.frame()
-	open := func() {
-		t.Helper()
-		h.click(1150, 787, pointer.ButtonPrimary)
-		if !h.u.engineInfo.open {
-			t.Fatal("clicking the engine status did not open the popup")
-		}
-	}
-	open()
-	in := h.u.engine.Info()
-	if in.State != runner.EnginePerRun || in.Error == "" {
-		t.Fatalf("info = %+v", in)
-	}
-	h.shot(t, "engine-fallback")
-	h.click(912, 486, pointer.ButtonPrimary) // the Engine dropdown
-	if !h.u.engineInfo.dd.open {
-		t.Fatal("the engine dropdown did not open")
-	}
-	h.shot(t, "engine-dropdown")
-	h.press(key.NameEscape, 0)
-	if h.u.engineInfo.dd.open || !h.u.engineInfo.open {
-		t.Fatal("Esc closes the list first")
-	}
-	h.press(key.NameEscape, 0)
-	if h.u.engineInfo.open {
-		t.Fatal("Esc did not close it")
-	}
-	open()
-	h.click(500, 300, pointer.ButtonPrimary)
-	if h.u.engineInfo.open {
-		t.Fatal("a click outside did not close it")
-	}
-}
-
 func TestEngineRestart(t *testing.T) {
 	h := liveHarness(t)
 	u := h.u
 	u.newRequest("")
 	h.answer("a")
 	before := u.engine.Info()
-	if before.State != runner.EngineResident || before.PID == 0 || before.CLIVersion == "" || before.NodeVersion == "" && !runner.Native() {
+	if before.State != runner.EngineResident || before.Version == "" {
 		t.Fatalf("info = %+v", before)
 	}
 	u.vars = map[string]any{"token": "x"}
@@ -112,7 +72,7 @@ func TestEngineRestart(t *testing.T) {
 		t.Fatalf("after restart: %v", err) // the collection is opened again
 	}
 	after := u.engine.Info()
-	if after.State != runner.EngineResident || (after.PID == before.PID && !runner.Native()) || len(u.vars) != 0 {
+	if after.State != runner.EngineResident || len(u.vars) != 0 {
 		t.Fatalf("after = %+v, vars %v", after, u.vars)
 	}
 }

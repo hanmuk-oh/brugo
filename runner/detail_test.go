@@ -36,14 +36,11 @@ func TestReportWithoutResponseIsReadable(t *testing.T) {
 }
 
 func TestSaveExampleRefusesWhatBruCannotHold(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	root := t.TempDir()
 	text := "meta {\n  name: A\n  type: http\n  seq: 1\n}\n\nget {\n  url: http://x\n}\n"
 	_ = os.WriteFile(filepath.Join(root, "bruno.json"), []byte(`{"version":"1","name":"T","type":"collection"}`), 0o644)
 	_ = os.WriteFile(filepath.Join(root, "a.bru"), []byte(text), 0o644)
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	defer e.Close()
 	e.Open(root, "")
 	_, err := e.Call("saveExample", map[string]any{"path": "a.bru", "name": "x", "response": map[string]any{
@@ -59,9 +56,6 @@ func TestSaveExampleRefusesWhatBruCannotHold(t *testing.T) {
 
 // Saving an example must keep everything else in the file, in both formats.
 func TestSaveExample(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	collections := map[string]map[string]string{
 		"a.yml": {
 			"opencollection.yml": "opencollection: 1.0.0\n\ninfo:\n  name: T\n",
@@ -126,7 +120,7 @@ docs {
 `,
 		},
 	}
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	defer e.Close()
 	for request, files := range collections {
 		root := t.TempDir()
@@ -176,14 +170,11 @@ docs {
 }
 
 func TestSaveExampleRefusesGraphQLYml(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	root := t.TempDir()
 	text := "info:\n  name: G\n  type: graphql\n  seq: 1\n\ngraphql:\n  method: POST\n  url: http://x\n"
 	_ = os.WriteFile(filepath.Join(root, "opencollection.yml"), []byte("opencollection: 1.0.0\n\ninfo:\n  name: T\n"), 0o644)
 	_ = os.WriteFile(filepath.Join(root, "g.yml"), []byte(text), 0o644)
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	defer e.Close()
 	e.Open(root, "")
 	_, err := e.Call("saveExample", map[string]any{"path": "g.yml", "name": "x", "response": map[string]any{"status": 200}})

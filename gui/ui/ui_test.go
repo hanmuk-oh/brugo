@@ -26,8 +26,7 @@ type harness struct {
 
 func newHarness(t testing.TB) *harness {
 	t.Helper()
-	t.Setenv("BRU_NODE", "/nonexistent/node") // no sidecar needed for UI tests
-	e := runner.NewEngine("/nonexistent/bru")
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	h := &harness{u: New(NewTheme(), e, filepath.Join("..", "..", "examples", "sample-api"), nil, nil)}
 	h.frame()
@@ -110,9 +109,6 @@ func TestCtrlEnterStartsRun(t *testing.T) {
 	if h.u.Running() {
 		t.Fatal("run did not finish")
 	}
-	if h.u.tab != TabLog && !runner.Native() { // the Go engine runs without bru
-		t.Errorf("a run with no results should switch to the Log tab")
-	}
 }
 
 func TestOpeningAnotherCollectionDropsOldRun(t *testing.T) {
@@ -159,8 +155,7 @@ func TestGlobalEnvironmentSelection(t *testing.T) {
 
 func TestSelectionsAreRememberedPerCollection(t *testing.T) {
 	dir := t.TempDir()
-	t.Setenv("BRU_NODE", "/nonexistent/node")
-	e := runner.NewEngine("/nonexistent/bru")
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	sample := filepath.Join("..", "..", "examples", "sample-api")
 

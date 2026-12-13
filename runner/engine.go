@@ -14,20 +14,14 @@ var ErrReadOnly = errors.New("editing needs the resident engine (bru internals n
 // Canceler stops an in-flight run.
 type Canceler interface{ Cancel() }
 
-// Engine runs requests. It starts the resident sidecar in the background and falls back to
-// spawning `bru run` per run if the sidecar can't be started (e.g. bru internals changed).
+// Engine runs requests, on the engine in this process.
 type Engine struct {
-	bru string
-
-	mu       sync.Mutex
-	sc       *sidecar
-	fallback string        // reason, once the sidecar is unavailable
-	ready    chan struct{} // closed once the latest start has settled
-	closed   bool
-	cliDir   string
-	missing  Info // what was found when the sidecar could not be started
-	root     string
-	env      string
+	mu     sync.Mutex
+	sc     *link
+	ready  chan struct{} // closed once the latest start has settled
+	closed bool
+	root   string
+	env    string
 
 	workspace, globalEnv string
 
@@ -35,41 +29,22 @@ type Engine struct {
 	session session
 }
 
-func NewEngine(bru string) *Engine {
-	e := &Engine{bru: bru, ready: make(chan struct{})}
+func NewEngine() *Engine {
+	e := &Engine{ready: make(chan struct{})}
 	go e.start(e.ready)
 	return e
 }
 
 func (e *Engine) start(ready chan struct{}) {
 	defer close(ready)
-	var (
-		cli string
-		sc  *sidecar
-		err error
-	)
-	if Native() {
-		sc, err = startNative()
-	} else if cli, err = LocateCLI(e.bru); err == nil {
-		sc, err = startSidecar(cli)
-	}
-	var missing Info
-	if err != nil {
-		missing = probe(e.bru, cli)
-	}
+	sc := startNative()
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	e.cliDir, e.missing = cli, missing
-	if err != nil {
-		debugf("resident engine unavailable, falling back to bru CLI: %v", err)
-		e.fallback = err.Error()
-		return
-	}
 	if e.closed {
 		sc.close()
 		return
 	}
-	debugf("resident engine ready (cli %s, bru %s)", cli, sc.version)
+	debugf("engine ready (%s)", sc.version)
 	e.sc = sc
 	sc.listen(e.session.console)
 	e.sendPrefs()
@@ -98,7 +73,7 @@ func (e *Engine) Restart() {
 	if e.sc != nil {
 		e.sc.close()
 	}
-	e.sc, e.fallback = nil, ""
+	e.sc = nil
 	e.ready = make(chan struct{})
 	go e.start(e.ready)
 }
@@ -111,7 +86,7 @@ func (e *Engine) wait() {
 	<-ready
 }
 
-// Status describes the active engine for the UI.
+// Status describes the engine for the UI.
 func (e *Engine) Status() string {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -121,18 +96,12 @@ func (e *Engine) Status() string {
 		return "starting engine…"
 	}
 	if e.sc != nil && !e.sc.isDead() {
-		if Native() {
-			return "brugo engine"
-		}
-		return "resident engine · bru " + e.sc.version
+		return "brugo engine"
 	}
-	if e.fallback != "" {
-		return "bru CLI per run (" + e.fallback + ")"
-	}
-	return "bru CLI per run (engine stopped)"
+	return "engine stopped"
 }
 
-// Resident reports whether runtime variables persist between runs.
+// Resident reports whether the engine is running.
 func (e *Engine) Resident() bool {
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -211,7 +180,7 @@ func (e *Engine) Run(target string, recursive bool, onResult func(string, *Resul
 }
 
 // RunDraft is Run with an optional unsaved request (filestore JSON) used instead of the file on
-// disk for a single-request run. The fallback engine ignores the draft.
+// disk for a single-request run.
 func (e *Engine) RunDraft(target string, recursive bool, draft map[string]any, onResult func(string, *Result), done func(Done)) Canceler {
 	return e.RunPrompted(target, recursive, draft, nil, onResult, done)
 }
@@ -224,27 +193,11 @@ func (e *Engine) RunPrompted(target string, recursive bool, draft map[string]any
 	go func() {
 		e.wait()
 		e.mu.Lock()
-		sc, root, env := e.sc, e.root, e.env
-		var extra []string
-		if e.globalEnv != "" {
-			extra = []string{"--global-env", e.globalEnv, "--workspace-path", e.workspace}
-		}
+		sc := e.sc
 		e.mu.Unlock()
 
 		if sc == nil || sc.isDead() {
-			if !run.setInner(func() {}) {
-				done(Done{Summary: "Cancelled"})
-				return
-			}
-			flags, environ := e.execPrefs()
-			er := startExec(e.bru, root, env, target, recursive, append(extra, flags...), environ, func(d Done) {
-				e.session.text(d.Log)
-				for k, v := range d.Results {
-					onResult(k, v)
-				}
-				done(d)
-			})
-			run.setInner(er.Cancel)
+			done(Done{Summary: "Engine stopped"})
 			return
 		}
 
@@ -293,7 +246,7 @@ func (e *Engine) RunPrompted(target string, recursive bool, draft map[string]any
 	return run
 }
 
-// Call runs a sidecar file operation synchronously and returns its reply fields.
+// Call runs a file operation of the engine synchronously and returns its reply fields.
 func (e *Engine) Call(op string, args map[string]any) (map[string]any, error) {
 	e.wait()
 	e.mu.Lock()
@@ -325,7 +278,7 @@ func (e *Engine) Call(op string, args map[string]any) (map[string]any, error) {
 	}
 }
 
-// Close stops the sidecar.
+// Close stops the engine.
 func (e *Engine) Close() {
 	e.mu.Lock()
 	defer e.mu.Unlock()

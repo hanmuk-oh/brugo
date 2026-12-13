@@ -419,10 +419,7 @@ func TestParseRemoteAndCompareURL(t *testing.T) {
 }
 
 func TestParseBruno(t *testing.T) {
-	if _, err := LocateCLI(BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	e := NewEngine(BruBin())
+	e := NewEngine()
 	defer e.Close()
 	docs, err := e.ParseBruno([]BrunoFile{
 		{"request", "yml", "info:\r\n  name: R\r\n  type: http\r\nhttp:\r\n  method: GET\r\n  url: x\r\n"},

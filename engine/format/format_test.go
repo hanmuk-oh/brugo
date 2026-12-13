@@ -2,6 +2,7 @@ package format
 
 import (
 	"encoding/json"
+	"errors"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -294,4 +295,56 @@ func FuzzParse(f *testing.F) {
 			}
 		}
 	})
+}
+
+// unpadBodies splits a file into lines, emptying the blank lines inside multi-line bodies: Bruno adds to
+// their padding on every save, which brugo does not copy.
+func unpadBodies(s string) []string {
+	lines, body := strings.Split(s, "\n"), false
+	for i, l := range lines {
+		t := strings.TrimSpace(l)
+		if body && t == "" {
+			lines[i] = ""
+		}
+		if strings.HasSuffix(t, "content: '''") {
+			body = true
+		} else if t == "'''" {
+			body = false
+		}
+	}
+	return lines
+}
+
+// Saving a file in brugo gives byte for byte what saving it in Bruno gives, so that using both
+// on one collection shows no noise in git. gen.js records what Bruno writes (.saved) where that
+// differs from the file.
+func TestSavesAsBrunoDoes(t *testing.T) {
+	for _, file := range golden(t) {
+		t.Run(filepath.Base(file), func(t *testing.T) {
+			src, f := slurp(t, file), Format(filepath.Ext(file)[1:])
+			want, err := os.ReadFile(file + ".saved")
+			if errors.Is(err, os.ErrNotExist) {
+				want = src
+			} else if err != nil {
+				t.Fatal(err)
+			}
+			got, err := parseKind(kindOf(file), src, f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, err := stringify(got, f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			a, b := unpadBodies(string(want)), unpadBodies(string(out))
+			i := 0
+			for i < len(a) && i < len(b) && a[i] == b[i] {
+				i++
+			}
+			if i < len(a) || i < len(b) {
+				from := max(i-3, 0)
+				t.Fatalf("line %d\nBruno: %q\nbrugo: %q", i+1, a[min(from, len(a)):min(i+4, len(a))], b[min(from, len(b)):min(i+4, len(b))])
+			}
+		})
+	}
 }

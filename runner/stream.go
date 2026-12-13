@@ -4,17 +4,10 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
-	"slices"
 )
 
 // WebSocket and gRPC requests. bru run can't send them, so there is no fallback: they need the
 // resident engine.
-
-//go:embed sidecar_stream.js
-var sidecarStreamJS []byte
-
-// Files are initialised in name order, so this lands after sidecar_extra.js.
-func init() { sidecarJS = append(slices.Clip(sidecarJS), sidecarStreamJS...) }
 
 var errNoStreams = errors.New("WebSocket and gRPC need the resident engine (bru internals not available)")
 
@@ -76,7 +69,7 @@ func (r StreamRequest) args() map[string]any {
 	return args
 }
 
-func (e *Engine) resident() *sidecar {
+func (e *Engine) resident() *link {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.sc == nil || e.sc.isDead() {

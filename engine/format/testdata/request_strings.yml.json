@@ -1,0 +1,344 @@
+{
+ "uid": "VKm153r4Ik26B0aDdkvsA",
+ "type": "http-request",
+ "seq": 2,
+ "name": "한글 \"요청\": #1",
+ "tags": [
+  "true",
+  "1",
+  "태그"
+ ],
+ "request": {
+  "url": "https://{{host}}/a/:id?q=1",
+  "method": "POST",
+  "headers": [
+   {
+    "uid": "piEKFAU9nn1GQUTutwRA3",
+    "name": "h0",
+    "value": "true",
+    "enabled": true
+   },
+   {
+    "uid": "e8JmVSTzeDkJQf8uZcXwh",
+    "name": "h1",
+    "value": "null",
+    "enabled": true
+   },
+   {
+    "uid": "alYl46S7a6JwzlMq06zon",
+    "name": "h2",
+    "value": "123",
+    "enabled": true
+   },
+   {
+    "uid": "pm0xiujYPXJeB08dP6mey",
+    "name": "h3",
+    "value": "1.5",
+    "enabled": true
+   },
+   {
+    "uid": "Ea2oOAGKlx8EesjG5I8Zg",
+    "name": "h4",
+    "value": "0x1A",
+    "enabled": true
+   },
+   {
+    "uid": "jQbTaDgVQFIiCobOw4E9N",
+    "name": "h5",
+    "value": "1:30",
+    "enabled": true
+   },
+   {
+    "uid": "zxxWWVlfzT44zNmSRo5s7",
+    "name": "h6",
+    "value": "2026-01-02",
+    "enabled": true
+   },
+   {
+    "uid": "GkDQIrpKGgLlHlt31CtVW",
+    "name": "h7",
+    "value": "~",
+    "enabled": true
+   },
+   {
+    "uid": "9BQzxGfksIXkijzRjy71p",
+    "name": "h8",
+    "value": "-",
+    "enabled": true
+   },
+   {
+    "uid": "0MMYX5b4ko9SgqA7QxHCx",
+    "name": "h9",
+    "value": "- a",
+    "enabled": true
+   },
+   {
+    "uid": "8ZFyn8wp0dgP7KTq4JRjm",
+    "name": "h10",
+    "value": "? a",
+    "enabled": true
+   },
+   {
+    "uid": "X7lcCcnXUxzLOIndmS8Fh",
+    "name": "h11",
+    "value": "a: b",
+    "enabled": true
+   },
+   {
+    "uid": "0Dm1zAutOPELsPsCEOq4E",
+    "name": "h12",
+    "value": "a #b",
+    "enabled": true
+   },
+   {
+    "uid": "ISBeunolKeT5zI3BPsoDk",
+    "name": "h13",
+    "value": "#b",
+    "enabled": true
+   },
+   {
+    "uid": "VKIkxYH37wbJMRe6EFxiE",
+    "name": "h14",
+    "value": "{a}",
+    "enabled": true
+   },
+   {
+    "uid": "mEKaWqFbTkrvcnExFXNoL",
+    "name": "h15",
+    "value": "[a]",
+    "enabled": true
+   },
+   {
+    "uid": "bhCWHJKjpTOUUI2pCYyBF",
+    "name": "h16",
+    "value": "*a",
+    "enabled": true
+   },
+   {
+    "uid": "DyUkFJYAo01ZbaWmL419m",
+    "name": "h17",
+    "value": "&a",
+    "enabled": true
+   },
+   {
+    "uid": "NLMTZXzEAEzQhqDdGP2Op",
+    "name": "h18",
+    "value": "!a",
+    "enabled": true
+   },
+   {
+    "uid": "512vb1gG7DWHz9MgNdGXS",
+    "name": "h19",
+    "value": "|a",
+    "enabled": true
+   },
+   {
+    "uid": "uKg2YBUgLLRJyctTCIh60",
+    "name": "h20",
+    "value": ">a",
+    "enabled": true
+   },
+   {
+    "uid": "qvt04zJhk6fWsy4dROH8b",
+    "name": "h21",
+    "value": "%a",
+    "enabled": true
+   },
+   {
+    "uid": "ueVLhauwaH2lH5sOwKLRO",
+    "name": "h22",
+    "value": "@a",
+    "enabled": true
+   },
+   {
+    "uid": "Gl9GrYYdJBJlmtx1zryFt",
+    "name": "h23",
+    "value": "`a",
+    "enabled": true
+   },
+   {
+    "uid": "BNGGZPZaJrrMn57QmvADE",
+    "name": "h24",
+    "value": "\"a\"",
+    "enabled": true
+   },
+   {
+    "uid": "ClZ5em83rGJI4gM83WYpq",
+    "name": "h25",
+    "value": "'a'",
+    "enabled": true
+   },
+   {
+    "uid": "GpJ4nqGkhlhTDKZLpjm07",
+    "name": "h26",
+    "value": "a \"b\" c",
+    "enabled": true
+   },
+   {
+    "uid": "YnkBimok7YHVCvCP74peI",
+    "name": "h27",
+    "value": "it's \"both\"",
+    "enabled": true
+   },
+   {
+    "uid": "y2Yj9sEEpHmwF9aycmP5O",
+    "name": "h28",
+    "value": " lead",
+    "enabled": true
+   },
+   {
+    "uid": "thYdH78AofsME9v7OSZCi",
+    "name": "h29",
+    "value": "trail ",
+    "enabled": true
+   },
+   {
+    "uid": "eGYXaZytbzO04rm592RtN",
+    "name": "h30",
+    "value": "back\\slash",
+    "enabled": true
+   },
+   {
+    "uid": "WmlLGTT44UPzfVNT9uBZ9",
+    "name": "h31",
+    "value": "",
+    "enabled": true
+   },
+   {
+    "uid": "1Rtl7I83ZiX0I0vvysYec",
+    "name": "h32",
+    "value": "yes",
+    "enabled": true
+   },
+   {
+    "uid": "kjMPKyfKm1429kI1eqsjF",
+    "name": "h33",
+    "value": "no",
+    "enabled": true
+   },
+   {
+    "uid": "hsG9VnlHUXq6ByIv0NnGO",
+    "name": "h34",
+    "value": "on",
+    "enabled": true
+   },
+   {
+    "uid": "1gp5BvSinLl0oJMkHCSUs",
+    "name": "h35",
+    "value": "off",
+    "enabled": true
+   },
+   {
+    "uid": "I8G8VffcXZ6CUB5L8SIqP",
+    "name": "h36",
+    "value": "=",
+    "enabled": true
+   },
+   {
+    "uid": "B8vOLXm8p3a3o9WNjJHvt",
+    "name": "h37",
+    "value": "<<",
+    "enabled": true
+   },
+   {
+    "uid": "SuHELIfMA8jucA7WFgDsh",
+    "name": "h38",
+    "value": "한글 값",
+    "enabled": true
+   },
+   {
+    "uid": "GX3M2HOadvBsOdCLunMpf",
+    "name": "h39",
+    "value": "emoji 🚀",
+    "enabled": true
+   },
+   {
+    "uid": "SdLcyJbuaH1jE0jVJco7R",
+    "name": "h40",
+    "value": "한글: \"따옴표\"",
+    "enabled": true
+   },
+   {
+    "uid": "whNg5krFwv5IDhF44MvMo",
+    "name": "h41",
+    "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "enabled": true
+   },
+   {
+    "uid": "5WnXixAaYzKHd8WlvKzwu",
+    "name": "h42",
+    "value": "a\nb",
+    "enabled": true
+   },
+   {
+    "uid": "knutUGRXJdZ8RbsmnPrJK",
+    "name": "h43",
+    "value": "a\nb\n",
+    "enabled": true
+   },
+   {
+    "uid": "GKiophV8fadaZRIBve45e",
+    "name": "h44",
+    "value": "nbsp end",
+    "enabled": true
+   }
+  ],
+  "params": [
+   {
+    "uid": "x3UuShdDgfe1wQl3fa5UY",
+    "name": "q: x",
+    "value": "true",
+    "type": "query",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "none",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "none",
+   "json": null,
+   "text": null,
+   "xml": null,
+   "sparql": null,
+   "formUrlEncoded": [],
+   "multipartForm": [],
+   "graphql": null,
+   "file": []
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": null
+ },
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

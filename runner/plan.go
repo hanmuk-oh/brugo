@@ -4,15 +4,9 @@ import (
 	_ "embed"
 	"encoding/json"
 	"slices"
-	"strconv"
 	"strings"
 	"time"
 )
-
-//go:embed sidecar_plan.js
-var sidecarPlanJS []byte
-
-func init() { sidecarJS = append(slices.Clip(sidecarJS), sidecarPlanJS...) }
 
 // DefaultConcurrency is how many requests of parallel folders run at once unless a plan says.
 const DefaultConcurrency = 8
@@ -114,7 +108,7 @@ type PlanDone struct {
 // (bru.setNextRequest) or stop. In parallel folders (see Plan.Parallel) setNextRequest from a
 // direct request is ignored and jumps don't cross a parallel folder; stopping (StopOnFail,
 // stopExecution) starts nothing new but lets what is in flight finish. step and done are called from background goroutines, done
-// exactly once at the end. Without the resident engine the steps only arrive at the end.
+// exactly once at the end.
 func (e *Engine) RunPlan(p Plan, step func(Step), done func(PlanDone)) Canceler {
 	run := &engineRun{}
 	t0 := time.Now()
@@ -129,15 +123,11 @@ func (e *Engine) RunPlan(p Plan, step func(Step), done func(PlanDone)) Canceler 
 	go func() {
 		e.wait()
 		e.mu.Lock()
-		sc, root, env := e.sc, e.root, e.env
-		var extra []string
-		if e.globalEnv != "" {
-			extra = []string{"--global-env", e.globalEnv, "--workspace-path", e.workspace}
-		}
+		sc := e.sc
 		e.mu.Unlock()
 
 		if sc == nil || sc.isDead() {
-			e.execPlan(run, root, env, p, extra, step, done)
+			done(PlanDone{Error: "engine stopped"})
 			return
 		}
 		cancel := func() { sc.call(map[string]any{"op": "cancel"}, nil, nil) }
@@ -199,43 +189,6 @@ func (r *engineRun) isCancelled() bool {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	return r.cancelled
-}
-
-func (e *Engine) execPlan(run *engineRun, root, env string, p Plan, extra []string, step func(Step), done func(PlanDone)) {
-	if !run.setInner(func() {}) {
-		done(PlanDone{Halt: HaltCancelled})
-		return
-	}
-	args := append([]string{}, p.Paths...)
-	if p.Delay > 0 {
-		args = append(args, "--delay", strconv.FormatInt(p.Delay.Milliseconds(), 10))
-	}
-	if p.StopOnFail {
-		args = append(args, "--bail")
-	}
-	flags, environ := e.execPrefs()
-	er := startExec(e.bru, root, env, "", false, append(append(args, extra...), flags...), environ, func(d Done) {
-		e.session.text(d.Log)
-		out := PlanDone{Log: d.Log, Wall: d.Wall}
-		failed, skipped := false, false
-		for _, rel := range p.Paths {
-			if r := d.Results[rel]; r != nil {
-				step(Step{Rel: rel, Result: r})
-				failed = failed || (!r.Skipped && !r.Passed)
-				skipped = skipped || r.Skipped
-			}
-		}
-		switch {
-		case run.isCancelled():
-			out.Halt = HaltCancelled
-		case d.Results == nil:
-			out.Error = d.Summary
-		case p.StopOnFail && failed && skipped:
-			out.Halt = HaltFailure
-		}
-		done(out)
-	})
-	run.setInner(er.Cancel)
 }
 
 // Tags returns each request's tags as bru filters on them: its own and its folders'.

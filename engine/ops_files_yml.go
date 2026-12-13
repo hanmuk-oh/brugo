@@ -7,11 +7,13 @@ import (
 	"bytes"
 	"errors"
 	"reflect"
+	"regexp"
 	"slices"
 	"strings"
 
 	"gopkg.in/yaml.v3"
 
+	"github.com/hanmuk-oh/brugo/engine/format"
 	"github.com/hanmuk-oh/brugo/engine/model"
 )
 
@@ -30,8 +32,19 @@ func ymlParse(text []byte) (doc, top *yaml.Node, err error) {
 	return doc, top, nil
 }
 
-// ymlWrite renders doc with the line endings of old.
+// ymlWrite renders doc with the line endings, blank lines and characters of old.
 func ymlWrite(doc *yaml.Node, old []byte) ([]byte, error) {
+	used := append([]byte(nil), old...)
+	var walk func(*yaml.Node, func(*yaml.Node))
+	walk = func(n *yaml.Node, f func(*yaml.Node)) {
+		f(n)
+		for _, c := range n.Content {
+			walk(c, f)
+		}
+	}
+	walk(doc, func(n *yaml.Node) { used = append(used, n.Value...) })
+	hide, show := format.HideAstral(used)
+	walk(doc, func(n *yaml.Node) { n.Value = hide(n.Value) })
 	var b bytes.Buffer
 	e := yaml.NewEncoder(&b)
 	e.SetIndent(2)
@@ -41,12 +54,41 @@ func ymlWrite(doc *yaml.Node, old []byte) ([]byte, error) {
 	if err := e.Close(); err != nil {
 		return nil, err
 	}
-	out := b.Bytes()
+	back := show()
+	walk(doc, func(n *yaml.Node) { n.Value = back.Replace(n.Value) })
+	out := ymlSpaced([]byte(back.Replace(b.String())), old)
 	if bytes.Contains(old, []byte("\r\n")) {
 		out = bytes.ReplaceAll(out, []byte("\n"), []byte("\r\n"))
 	}
 	return out, nil
 }
+
+// ymlSpaced puts back the blank lines between top-level blocks, which yaml.v3 drops: where old
+// had one, and before a block old didn't have, as filestore spaces them.
+func ymlSpaced(out, old []byte) []byte {
+	had, spaced := map[string]bool{}, map[string]bool{}
+	blank := false
+	for _, l := range strings.Split(strings.ReplaceAll(string(old), "\r\n", "\n"), "\n") {
+		if ymlTopLine(l) {
+			had[l], spaced[l] = true, blank
+		}
+		blank = l == ""
+	}
+	var lines []string
+	for _, l := range strings.Split(string(out), "\n") {
+		add := spaced[l] || !had[l] && ymlBlock.MatchString(l)
+		if add && len(lines) > 0 && lines[len(lines)-1] != "" {
+			lines = append(lines, "")
+		}
+		lines = append(lines, l)
+	}
+	return []byte(strings.Join(lines, "\n"))
+}
+
+var ymlBlock = regexp.MustCompile(`^(config|request|docs|extensions):`)
+
+// ymlTopLine reports whether l starts something at the left margin.
+func ymlTopLine(l string) bool { return l != "" && l[0] != ' ' && l[0] != '-' }
 
 // ymlAt is the index of key's value in a mapping, -1 if absent.
 func ymlAt(m *yaml.Node, key string) int {
@@ -72,11 +114,7 @@ func ymlGet(m *yaml.Node, path ...string) *yaml.Node {
 	return m
 }
 
-func ymlString(s string) *yaml.Node {
-	n := &yaml.Node{}
-	n.SetString(s)
-	return n
-}
+func ymlString(s string) *yaml.Node { return format.YAMLString(s) }
 
 // ymlSet sets the value at path, making the mappings on the way.
 func ymlSet(m *yaml.Node, v *yaml.Node, path ...string) {

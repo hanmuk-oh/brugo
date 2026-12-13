@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"image"
 	"io"
-	"os"
 	"runtime"
 	"strings"
 	"time"
@@ -51,38 +50,19 @@ type devtools struct {
 	netOpen           map[int]bool
 	netRows           map[int]*widget.Clickable
 
-	sampled   time.Time
-	sampling  bool
-	own       uint64
-	goStats   runtime.MemStats
-	routines  int
-	engine    runner.Memory
-	engineErr string
+	sampled  time.Time
+	sampling bool
+	own      uint64
+	goStats  runtime.MemStats
+	routines int
 
 	// CPU time at the last sample, to tell how busy the processor was since.
-	cpuAt      time.Time
-	ownCPU     time.Duration
-	engineCPU  time.Duration
-	enginePID  int
-	ownLoad    float64 // percent of the whole machine; negative until there are two samples
-	engineLoad float64
+	cpuAt   time.Time
+	ownCPU  time.Duration
+	ownLoad float64 // percent of the whole machine; negative until there are two samples
 }
 
 var started = time.Now()
-
-// totals is what brugo costs the machine. brugo's own engine runs in brugo's process, so only a
-// separate engine process (Node) is added to it.
-func (d *devtools) totals() (mem uint64, cpu float64, separate bool) {
-	mem, cpu = d.own, d.ownLoad
-	separate = d.engine.PID != os.Getpid()
-	if d.engineErr == "" && separate {
-		mem += d.engine.RSS
-		if cpu >= 0 && d.engineLoad >= 0 {
-			cpu += d.engineLoad
-		}
-	}
-	return mem, cpu, separate
-}
 
 // load is the share of all processors that busy time took over wall time, as Task Manager and
 // Bruno count it.
@@ -93,18 +73,13 @@ func load(busy, wall time.Duration) float64 {
 	return 100 * float64(busy) / float64(wall) / float64(runtime.NumCPU())
 }
 
-// measureCPU turns the CPU times of a new sample into loads.
-func (d *devtools) measureCPU(now time.Time, own time.Duration, eng runner.Memory) {
-	wall := now.Sub(d.cpuAt)
-	engineCPU := time.Duration(eng.CPU) * time.Microsecond
-	d.ownLoad, d.engineLoad = -1, -1
+// measureCPU turns the CPU time of a new sample into a load.
+func (d *devtools) measureCPU(now time.Time, own time.Duration) {
+	d.ownLoad = -1
 	if !d.cpuAt.IsZero() {
-		d.ownLoad = load(own-d.ownCPU, wall)
-		if eng.PID == d.enginePID {
-			d.engineLoad = load(engineCPU-d.engineCPU, wall)
-		}
+		d.ownLoad = load(own-d.ownCPU, now.Sub(d.cpuAt))
 	}
-	d.cpuAt, d.ownCPU, d.engineCPU, d.enginePID = now, own, engineCPU, eng.PID
+	d.cpuAt, d.ownCPU = now, own
 }
 
 type consoleLine struct {
@@ -433,15 +408,11 @@ func (u *UI) sample() {
 		var m runtime.MemStats
 		runtime.ReadMemStats(&m)
 		own, routines := runner.ResidentMemory(), runtime.NumGoroutine()
-		eng, err := u.engine.EngineMemory()
 		cpu, at := runner.CPUTime(), time.Now()
 		u.post(func() {
 			d.sampling, d.sampled = false, time.Now()
-			d.measureCPU(at, cpu, eng)
-			d.goStats, d.own, d.routines, d.engine, d.engineErr = m, own, routines, eng, ""
-			if err != nil {
-				d.engineErr = "no resident engine: bru is started for each run"
-			}
+			d.measureCPU(at, cpu)
+			d.goStats, d.own, d.routines = m, own, routines
 		})
 	}()
 }
@@ -481,47 +452,21 @@ func (u *UI) performanceView(gtx C) D {
 	column := func(rows ...layout.FlexChild) layout.Widget {
 		return func(gtx C) D { return layout.Flex{Axis: layout.Vertical}.Layout(gtx, rows...) }
 	}
-	total, busy, separate := d.totals()
 	summary := column(head("TOTAL"),
-		line("Memory", mb(total)),
-		line("CPU", percent(busy)),
+		line("Memory", mb(d.own)),
+		line("CPU", percent(d.ownLoad)),
 		line("Uptime", gtx.Now.Sub(started).Truncate(time.Second).String()),
 	)
-	engine := column(head("ENGINE (NODE)"), line("Status", d.engineErr))
-	if d.engineErr == "" {
-		engine = column(head("ENGINE (NODE)"),
-			line("Resident memory", mb(d.engine.RSS)),
-			line("CPU", percent(d.engineLoad)),
-			line("JS heap in use", mb(d.engine.HeapUsed)),
-			line("JS heap reserved", mb(d.engine.HeapTotal)),
-			line("Process ID", fmt.Sprint(d.engine.PID)),
-		)
-	}
 	return material.List(u.th, &d.perfList).Layout(gtx, 1, func(gtx C, _ int) D {
-		app := column(head("BRUGO"),
-			line("Resident memory", mb(d.own)),
-			line("CPU", percent(d.ownLoad)),
+		goRuntime := column(head("GO RUNTIME"),
 			line("Go heap in use", mb(d.goStats.HeapAlloc)),
 			line("Obtained by Go", mb(d.goStats.Sys)),
 			line("Goroutines", fmt.Sprint(d.routines)),
 		)
-		columns := []layout.Widget{summary, app}
-		if separate || d.engineErr != "" {
-			columns = append(columns, engine)
+		if narrow(gtx, 720) {
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx, layout.Rigid(summary), layout.Rigid(goRuntime))
 		}
-		stacked := narrow(gtx, 720)
-		children := make([]layout.FlexChild, len(columns))
-		for i, c := range columns {
-			if stacked {
-				children[i] = layout.Rigid(c)
-			} else {
-				children[i] = layout.Flexed([]float32{0.3, 0.35, 0.35}[i], c)
-			}
-		}
-		if stacked {
-			return layout.Flex{Axis: layout.Vertical}.Layout(gtx, children...)
-		}
-		return layout.Flex{}.Layout(gtx, children...)
+		return layout.Flex{}.Layout(gtx, layout.Flexed(0.5, summary), layout.Flexed(0.5, goRuntime))
 	})
 }
 

@@ -18,13 +18,19 @@ func indent(s string, spaces int) string {
 	return pad + strings.ReplaceAll(s, "\n", "\n"+pad)
 }
 
-// Padding on a blank line of an example is read as part of the response body, so empty content
-// lines are not padded to the content's depth, and blank lines not to the block's.
+// Blank lines are padded as Bruno pads them, except inside a multi-line body: there the padding is read
+// back as part of the body, which would grow with every save.
 func indentExample(s string, spaces int) string {
 	lines := strings.Split(indent(s, spaces), "\n")
+	body := false
 	for i, l := range lines {
-		if strings.TrimSpace(l) == "" {
+		if body && strings.TrimSpace(l) == "" {
 			lines[i] = strings.TrimPrefix(l, strings.Repeat(" ", spaces))
+		}
+		if t := strings.TrimSpace(l); t == "content: '''" {
+			body = true
+		} else if t == "'''" {
+			body = false
 		}
 	}
 	return strings.Join(lines, "\n")
@@ -174,7 +180,10 @@ func (f *bruFile) auth(auth M) {
 	block("wsse", "wsse", "username", "password")
 	block("bearer", "bearer", "token")
 	block("digest", "digest", "username", "password")
-	block("ntlm", "ntlm", "username", "password", "domain")
+	// Bruno leaves a blank line at the end of this one.
+	if c := obj(auth["ntlm"]); c != nil {
+		f.block("auth:ntlm", indent("username: "+bruValue(c["username"])+"\npassword: "+bruValue(c["password"])+"\ndomain: "+bruValue(c["domain"]), 2)+"\n")
+	}
 	if c := obj(auth["oauth1"]); c != nil {
 		key := str(c["privateKey"])
 		if c["privateKeyType"] == "file" {
@@ -368,9 +377,13 @@ func writeBruItem(item M) ([]byte, error) {
 		f.block(method, strings.Join(out, "\n"))
 	case "grpc", "ws":
 		out := []string{"  url: " + url, "  body: " + str(or(mode("body", kind), kind)), "  auth: " + str(or(mode("auth", "none"), "none"))}
-		for _, k := range []string{"method", "methodType", "protoPath"} {
-			if s := str(r[k]); s != "" && kind == "grpc" {
-				out = append(out, "  "+k+": "+s)
+		if kind == "grpc" { // in Bruno's order
+			out = []string{out[0]}
+			for _, kv := range [][2]any{{"method", r["method"]}, {"body", or(mode("body", kind), kind)},
+				{"protoPath", r["protoPath"]}, {"auth", or(mode("auth", "none"), "none")}, {"methodType", r["methodType"]}} {
+				if s := str(kv[1]); s != "" {
+					out = append(out, "  "+str(kv[0])+": "+s)
+				}
 			}
 		}
 		f.block(kind, strings.Join(out, "\n"))
@@ -561,7 +574,7 @@ func bruExampleText(e M) string {
 	dictionary("body:file", body["file"], func(m M) string {
 		return off(m, "selected") + "file: @file(" + str(m["filePath"]) + ")" + contentTypeSuffix(m)
 	})
-	out := strings.TrimSuffix(b.String(), "\n") + "\n}\n"
+	out := strings.TrimRight(b.String(), "\n") + "\n}\n"
 	resp := obj(e["response"])
 	if resp == nil {
 		return strings.TrimRight(out, "\n")

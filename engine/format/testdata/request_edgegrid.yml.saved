@@ -1,0 +1,28 @@
+info:
+  name: Edge
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  auth:
+    type: akamai-edgegrid
+    accessToken: a
+    clientToken: b
+    clientSecret: c
+    nonce: ""
+    timestamp: ""
+    baseURL: d
+    headersToSign: ""
+    maxBodySize: 10
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

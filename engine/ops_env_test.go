@@ -62,7 +62,7 @@ func (j *fakeJar) Put(c map[string]any) error            { j.put = c; return nil
 func (j *fakeJar) Remove(domain, path, key string) error { return nil }
 func (j *fakeJar) ClearDomain(string) error              { return nil }
 
-func TestCookiesAndStats(t *testing.T) {
+func TestCookies(t *testing.T) {
 	s, jar := opSession(), &fakeJar{}
 	s.State["jar"] = jar
 	opMust(t, s, "cookieSave", map[string]any{"cookie": map[string]any{"key": "k", "domain": ".Example.com"}})
@@ -71,8 +71,5 @@ func TestCookiesAndStats(t *testing.T) {
 	}
 	if _, err := opCall(t, s, "cookieSave", map[string]any{"cookie": map[string]any{"key": "k"}}); err == nil {
 		t.Error("cookie without a domain accepted")
-	}
-	if st := opMust(t, s, "stats", nil); st["pid"] != os.Getpid() {
-		t.Fatal(st)
 	}
 }

@@ -225,8 +225,8 @@ func TestDevtools(t *testing.T) {
 		h.frame()
 	}
 	d := &u.tools.dev
-	if d.engine.RSS == 0 || d.goStats.HeapAlloc == 0 || d.engineErr != "" {
-		t.Fatalf("performance: %+v %q", d.engine, d.engineErr)
+	if d.own == 0 || d.goStats.HeapAlloc == 0 {
+		t.Fatalf("performance: %d %+v", d.own, d.goStats.HeapAlloc)
 	}
 }
 

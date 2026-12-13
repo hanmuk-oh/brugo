@@ -27,32 +27,3 @@ func (e *Engine) sendPrefs() {
 		e.sc.call(map[string]any{"op": "prefs", "prefs": *e.prefs}, nil, nil)
 	}
 }
-
-// execPrefs is what the `bru run` fallback can honour: not the timeout, the redirect default
-// or cookies.
-func (e *Engine) execPrefs() (flags, environ []string) {
-	e.mu.Lock()
-	defer e.mu.Unlock()
-	p := e.prefs
-	if p == nil {
-		return nil, nil
-	}
-	if p.Insecure {
-		flags = append(flags, "--insecure")
-	} else if p.CAFile != "" {
-		flags = append(flags, "--cacert", p.CAFile)
-		if p.CAOnly {
-			flags = append(flags, "--ignore-truststore")
-		}
-	}
-	switch p.ProxyMode {
-	case "off":
-		flags = append(flags, "--noproxy")
-	case "manual":
-		for _, k := range []string{"http_proxy", "https_proxy", "HTTP_PROXY", "HTTPS_PROXY"} {
-			environ = append(environ, k+"="+p.ProxyURL)
-		}
-		environ = append(environ, "no_proxy="+p.ProxyBypass, "NO_PROXY="+p.ProxyBypass)
-	}
-	return flags, environ
-}

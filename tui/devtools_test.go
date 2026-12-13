@@ -58,7 +58,7 @@ func TestPreferencesApplyAtStartAndWhenChanged(t *testing.T) {
 	root := t.TempDir()
 	write(t, root, "opencollection.yml", "opencollection: 1.0.0\n\ninfo:\n  name: P\n")
 	write(t, root, "go.yml", "info:\n  name: Go\n  type: http\n  seq: 1\n\nhttp:\n  method: GET\n  url: \""+srv.URL+"/from\"\n")
-	eng := runner.NewEngine(runner.BruBin())
+	eng := runner.NewEngine()
 	t.Cleanup(eng.Close)
 	cfg := config.Load("")
 	cfg.Prefs.NoFollow = true

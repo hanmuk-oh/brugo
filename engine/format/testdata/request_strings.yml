@@ -1,0 +1,118 @@
+info:
+  name: '한글 "요청": #1'
+  type: http
+  seq: 2
+  tags:
+    - "true"
+    - "1"
+    - 태그
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  headers:
+    - name: h0
+      value: "true"
+    - name: h1
+      value: "null"
+    - name: h2
+      value: "123"
+    - name: h3
+      value: "1.5"
+    - name: h4
+      value: "0x1A"
+    - name: h5
+      value: 1:30
+    - name: h6
+      value: 2026-01-02
+    - name: h7
+      value: "~"
+    - name: h8
+      value: "-"
+    - name: h9
+      value: "- a"
+    - name: h10
+      value: "? a"
+    - name: h11
+      value: "a: b"
+    - name: h12
+      value: "a #b"
+    - name: h13
+      value: "#b"
+    - name: h14
+      value: "{a}"
+    - name: h15
+      value: "[a]"
+    - name: h16
+      value: "*a"
+    - name: h17
+      value: "&a"
+    - name: h18
+      value: "!a"
+    - name: h19
+      value: "|a"
+    - name: h20
+      value: ">a"
+    - name: h21
+      value: "%a"
+    - name: h22
+      value: "@a"
+    - name: h23
+      value: "`a"
+    - name: h24
+      value: '"a"'
+    - name: h25
+      value: "'a'"
+    - name: h26
+      value: a "b" c
+    - name: h27
+      value: it's "both"
+    - name: h28
+      value: " lead"
+    - name: h29
+      value: "trail "
+    - name: h30
+      value: back\slash
+    - name: h31
+      value: ""
+    - name: h32
+      value: yes
+    - name: h33
+      value: no
+    - name: h34
+      value: on
+    - name: h35
+      value: off
+    - name: h36
+      value: =
+    - name: h37
+      value: <<
+    - name: h38
+      value: 한글 값
+    - name: h39
+      value: emoji 🚀
+    - name: h40
+      value: '한글: "따옴표"'
+    - name: h41
+      value: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+    - name: h42
+      value: |-
+        a
+        b
+    - name: h43
+      value: |
+        a
+        b
+    - name: h44
+      value: nbsp end
+  params:
+    - name: "q: x"
+      value: "true"
+      type: query
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

@@ -160,6 +160,13 @@ func toNode(v any, quoted bool) *yaml.Node {
 	case string:
 		n := &yaml.Node{}
 		n.SetString(x)
+		if !quoted && !strings.Contains(x, "\n") {
+			n.Tag = "" // quote as the JavaScript library does, not as yaml.v3 would
+			if mustQuote.MatchString(x) || notString.MatchString(x) {
+				n.Style = quoteStyle(x)
+			}
+			return n
+		}
 		switch {
 		case quoted:
 			n.Style = yaml.DoubleQuotedStyle
@@ -174,23 +181,39 @@ func toNode(v any, quoted bool) *yaml.Node {
 	return scalar("!!str", str(v))
 }
 
+// Which strings the library filestore writes with cannot leave plain: those with YAML syntax in
+// them, and those that would be read back as null, a boolean or a number.
+var (
+	mustQuote = regexp.MustCompile("^$|^[\n\t ,\\[\\]{}#&*!|>'\"%@`]|^[?-]$|^[?-][ \t]|[\n:][ \t]|[ \t]\n|[\n\t ]#|[\n\t :]$")
+	notString = regexp.MustCompile(`^(~|[Nn]ull|NULL|[Tt]rue|TRUE|[Ff]alse|FALSE|0o[0-7]+|[-+]?[0-9]+|0x[0-9a-fA-F]+|[-+]?\.(inf|Inf|INF)|\.nan|\.NaN|\.NAN|[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)[eE][-+]?[0-9]+|[-+]?(\.[0-9]+|[0-9]+\.[0-9]*))$`)
+)
+
+// quoteStyle prefers double quotes, unless only those would have to be escaped.
+func quoteStyle(s string) yaml.Style {
+	if strings.Contains(s, `"`) && !strings.Contains(s, "'") {
+		return yaml.SingleQuotedStyle
+	}
+	return yaml.DoubleQuotedStyle
+}
+
 var blockKey = regexp.MustCompile(`^(info|http|graphql|grpc|websocket|runtime|settings|examples|docs|request):`)
 
 // writeYAML encodes o, checking that it reads back the same and quoting every string if the
 // plain forms would not.
 func writeYAML(o om) ([]byte, error) {
+	hidden, show := hideAstral(o)
 	var out []byte
 	for _, quoted := range []bool{false, true} {
 		var b bytes.Buffer
 		e := yaml.NewEncoder(&b)
 		e.SetIndent(2)
-		if err := e.Encode(toNode(o, quoted)); err != nil {
+		if err := e.Encode(toNode(hidden, quoted)); err != nil {
 			return nil, err
 		}
 		if err := e.Close(); err != nil {
 			return nil, err
 		}
-		out = b.Bytes()
+		out = []byte(show.Replace(b.String()))
 		back, err := parseYAML(out)
 		if err == nil && sameJSON(back, o.plain()) {
 			break
@@ -213,6 +236,68 @@ func writeYAML(o om) ([]byte, error) {
 	}
 	return out, nil
 }
+
+// hideAstral stands other characters in for those outside the basic plane, emoji among them:
+// yaml.v3 takes them for unprintable and writes escapes where filestore writes them as they are.
+func hideAstral(o om) (any, *strings.Replacer) {
+	all, _ := json.Marshal(o.plain())
+	text, show := HideAstral(all)
+	var walk func(any) any
+	walk = func(v any) any {
+		switch x := v.(type) {
+		case om:
+			out := make(om, len(x))
+			for i, f := range x {
+				out[i] = field{text(f.k), walk(f.v)}
+			}
+			return out
+		case M:
+			out := M{}
+			for k, e := range x {
+				out[text(k)] = walk(e)
+			}
+			return out
+		case []any:
+			out := make([]any, len(x))
+			for i, e := range x {
+				out[i] = walk(e)
+			}
+			return out
+		case string:
+			return text(x)
+		}
+		return v
+	}
+	hidden := walk(o)
+	return hidden, show()
+}
+
+// HideAstral gives a function that swaps each character outside the basic plane for one not in
+// used, and another for the replacer that swaps them back once the YAML is written.
+func HideAstral(used []byte) (hide func(string) string, show func() *strings.Replacer) {
+	stand, next := map[rune]rune{}, rune(0xE000)
+	var back []string
+	hide = func(s string) string {
+		return strings.Map(func(r rune) rune {
+			if r <= 0xFFFF {
+				return r
+			}
+			if _, ok := stand[r]; !ok {
+				for bytes.ContainsRune(used, next) {
+					next++
+				}
+				stand[r] = next
+				back = append(back, string(next), string(r))
+				next++
+			}
+			return stand[r]
+		}, s)
+	}
+	return hide, func() *strings.Replacer { return strings.NewReplacer(back...) }
+}
+
+// YAMLString is s as a node, quoted as filestore would.
+func YAMLString(s string) *yaml.Node { return toNode(s, false) }
 
 func (o om) plain() any { return plain(o) }
 

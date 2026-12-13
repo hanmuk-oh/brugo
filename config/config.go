@@ -32,8 +32,6 @@ type Config struct {
 	// SkippedUpdate is the release brugo-tui was told not to offer again.
 	SkippedUpdate string      `json:"skippedUpdate,omitempty"`
 	Prefs         Preferences `json:"preferences"`
-	// Engine is what brugo (the window) runs requests with: "node" for Bruno CLI, "" for its own.
-	Engine string `json:"engine,omitempty"`
 }
 
 // Dir is $BRUGO_CONFIG_DIR, else brugo under the user's config directory

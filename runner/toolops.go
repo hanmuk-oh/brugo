@@ -4,22 +4,9 @@ import (
 	_ "embed"
 	"encoding/json"
 	"errors"
-	"slices"
 )
 
 // OAuth 2.0 tokens and GraphQL introspection.
-
-//go:embed sidecar_tools.js
-var sidecarToolsJS []byte
-
-//go:embed sidecar_signin.js
-var sidecarSigninJS []byte
-
-// Appended after sidecar_extra.js (session.go), which declares what this script adds to; Go
-// runs init functions in file name order.
-func init() {
-	sidecarJS = append(append(slices.Clip(sidecarJS), sidecarToolsJS...), sidecarSigninJS...)
-}
 
 // Stream runs an operation that may take as long as a person does, without blocking. onEvent
 // gets what it announces on the way; done gets the final reply, once. Both are called from

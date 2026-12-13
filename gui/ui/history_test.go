@@ -18,8 +18,7 @@ import (
 
 func historyHarness(t *testing.T, dir string) *harness {
 	t.Helper()
-	t.Setenv("BRU_NODE", "/nonexistent/node")
-	e := runner.NewEngine("/nonexistent/bru")
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	h := &harness{u: New(NewTheme(), e, filepath.Join("..", "..", "examples", "sample-api"), nil, config.Load(dir))}
 	t.Cleanup(h.u.flushHistory)

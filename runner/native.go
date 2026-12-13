@@ -2,53 +2,33 @@ package runner
 
 import (
 	"io"
-	"os"
 	"slices"
 	"sync"
-	"sync/atomic"
 
 	"github.com/hanmuk-oh/brugo/engine"
 )
 
-var brunoCLI atomic.Bool
-
-// UseBrunoCLI chooses the Node sidecar over brugo's own engine. A running Engine takes it up
-// when it is restarted.
-func UseBrunoCLI(use bool) { brunoCLI.Store(use) }
-
-// EngineForced reports whether BRUGO_ENGINE decides the engine, whatever UseBrunoCLI says.
-func EngineForced() bool { return os.Getenv("BRUGO_ENGINE") != "" }
-
-// Native reports whether requests run in brugo's own Go engine, which they do unless the Node
-// sidecar is chosen, with UseBrunoCLI or BRUGO_ENGINE=node.
-func Native() bool {
-	if v := os.Getenv("BRUGO_ENGINE"); v != "" {
-		return v != "node"
-	}
-	return !brunoCLI.Load()
-}
-
-// nativeLacks are the auth modes and request types the Go engine does not do.
+// nativeLacks are the auth modes and request types the engine does not do.
 var nativeLacks = []string{"digest", "ntlm", "awsv4", "wsse", "oauth1", "akamaiEdgegrid", "grpc", "grpc-request"}
 
-// Lacks reports whether the engine in use cannot do feature: an auth mode or a request type.
-func Lacks(feature string) bool { return Native() && slices.Contains(nativeLacks, feature) }
+// Lacks reports whether the engine cannot do feature: an auth mode or a request type.
+func Lacks(feature string) bool { return slices.Contains(nativeLacks, feature) }
 
-// startNative runs the Go engine in this process, spoken to as the sidecar is.
-func startNative() (*sidecar, error) {
+// startNative runs the engine in this process.
+func startNative() *link {
 	inR, inW := io.Pipe()
 	outR, outW := io.Pipe()
 	go func() {
 		err := engine.Serve(inR, outW)
 		outW.CloseWithError(err)
 	}()
-	s := &sidecar{stdin: newQueue(inW), calls: map[int]*pending{}, ready: make(chan struct{})}
+	s := &link{stdin: newQueue(inW), calls: map[int]*pending{}, ready: make(chan struct{})}
 	go s.read(outR)
 	<-s.ready
 	got := make(chan reply, 1)
 	s.call(map[string]any{"op": "ping"}, nil, func(r reply) { got <- r })
 	s.version = (<-got).Version
-	return s, nil
+	return s
 }
 
 // queue takes commands without waiting for the engine to read them, as a process's pipe does:

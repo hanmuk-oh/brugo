@@ -61,8 +61,7 @@ func main() {
 	picker := flag.String("picker", "", "with -snapshot: draw the file browser instead: open or new")
 	flag.Usage = func() {
 		fmt.Fprintf(os.Stderr, "usage: brugo [flags] [COLLECTION_DIR]\n\n"+
-			"Searches upward from COLLECTION_DIR (default .) for opencollection.yml or bruno.json.\n"+
-			"Env: BRU_BIN (bru executable), BRU_CLI_DIR (@usebruno/cli dir), BRU_NODE (node executable).\n\n")
+			"Searches upward from COLLECTION_DIR (default .) for opencollection.yml or bruno.json.\n\n")
 		flag.PrintDefaults()
 	}
 	flag.Parse()
@@ -72,10 +71,7 @@ func main() {
 	}
 
 	cfg := config.Load(config.Dir())
-	if *snapshot == "" {
-		runner.UseBrunoCLI(cfg.Engine == "node")
-	}
-	engine := runner.NewEngine(runner.BruBin())
+	engine := runner.NewEngine()
 	defer engine.Close()
 
 	if *snapshot != "" {

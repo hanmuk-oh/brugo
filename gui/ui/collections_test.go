@@ -29,13 +29,10 @@ func init() { defaultWorkspaces = func() []string { return nil } }
 // and settings in a temp directory.
 func manyHarness(t *testing.T) (*harness, string) {
 	t.Helper()
-	if _, err := runner.LocateCLI(runner.BruBin()); err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
 	dir := t.TempDir()
 	t.Setenv("BRUGO_CONFIG_DIR", filepath.Join(dir, "config"))
 	t.Setenv("BRUGO_WORKSPACE", "")
-	e := runner.NewEngine(runner.BruBin())
+	e := runner.NewEngine()
 	t.Cleanup(e.Close)
 	for _, name := range []string{"Alpha", "Beta"} {
 		if _, err := e.Call("newCollection", map[string]any{"parent": dir, "name": name}); err != nil {

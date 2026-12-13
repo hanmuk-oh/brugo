@@ -103,6 +103,10 @@ const samples = {
   }
 };
 
+// Values that a YAML writer has to decide how to quote, and text in other scripts.
+const tricky = ['true', 'null', '123', '1.5', '0x1A', '1:30', '2026-01-02', '~', '-', '- a', '? a', 'a: b', 'a #b', '#b', '{a}', '[a]', '*a', '&a', '!a', '|a', '>a', '%a', '@a', '`a', '"a"', "'a'", 'a "b" c', "it's \"both\"", ' lead', 'trail ', 'back\\slash', '', 'yes', 'no', 'on', 'off', '=', '<<', '한글 값', 'emoji 🚀', '한글: "따옴표"', 'x'.repeat(200) + ' ' + 'y'.repeat(40), 'a\nb', 'a\nb\n', 'nbsp\u00a0end'];
+samples.request_strings = request('한글 "요청": #1', { headers: tricky.map((v, i) => kv(`h${i}`, v)), params: [kv('q: x', 'true', { type: 'query' })] }, { tags: ['true', '1', '태그'] });
+
 const defaults = {
   headers: [kv('X-A', '1'), kv('X-B', '2', { enabled: false })], auth: auth('basic', { username: 'u', password: 'p' }),
   script, tests, vars: { req: [kv('base', 'http://x', { local: false })], res: [kv('id', 'res.body.id', { local: false })] }
@@ -129,7 +133,7 @@ const config = {
 };
 
 for (const f of fs.readdirSync(__dirname)) {
-  if (/^(request|folder|collection|env)_.*\.(yml|bru|json)$/.test(f) && !f.includes('_hand')) fs.unlinkSync(path.join(__dirname, f));
+  if (/^(request|folder|collection|env)_.*\.(yml|bru|json|saved)$/.test(f) && !f.includes('_hand')) fs.unlinkSync(path.join(__dirname, f));
 }
 for (const [name, sample] of Object.entries(samples)) {
   const kind = name.split('_')[0];
@@ -146,6 +150,26 @@ for (const [name, sample] of Object.entries(samples)) {
 for (const f of fs.readdirSync(__dirname)) {
   if (!/\.(yml|bru)$/.test(f)) continue;
   fs.writeFileSync(path.join(__dirname, `${f}.json`), JSON.stringify(parse(f, fs.readFileSync(path.join(__dirname, f), 'utf8')), null, 1) + '\n');
+}
+// What Bruno writes when it saves each file again, where that differs from the file.
+const resave = (file, text) => {
+  const o = { format: path.extname(file).slice(1) };
+  const kind = file.split('_')[0];
+  if (kind === 'folder') return fsStore.stringifyFolder(fsStore.parseFolder(text, o), o);
+  if (kind === 'env') return fsStore.stringifyEnvironment(fsStore.parseEnvironment(text, o), o);
+  if (kind === 'collection') {
+    const r = fsStore.parseCollection(text, o);
+    return fsStore.stringifyCollection(r.collectionRoot || r, r.brunoConfig, o);
+  }
+  return fsStore.stringifyRequest(fsStore.parseRequest(text, o), o);
+};
+for (const f of fs.readdirSync(__dirname)) {
+  if (!/\.(yml|bru)$/.test(f)) continue;
+  const saved = path.join(__dirname, `${f}.saved`);
+  fs.rmSync(saved, { force: true });
+  const text = fs.readFileSync(path.join(__dirname, f), 'utf8');
+  const out = resave(f, text);
+  if (out !== text) fs.writeFileSync(saved, out);
 }
 // The repository's sample collection, parsed in place.
 const api = path.join(__dirname, '../../../examples/sample-api');

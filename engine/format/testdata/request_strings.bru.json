@@ -1,0 +1,269 @@
+{
+ "type": "http-request",
+ "name": "한글 \"요청\": #1",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "true",
+  "1",
+  "태그"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [
+   {
+    "name": "h0",
+    "value": "true",
+    "enabled": true
+   },
+   {
+    "name": "h1",
+    "value": "null",
+    "enabled": true
+   },
+   {
+    "name": "h2",
+    "value": "123",
+    "enabled": true
+   },
+   {
+    "name": "h3",
+    "value": "1.5",
+    "enabled": true
+   },
+   {
+    "name": "h4",
+    "value": "0x1A",
+    "enabled": true
+   },
+   {
+    "name": "h5",
+    "value": "1:30",
+    "enabled": true
+   },
+   {
+    "name": "h6",
+    "value": "2026-01-02",
+    "enabled": true
+   },
+   {
+    "name": "h7",
+    "value": "~",
+    "enabled": true
+   },
+   {
+    "name": "h8",
+    "value": "-",
+    "enabled": true
+   },
+   {
+    "name": "h9",
+    "value": "- a",
+    "enabled": true
+   },
+   {
+    "name": "h10",
+    "value": "? a",
+    "enabled": true
+   },
+   {
+    "name": "h11",
+    "value": "a: b",
+    "enabled": true
+   },
+   {
+    "name": "h12",
+    "value": "a #b",
+    "enabled": true
+   },
+   {
+    "name": "h13",
+    "value": "#b",
+    "enabled": true
+   },
+   {
+    "name": "h14",
+    "value": "{a}",
+    "enabled": true
+   },
+   {
+    "name": "h15",
+    "value": "[a]",
+    "enabled": true
+   },
+   {
+    "name": "h16",
+    "value": "*a",
+    "enabled": true
+   },
+   {
+    "name": "h17",
+    "value": "&a",
+    "enabled": true
+   },
+   {
+    "name": "h18",
+    "value": "!a",
+    "enabled": true
+   },
+   {
+    "name": "h19",
+    "value": "|a",
+    "enabled": true
+   },
+   {
+    "name": "h20",
+    "value": ">a",
+    "enabled": true
+   },
+   {
+    "name": "h21",
+    "value": "%a",
+    "enabled": true
+   },
+   {
+    "name": "h22",
+    "value": "@a",
+    "enabled": true
+   },
+   {
+    "name": "h23",
+    "value": "`a",
+    "enabled": true
+   },
+   {
+    "name": "h24",
+    "value": "\"a\"",
+    "enabled": true
+   },
+   {
+    "name": "h25",
+    "value": "'a'",
+    "enabled": true
+   },
+   {
+    "name": "h26",
+    "value": "a \"b\" c",
+    "enabled": true
+   },
+   {
+    "name": "h27",
+    "value": "it's \"both\"",
+    "enabled": true
+   },
+   {
+    "name": "h28",
+    "value": "lead",
+    "enabled": true
+   },
+   {
+    "name": "h29",
+    "value": "trail",
+    "enabled": true
+   },
+   {
+    "name": "h30",
+    "value": "back\\slash",
+    "enabled": true
+   },
+   {
+    "name": "h31",
+    "value": "",
+    "enabled": true
+   },
+   {
+    "name": "h32",
+    "value": "yes",
+    "enabled": true
+   },
+   {
+    "name": "h33",
+    "value": "no",
+    "enabled": true
+   },
+   {
+    "name": "h34",
+    "value": "on",
+    "enabled": true
+   },
+   {
+    "name": "h35",
+    "value": "off",
+    "enabled": true
+   },
+   {
+    "name": "h36",
+    "value": "=",
+    "enabled": true
+   },
+   {
+    "name": "h37",
+    "value": "<<",
+    "enabled": true
+   },
+   {
+    "name": "h38",
+    "value": "한글 값",
+    "enabled": true
+   },
+   {
+    "name": "h39",
+    "value": "emoji 🚀",
+    "enabled": true
+   },
+   {
+    "name": "h40",
+    "value": "한글: \"따옴표\"",
+    "enabled": true
+   },
+   {
+    "name": "h41",
+    "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+    "enabled": true
+   },
+   {
+    "name": "h42",
+    "value": "a\nb",
+    "enabled": true
+   },
+   {
+    "name": "h43",
+    "value": "a\nb",
+    "enabled": true
+   },
+   {
+    "name": "h44",
+    "value": "nbsp end",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "none"
+  },
+  "body": {
+   "mode": "none"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": [
+   {
+    "name": "q: x",
+    "value": "true",
+    "enabled": true,
+    "type": "query"
+   }
+  ]
+ },
+ "examples": []
+}

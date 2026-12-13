@@ -42,7 +42,7 @@ func main() {
 	if os.Getenv("GOMEMLIMIT") == "" {
 		debug.SetMemoryLimit(160 << 20)
 	}
-	engine := runner.NewEngine(runner.BruBin())
+	engine := runner.NewEngine()
 	defer engine.Close()
 	m, err := tui.New(engine, config.Load(config.Dir()), dir)
 	if err != nil {

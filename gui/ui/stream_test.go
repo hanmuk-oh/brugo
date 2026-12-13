@@ -1,45 +1,17 @@
 package ui
 
 import (
-	"bufio"
-	"encoding/json"
 	"fmt"
 	"os"
-	"os/exec"
-	"path/filepath"
 	"strings"
 	"testing"
 	"time"
 
 	"gioui.org/io/key"
-	"gioui.org/io/pointer"
 
 	"github.com/hanmuk-oh/brugo/config"
-	"github.com/hanmuk-oh/brugo/runner"
+	"github.com/hanmuk-oh/brugo/runner/wstest"
 )
-
-// streamServer runs the runner package's WebSocket and gRPC test server.
-func streamServer(t *testing.T) (ws, grpc string) {
-	t.Helper()
-	cli, err := runner.LocateCLI(runner.BruBin())
-	if err != nil {
-		t.Skip("bru CLI not available:", err)
-	}
-	cmd := exec.Command("node", filepath.Join("..", "..", "runner", "testdata", "stream_server.js"), cli)
-	cmd.Stderr = os.Stderr
-	stdin, _ := cmd.StdinPipe()
-	stdout, _ := cmd.StdoutPipe()
-	if err := cmd.Start(); err != nil {
-		t.Skip("node not available:", err)
-	}
-	t.Cleanup(func() { stdin.Close(); _ = cmd.Wait() })
-	var p struct{ WS, GRPC int }
-	line, err := bufio.NewReader(stdout).ReadBytes('\n')
-	if err != nil || json.Unmarshal(line, &p) != nil {
-		t.Fatalf("test server: %q %v", line, err)
-	}
-	return fmt.Sprintf("ws://127.0.0.1:%d", p.WS), fmt.Sprintf("127.0.0.1:%d", p.GRPC)
-}
 
 // wait draws frames, taking background events, until ok.
 func (h *harness) wait(t *testing.T, what string, ok func() bool) {
@@ -84,7 +56,7 @@ func (h *harness) save(t *testing.T) {
 }
 
 func TestWebSocketRequest(t *testing.T) {
-	ws, _ := streamServer(t)
+	ws := "ws://" + wstest.Start(t)
 	h := liveHarness(t)
 	u := h.u
 	p := h.newStream(t, typeWS, "Chat")
@@ -171,98 +143,11 @@ func TestWebSocketRequest(t *testing.T) {
 	h.wait(t, "the close after closing the tab", func() bool { return l.state == streamIdle })
 }
 
-func TestGRPCRequest(t *testing.T) {
-	if runner.Native() {
-		t.Skip("the Go engine does not do gRPC")
-	}
-	_, grpc := streamServer(t)
-	h := liveHarness(t)
-	u := h.u
-	p := h.newStream(t, typeGRPC, "Greet")
-	d := p.draft
-	if d.typ != typeGRPC || d.dirty || u.node("Greet.yml").Method != "GRPC" {
-		t.Fatalf("new gRPC request: %s dirty=%v %+v", d.typ, d.dirty, u.node("Greet.yml"))
-	}
-	l := p.stream()
-	d.url.SetText(grpc)
-	h.wait(t, "reflection", func() bool { return len(l.methods) == 4 && !l.loading })
-	h.shot(t, "grpc-methods")
-	l.methodDD.open = true
-	h.shot(t, "grpc-method-menu")
-	l.methodDD.open = false
-
-	d.method, d.stream.methodType = "/greet.v1.Greeter/SayHello", "unary"
-	d.stream.msgs[0].content.SetText("{\n  \"name\": \"Ada\"\n}")
-	d.headers = append(d.headers, newRow("authorization", "Bearer abc", true, nil))
-	h.save(t)
-	file := read(t, u.col.Root, "Greet.yml")
-	for _, want := range []string{"type: grpc", "method: /greet.v1.Greeter/SayHello", "methodType: unary", "name: authorization", "Ada"} {
-		if !strings.Contains(file, want) {
-			t.Errorf("file is missing %q:\n%s", want, file)
-		}
-	}
-	u.pages = nil
-	p = h.open(t, "Greet.yml")
-	d, l = p.draft, p.stream()
-	if d.dirty || d.method != "/greet.v1.Greeter/SayHello" {
-		t.Fatalf("reloaded: dirty=%v method=%q", d.dirty, d.method)
-	}
-	h.wait(t, "methods again", func() bool { return len(l.methods) == 4 })
-
-	h.press(key.NameReturn, key.ModShortcut)
-	h.wait(t, "the reply", func() bool { return l.status != nil && l.state == streamIdle })
-	if l.status.Name != "OK" || !strings.Contains(logText(l), `"message":"Hello Ada"`) || !strings.Contains(logText(l), "Bearer abc") {
-		t.Fatalf("unary:\n%s", logText(l))
-	}
-	for _, e := range l.log {
-		if e.ev.Type == "in" {
-			e.open = true
-		}
-	}
-	h.shot(t, "grpc-unary")
-	l.tab = 2
-	h.shot(t, "grpc-trailers")
-	l.tab = 0
-
-	// Bidirectional: start, send, end.
-	d.method, d.stream.methodType = "/greet.v1.Greeter/Chat", "bidi-streaming"
-	d.stream.msgs[0].content.SetText(`{"name":"one"}`)
-	d.stream.addMessage(`{"name":"two"}`)
-	d.stream.sel = 0
-	l.clearLog()
-	h.press(key.NameReturn, key.ModShortcut)
-	h.wait(t, "the stream", func() bool { return l.state == streamOpen })
-	h.press(key.NameReturn, key.ModShortcut)
-	h.wait(t, "the first answer", func() bool { return l.received == 1 })
-	d.stream.sel = 1
-	h.press(key.NameReturn, key.ModShortcut)
-	h.wait(t, "the second answer", func() bool { return l.received == 2 })
-	h.shot(t, "grpc-bidi")
-	u.engine.StreamHalfClose(l.conn)
-	h.wait(t, "the end", func() bool { return l.state == streamIdle && l.status != nil })
-	if l.status.Name != "OK" {
-		t.Fatalf("bidi:\n%s", logText(l))
-	}
-
-	// An error status.
-	d.method, d.stream.methodType = "/greet.v1.Greeter/SayHello", "unary"
-	d.stream.msgs = d.stream.msgs[:1]
-	d.stream.sel = 0
-	d.stream.msgs[0].content.SetText(`{"name":"fail"}`)
-	l.clearLog()
-	h.press(key.NameReturn, key.ModShortcut)
-	h.wait(t, "the error", func() bool { return l.status != nil && l.state == streamIdle })
-	if l.status.Name != "NOT_FOUND" {
-		t.Fatalf("error:\n%s", logText(l))
-	}
-	h.shot(t, "grpc-error")
-}
-
 func TestStreamThemesAndDialog(t *testing.T) {
 	if _, ok := os.LookupEnv("BRUGO_SHOT"); !ok {
 		t.Skip("set BRUGO_SHOT to take screenshots")
 	}
-	ws, grpc := streamServer(t)
+	ws := "ws://" + wstest.Start(t)
 	h := liveHarness(t)
 	u := h.u
 	u.newRequest("")
@@ -283,21 +168,4 @@ func TestStreamThemesAndDialog(t *testing.T) {
 	u.cfg.Stacked = true
 	h.shot(t, "light-ws-stacked")
 	u.cfg.Stacked = false
-	if runner.Native() {
-		return // the Go engine does not do gRPC
-	}
-
-	g := h.newStream(t, typeGRPC, "Light greet")
-	g.draft.url.SetText(grpc)
-	gl := g.stream()
-	h.wait(t, "reflection", func() bool { return len(gl.methods) == 4 })
-	g.draft.method, g.draft.stream.methodType = "/greet.v1.Greeter/LotsOfReplies", "server-streaming"
-	g.draft.stream.msgs[0].content.SetText("{\n  \"name\": \"Ada\",\n  \"times\": 3\n}")
-	h.press(key.NameReturn, key.ModShortcut)
-	h.wait(t, "replies", func() bool { return gl.status != nil && gl.state == streamIdle })
-	h.shot(t, "light-grpc")
-	h.click(100, 200, pointer.ButtonSecondary)
-	h.shot(t, "light-menu")
-	u.cfg.Prefs = config.Preferences{}
-	u.applyPrefs()
 }

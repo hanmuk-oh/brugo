@@ -7,8 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"maps"
-	"os"
-	"runtime"
 	"strings"
 	"time"
 
@@ -21,7 +19,6 @@ func init() {
 	register("cookieSave", cookieSave)
 	register("cookieDelete", cookieDelete)
 	register("cookieClear", cookieClear)
-	register("stats", statsOp)
 }
 
 // prefsValues are the send settings that apply to every collection (runner.Prefs).
@@ -215,11 +212,4 @@ func cookieClear(s *Session, c *Call) (map[string]any, error) {
 		return nil, err
 	}
 	return nil, jar.ClearDomain(m.Domain)
-}
-
-func statsOp(*Session, *Call) (map[string]any, error) {
-	var m runtime.MemStats
-	runtime.ReadMemStats(&m)
-	rss, cpu := statsProcess()
-	return map[string]any{"rss": rss, "heapUsed": m.HeapAlloc, "heapTotal": m.HeapSys, "pid": os.Getpid(), "cpu": cpu.Microseconds()}, nil
 }
