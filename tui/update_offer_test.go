@@ -2,6 +2,8 @@ package tui
 
 import (
 	"testing"
+
+	"github.com/hanmuk-oh/brugo/update"
 )
 
 func TestOffersAnUpdateOnce(t *testing.T) {
@@ -21,6 +23,15 @@ func TestOffersAnUpdateOnce(t *testing.T) {
 	if m.modal == nil {
 		t.Fatal("a later version is not offered")
 	}
+}
+
+func TestHelpShowsTheVersion(t *testing.T) {
+	old := update.Version
+	update.Version = "v1.2.3"
+	t.Cleanup(func() { update.Version = old })
+	m, _ := setup(t)
+	m.openHelp()
+	wantOnScreen(t, m, "Keyboard shortcuts · brugo v1.2.3")
 }
 
 func TestNoOfferWithoutANewerRelease(t *testing.T) {

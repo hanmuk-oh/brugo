@@ -169,7 +169,7 @@ func (s *helpScreen) view(w, h int) string {
 	rows := max(h-5, 1)
 	s.max = max(len(helpKeys)-rows, 0)
 	s.top = min(s.top, s.max)
-	out := []string{accent.Render(" Keyboard shortcuts"), s.m.zoneButtons(s.buttons()), ""}
+	out := []string{accent.Render(" Keyboard shortcuts") + muted.Render(" · "+versionLabel()), s.m.zoneButtons(s.buttons()), ""}
 	for _, k := range helpKeys[s.top:min(s.top+rows, len(helpKeys))] {
 		if k.keys == "" {
 			out = append(out, accent.Render(" "+k.does))

@@ -26,6 +26,14 @@ func (m *Model) CheckUpdates() {
 	m.checkUpdates = update.IsRelease(update.Current()) && os.Getenv("BRUGO_NO_UPDATE_CHECK") == ""
 }
 
+// versionLabel names this build; one that isn't of a release has no number worth showing.
+func versionLabel() string {
+	if v := update.Current(); update.IsRelease(v) {
+		return "brugo " + v
+	}
+	return "brugo development build"
+}
+
 func lookForUpdate() tea.Msg {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
