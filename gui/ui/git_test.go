@@ -260,7 +260,7 @@ func newGitHarness(t *testing.T) *gitHarness {
 	t.Setenv("GIT_CONFIG_GLOBAL", cfg)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	h := &gitHarness{t: t, repo: filepath.Join(dir, "repo"), remote: filepath.Join(dir, "remote.git")}
-	if err := os.CopyFS(filepath.Join(h.repo, "api"), os.DirFS(filepath.Join("..", "..", "examples", "sample-api"))); err != nil {
+	if err := os.CopyFS(filepath.Join(h.repo, "api"), os.DirFS(filepath.Join("..", "..", "internal", "testdata", "sample-api"))); err != nil {
 		t.Fatal(err)
 	}
 	h.edit("README.md", "", "# Services\n\nThe API collection is in api/.\n")

@@ -199,7 +199,7 @@ func TestSampleAPI(t *testing.T) {
 		t.Fatal(err)
 	}
 	for name, w := range want {
-		got, err := parseKind(w.Kind, slurp(t, "../../../examples/sample-api/"+name), YML)
+		got, err := parseKind(w.Kind, slurp(t, "../../testdata/sample-api/"+name), YML)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue

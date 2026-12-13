@@ -28,7 +28,7 @@ func newHarness(t testing.TB) *harness {
 	t.Helper()
 	e := runner.NewEngine()
 	t.Cleanup(e.Close)
-	h := &harness{u: New(NewTheme(), e, filepath.Join("..", "..", "examples", "sample-api"), nil, nil)}
+	h := &harness{u: New(NewTheme(), e, filepath.Join("..", "..", "internal", "testdata", "sample-api"), nil, nil)}
 	h.frame()
 	return h
 }
@@ -116,7 +116,7 @@ func TestOpeningAnotherCollectionDropsOldRun(t *testing.T) {
 	h.press(key.NameReturn, key.ModShortcut)
 	done := h.u.runDone
 	h.u.filter.SetText("user")
-	h.u.Open(filepath.Join("..", "..", "examples", "sample-api"))
+	h.u.Open(filepath.Join("..", "..", "internal", "testdata", "sample-api"))
 	<-done
 	h.frame()
 	if h.u.Running() || h.u.summary != "" || h.u.log != "" || h.u.filter.Text() != "" {
@@ -141,7 +141,7 @@ func TestGlobalEnvironmentSelection(t *testing.T) {
 		t.Fatalf("globals=%v selected=%q", h.u.globalEnvs, h.u.globalEnv())
 	}
 	h.u.setGlobalEnv(1)
-	h.u.Open(filepath.Join("..", "..", "examples", "sample-api"))
+	h.u.Open(filepath.Join("..", "..", "internal", "testdata", "sample-api"))
 	if h.u.globalEnv() != "prod" {
 		t.Errorf("selection lost on reopen: %q", h.u.globalEnv())
 	}
@@ -157,7 +157,7 @@ func TestSelectionsAreRememberedPerCollection(t *testing.T) {
 	dir := t.TempDir()
 	e := runner.NewEngine()
 	t.Cleanup(e.Close)
-	sample := filepath.Join("..", "..", "examples", "sample-api")
+	sample := filepath.Join("..", "..", "internal", "testdata", "sample-api")
 
 	u := New(NewTheme(), e, sample, nil, config.Load(dir))
 	u.setEnv(-1)

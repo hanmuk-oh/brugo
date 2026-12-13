@@ -20,7 +20,7 @@ func historyHarness(t *testing.T, dir string) *harness {
 	t.Helper()
 	e := runner.NewEngine()
 	t.Cleanup(e.Close)
-	h := &harness{u: New(NewTheme(), e, filepath.Join("..", "..", "examples", "sample-api"), nil, config.Load(dir))}
+	h := &harness{u: New(NewTheme(), e, filepath.Join("..", "..", "internal", "testdata", "sample-api"), nil, config.Load(dir))}
 	t.Cleanup(h.u.flushHistory)
 	h.drawSaved()
 	return h

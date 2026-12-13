@@ -51,7 +51,7 @@ func TestSampleOAuth(t *testing.T) {
 	h := liveHarness(t)
 	u := h.u
 	copyFile := func(name string) {
-		b, err := os.ReadFile(filepath.Join("..", "..", "examples", "sample-api", "oauth2", name))
+		b, err := os.ReadFile(filepath.Join("..", "..", "internal", "testdata", "sample-api", "oauth2", name))
 		if err != nil {
 			t.Fatal(err)
 		}

@@ -23,7 +23,7 @@ func newSetupHarness(t *testing.T) (*harness, string) {
 	t.Setenv("GIT_CONFIG_GLOBAL", cfg)
 	t.Setenv("GIT_CONFIG_NOSYSTEM", "1")
 	dir := filepath.Join(t.TempDir(), "col")
-	if err := os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "examples", "sample-api"))); err != nil {
+	if err := os.CopyFS(dir, os.DirFS(filepath.Join("..", "..", "internal", "testdata", "sample-api"))); err != nil {
 		t.Fatal(err)
 	}
 	os.Remove(filepath.Join(dir, ".gitignore"))
@@ -99,7 +99,7 @@ func TestGitSetupConnect(t *testing.T) {
 	u := h.u
 	// The remote has the collection, one file of it changed.
 	work, remote := t.TempDir(), t.TempDir()
-	if err := os.CopyFS(work, os.DirFS(filepath.Join("..", "..", "examples", "sample-api"))); err != nil {
+	if err := os.CopyFS(work, os.DirFS(filepath.Join("..", "..", "internal", "testdata", "sample-api"))); err != nil {
 		t.Fatal(err)
 	}
 	theirs, _ := os.ReadFile(filepath.Join(work, "health.yml"))

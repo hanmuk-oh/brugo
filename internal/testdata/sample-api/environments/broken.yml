@@ -1,0 +1,8 @@
+name: broken
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:1
+  - name: username
+    value: kevin
+  - name: password
+    value: wrong

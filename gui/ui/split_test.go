@@ -157,7 +157,7 @@ func TestDividerSizesAreKeptAndBounded(t *testing.T) {
 	dir := t.TempDir()
 	e := runner.NewEngine()
 	t.Cleanup(e.Close)
-	sample := filepath.Join("..", "..", "examples", "sample-api")
+	sample := filepath.Join("..", "..", "internal", "testdata", "sample-api")
 	open := func() *harness {
 		h := &harness{u: New(NewTheme(), e, sample, nil, config.Load(dir))}
 		h.frame()

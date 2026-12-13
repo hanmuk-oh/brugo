@@ -32,7 +32,7 @@ func TestUnquote(t *testing.T) {
 }
 
 func TestLoadSampleCollection(t *testing.T) {
-	root, f, ok := FindRoot(filepath.Join("..", "..", "examples", "sample-api", "users"))
+	root, f, ok := FindRoot(filepath.Join("..", "testdata", "sample-api", "users"))
 	if !ok || f != OpenCollection {
 		t.Fatalf("FindRoot failed: %v %v", ok, f)
 	}

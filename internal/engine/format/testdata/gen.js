@@ -172,7 +172,7 @@ for (const f of fs.readdirSync(__dirname)) {
   if (out !== text) fs.writeFileSync(saved, out);
 }
 // The repository's sample collection, parsed in place.
-const api = path.join(__dirname, '../../../../examples/sample-api');
+const api = path.join(__dirname, '../../../testdata/sample-api');
 const expected = {};
 for (const f of fs.readdirSync(api, { recursive: true })) {
   if (!f.endsWith('.yml')) continue;

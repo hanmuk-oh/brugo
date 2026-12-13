@@ -131,6 +131,6 @@ func TestRuntimeVarsPopup(t *testing.T) {
 	count("Runtime vars (0)")
 	h.sendNow(t, "set.yml")
 	count("Runtime vars (9)")
-	u.Open(filepath.Join("..", "..", "examples", "sample-api"))
+	u.Open(filepath.Join("..", "..", "internal", "testdata", "sample-api"))
 	count("Runtime vars (0)")
 }
