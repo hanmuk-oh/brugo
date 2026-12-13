@@ -1,4 +1,5 @@
-// Mock server for API testing: REST, GraphQL, SOAP, WebSocket and SSE.
+// Sample server to try requests against: REST, GraphQL, SOAP, WebSocket and SSE, and under
+// /sample/ the API that ../sample-api is written for.
 package main
 
 import (
@@ -23,6 +24,7 @@ func newHandler() http.Handler {
 	store := newStore()
 	mux := http.NewServeMux()
 	registerREST(mux, store)
+	mux.Handle("/sample/", http.StripPrefix("/sample", newSample().handler()))
 	mux.Handle("POST /graphql", graphqlHandler(store))
 	mux.Handle("POST /soap", soapHandler(store))
 	mux.HandleFunc("GET /ws", wsHandler)

@@ -2,7 +2,7 @@
  "health.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "DQTFxb7GMAZhdyrMlgkWG",
+   "uid": "B0SVd8BXCz4LoCgCYKWAv",
    "type": "http-request",
    "seq": 1,
    "name": "Health check",
@@ -45,13 +45,13 @@
     },
     "assertions": [
      {
-      "uid": "Mp2MSjs7zC4rLbAoQB64W",
+      "uid": "OVWketQFE66ewhTVkFdNC",
       "name": "res.status",
       "value": "eq 200",
       "enabled": true
      },
      {
-      "uid": "A3YSVN3VVBtszg3jWXCVj",
+      "uid": "0vqWHAzeRovmPhXzbOIFP",
       "name": "res.body.status",
       "value": "eq ok",
       "enabled": true
@@ -98,7 +98,7 @@
     "request": {
      "headers": [
       {
-       "uid": "koDkI0RgrmJIYs0hGuj8e",
+       "uid": "BPow2wnGJaohaZj1sBrE5",
        "name": "X-Client",
        "value": "brugo",
        "enabled": true
@@ -167,7 +167,7 @@
  "auth/login.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "xulsG0skhbKiBFjDvQDs9",
+   "uid": "8pjNLSaxtpIpHxylIT7AA",
    "type": "http-request",
    "seq": 1,
    "name": "Login",
@@ -177,7 +177,7 @@
     "method": "POST",
     "headers": [
      {
-      "uid": "9vqYqYljXQ0sbVO0CwTbm",
+      "uid": "qh3NwrTzTvcyX8lUlADOD",
       "name": "Content-Type",
       "value": "application/json",
       "enabled": true
@@ -232,11 +232,11 @@
  "environments/broken.yml": {
   "kind": "env",
   "parsed": {
-   "uid": "HkU32BAoYCnZ7nWTAMmw7",
+   "uid": "cxBSDJNR6ZVZ3D5rf61M1",
    "name": "broken",
    "variables": [
     {
-     "uid": "piwoCKO4HDG6uSe14SSav",
+     "uid": "psjM9HmsjPgUa5huTG5w4",
      "name": "baseUrl",
      "value": "http://127.0.0.1:1",
      "type": "text",
@@ -244,7 +244,7 @@
      "secret": false
     },
     {
-     "uid": "r7TrXKBoLNuY6OEOEygWt",
+     "uid": "ApFS20EmZ0pO1HddKMSAO",
      "name": "username",
      "value": "kevin",
      "type": "text",
@@ -252,7 +252,7 @@
      "secret": false
     },
     {
-     "uid": "dg9VWn0QvzZJ9EYtP7yYF",
+     "uid": "RFoilFx7oRTzg0Bmiw1Es",
      "name": "password",
      "value": "wrong",
      "type": "text",
@@ -266,19 +266,27 @@
  "environments/local.yml": {
   "kind": "env",
   "parsed": {
-   "uid": "1BhUizvBKyWHWXO7i4WNJ",
+   "uid": "JIUMy7uvkjZdzfUVYmGkC",
    "name": "local",
    "variables": [
     {
-     "uid": "Uc7bQSq1sSVmS6rxZluBM",
+     "uid": "qeXHkGihDqNVd0mge8ObL",
      "name": "baseUrl",
-     "value": "http://127.0.0.1:8799",
+     "value": "http://127.0.0.1:8080/sample",
      "type": "text",
      "enabled": true,
      "secret": false
     },
     {
-     "uid": "nUAuoqGtrsDFQLQ015cXJ",
+     "uid": "kRGC8BOezWpvl63xQBpRF",
+     "name": "serverUrl",
+     "value": "http://127.0.0.1:8080",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    },
+    {
+     "uid": "F2uBNUuLzVmKwlZezb681",
      "name": "username",
      "value": "kevin",
      "type": "text",
@@ -286,7 +294,7 @@
      "secret": false
     },
     {
-     "uid": "z1HWa0hc440LbnCWhF0LL",
+     "uid": "I6S8zJrFr074p0r8MdgJL",
      "name": "password",
      "value": "hunter2",
      "type": "text",
@@ -300,7 +308,7 @@
  "oauth2/authorization-code.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "w6bymJnEgEtCXK6s0p1uT",
+   "uid": "D1IjVya31HoIIPyTREV0I",
    "type": "http-request",
    "seq": 2,
    "name": "Authorization code (client secret)",
@@ -379,7 +387,7 @@
  "oauth2/client-credentials.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "QgWMdXY0f6ceUs5ehNqcx",
+   "uid": "0zPqyiVeznCtkq9ssa2yN",
    "type": "http-request",
    "seq": 3,
    "name": "Client credentials",
@@ -492,7 +500,7 @@
  "oauth2/password.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "fQPuEuJXwfzAABXy2wAHc",
+   "uid": "SY3UUsw6MY2pQFfORfcBp",
    "type": "http-request",
    "seq": 4,
    "name": "Password grant",
@@ -571,7 +579,7 @@
  "oauth2/pkce-window.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "e4CEtL33o3dtK7Hm8ZoDq",
+   "uid": "JoGwAWwX6RXex2dCiM9LG",
    "type": "http-request",
    "seq": 5,
    "name": "PKCE with a non-localhost callback",
@@ -650,7 +658,7 @@
  "oauth2/pkce.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "Tq6t9CJFqyQJ3gQtReX1f",
+   "uid": "SmDabzhPmXtcgEAu4Dd88",
    "type": "http-request",
    "seq": 1,
    "name": "Authorization code with PKCE",
@@ -726,10 +734,401 @@
    "pathname": null
   }
  },
+ "protocols/echo.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "coNQTXpNCJD01vF01nKMj",
+   "type": "http-request",
+   "seq": 4,
+   "name": "Echo",
+   "tags": [],
+   "request": {
+    "url": "{{serverUrl}}/echo?hello=brugo",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "2djldAYIjLHEKa9bxQZMz",
+      "name": "res.body.method",
+      "value": "eq GET",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5,
+    "forwardAuthorizationHeader": true
+   },
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "protocols/folder.yml": {
+  "kind": "folder",
+  "parsed": {
+   "meta": {
+    "name": "Protocols",
+    "seq": 4
+   },
+   "request": {
+    "headers": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "tests": null
+   },
+   "docs": null
+  }
+ },
+ "protocols/graphql.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "PChDtphwdwnllnshBxywA",
+   "type": "graphql-request",
+   "seq": 1,
+   "name": "GraphQL query",
+   "tags": [],
+   "request": {
+    "url": "{{serverUrl}}/graphql",
+    "method": "POST",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "graphql",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": {
+      "query": "query User($id: Int!) {\n  user(id: $id) {\n    name\n    email\n  }\n}",
+      "variables": "{\n  \"id\": 1\n}"
+     },
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "u6VJ7Dd8Ylmeamn8aHtHQ",
+      "name": "res.body.data.user.name",
+      "value": "eq Alice",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5,
+    "forwardAuthorizationHeader": true
+   },
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "protocols/soap.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "6oyzabebIVj546TEz0Kr6",
+   "type": "http-request",
+   "seq": 2,
+   "name": "SOAP GetUser",
+   "tags": [],
+   "request": {
+    "url": "{{serverUrl}}/soap",
+    "method": "POST",
+    "headers": [
+     {
+      "uid": "capefjx5wPg2Tdd2c88q5",
+      "name": "Content-Type",
+      "value": "text/xml",
+      "enabled": true
+     }
+    ],
+    "params": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "xml",
+     "json": null,
+     "text": null,
+     "xml": "<soap:Envelope xmlns:soap=\"http://schemas.xmlsoap.org/soap/envelope/\">\n  <soap:Body>\n    <GetUser><id>1</id></GetUser>\n  </soap:Body>\n</soap:Envelope>",
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "YdZkPtTusTy5APKJ1zBNe",
+      "name": "res.status",
+      "value": "eq 200",
+      "enabled": true
+     },
+     {
+      "uid": "BJedxPf9WO1sgdRKiBM5j",
+      "name": "res.body",
+      "value": "contains Alice",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5,
+    "forwardAuthorizationHeader": true
+   },
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "protocols/sse.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "Z6CpBiV6tBL3MuQCwJ0iq",
+   "type": "http-request",
+   "seq": 3,
+   "name": "Server-sent events",
+   "tags": [],
+   "request": {
+    "url": "{{serverUrl}}/sse",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "g0kDELr2qI3L4uI9odaAx",
+      "name": "res.status",
+      "value": "eq 200",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": {
+    "encodeUrl": true,
+    "timeout": 0,
+    "followRedirects": true,
+    "maxRedirects": 5,
+    "forwardAuthorizationHeader": true
+   },
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "protocols/websocket.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "CIPigfNWURpIqsm5dKNNp",
+   "type": "ws-request",
+   "seq": 5,
+   "name": "WebSocket echo",
+   "tags": [],
+   "request": {
+    "url": "{{serverUrl}}/ws",
+    "headers": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "ws",
+     "ws": [
+      {
+       "name": "message 1",
+       "type": "json",
+       "content": "{\n  \"hello\": \"brugo\"\n}",
+       "selected": true
+      }
+     ]
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": null,
+    "docs": null
+   },
+   "settings": {
+    "timeout": 0,
+    "keepAliveInterval": 0
+   },
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
  "users/create-user.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "OjV5qoR1JuX3D6u8KVuYV",
+   "uid": "reJESOI0q43Xxz9ITSZX5",
    "type": "http-request",
    "seq": 3,
    "name": "Create user",
@@ -739,7 +1138,7 @@
     "method": "POST",
     "headers": [
      {
-      "uid": "aqbhaPo76zeJfvLMcavqo",
+      "uid": "lYauIdUVLFaej0Td1EpSz",
       "name": "Content-Type",
       "value": "application/json",
       "enabled": true
@@ -794,7 +1193,7 @@
  "users/delete-user.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "tufAtSnF9DIYQecvelTEB",
+   "uid": "0Ov5hnJklbe4hfQOU466I",
    "type": "http-request",
    "seq": 4,
    "name": "Delete user",
@@ -837,7 +1236,7 @@
     },
     "assertions": [
      {
-      "uid": "z8IEQpzCYkZ9mZkPssUub",
+      "uid": "orYFHIhrta1iqPxgv2nF1",
       "name": "res.status",
       "value": "eq 204",
       "enabled": true
@@ -895,7 +1294,7 @@
  "users/get-missing-user.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "rjRJ4KqmOrOGfE7FZog2Q",
+   "uid": "lzI4GsfDbRClfc45q8oNN",
    "type": "http-request",
    "seq": 5,
    "name": "Get missing user (expected to fail)",
@@ -938,7 +1337,7 @@
     },
     "assertions": [
      {
-      "uid": "zkpiTFlzp4znX7TUYPQSd",
+      "uid": "y9uqiulg7e9hr9VWBO6Vw",
       "name": "res.status",
       "value": "eq 200",
       "enabled": true
@@ -960,7 +1359,7 @@
  "users/get-user.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "Oo3xb5KLkL51hgsKwDPqL",
+   "uid": "CU8m6lDYIJ2vbIjKKbDFC",
    "type": "http-request",
    "seq": 2,
    "name": "Get user",
@@ -1003,13 +1402,13 @@
     },
     "assertions": [
      {
-      "uid": "z8HnciEUzHGIKEviqgOqF",
+      "uid": "JZsuvPH18igRTNgBaJN8N",
       "name": "res.status",
       "value": "eq 200",
       "enabled": true
      },
      {
-      "uid": "QziDjA2CNHYtk5bB1pwyE",
+      "uid": "0xjEpHDCoR5TK50PwIMJL",
       "name": "res.body.name",
       "value": "isString",
       "enabled": true
@@ -1031,7 +1430,7 @@
  "users/list-users.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "HSXdroOn52mmjxSSsdecx",
+   "uid": "KUPlzxr40CY7BGfBwUG7z",
    "type": "http-request",
    "seq": 1,
    "name": "List users",
@@ -1074,13 +1473,13 @@
     },
     "assertions": [
      {
-      "uid": "MJHwJ1DPMPBmjkLyUihei",
+      "uid": "MBOFFifpshRzl65gKSWi2",
       "name": "res.status",
       "value": "eq 200",
       "enabled": true
      },
      {
-      "uid": "fVnJspof2t3wnvO8Ich45",
+      "uid": "yzevFSOGUlxlHF8ee4UeP",
       "name": "res.body.users",
       "value": "isArray",
       "enabled": true
@@ -1136,7 +1535,7 @@
  "users/admin/stats.yml": {
   "kind": "request",
   "parsed": {
-   "uid": "yDu1gkwNT4sRdhKv34x48",
+   "uid": "JiREWM6VrMHYOok5mbVHQ",
    "type": "http-request",
    "seq": 1,
    "name": "User stats",
@@ -1179,7 +1578,7 @@
     },
     "assertions": [
      {
-      "uid": "vwjjERWHPd34IIz0zLnXL",
+      "uid": "Cn55Qusu2UzmX9ft05Jyc",
       "name": "res.body.total",
       "value": "gt 0",
       "enabled": true

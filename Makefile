@@ -25,10 +25,10 @@ tui-all:
 converters:
 	sh convert/js/build.sh
 
-# The mock server for trying requests against, on http://127.0.0.1:8080. A module of its own.
-.PHONY: mock
-mock:
-	go run -C api-testing-site .
+# The sample server, on http://127.0.0.1:8080. A module of its own.
+.PHONY: sample-server
+sample-server:
+	go run -C examples/sample-server .
 
 # The GUI (gui/) is a module of its own.
 .PHONY: build windows run test snapshot clean
@@ -45,7 +45,7 @@ run: build
 test:
 	go vet ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
 	go test ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./update
-	cd api-testing-site && go vet ./... && go test ./...
+	cd examples/sample-server && go vet ./... && go test ./...
 	cd gui && go vet -tags $(TAGS) ./... && go test -tags $(TAGS) ./... github.com/go-text/typesetting/font
 
 # Renders the UI offscreen after running the sample collection (mock server must be up).

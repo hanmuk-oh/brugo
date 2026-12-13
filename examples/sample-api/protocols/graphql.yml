@@ -1,0 +1,33 @@
+info:
+  name: GraphQL query
+  type: graphql
+  seq: 1
+
+graphql:
+  method: POST
+  url: "{{serverUrl}}/graphql"
+  body:
+    query: |-
+      query User($id: Int!) {
+        user(id: $id) {
+          name
+          email
+        }
+      }
+    variables: |-
+      {
+        "id": 1
+      }
+
+runtime:
+  assertions:
+    - expression: res.body.data.user.name
+      operator: eq
+      value: Alice
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+  forwardAuthorizationHeader: true

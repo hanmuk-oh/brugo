@@ -98,6 +98,8 @@ func TestRightClickOpensMenus(t *testing.T) {
 		t.Fatalf("menu at %v, want where the pointer is", h.u.popup.at)
 	}
 	h.press(key.NameEscape, 0)
+	h.u.collapsed["users"] = true // make room below the tree
+	h.frame()
 	h.click(100, 700, pointer.ButtonSecondary) // empty space below the tree
 	if h.u.popup == nil || len(h.u.popup.items) != 3 {
 		t.Fatalf("empty-area menu: %+v", h.u.popup)

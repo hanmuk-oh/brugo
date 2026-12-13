@@ -6,8 +6,8 @@ import (
 	"net/http"
 	"net/url"
 	"os/exec"
+	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -18,25 +18,25 @@ import (
 // No test may open a browser.
 func init() { openBrowser = func(string) error { return errors.New("tests open nothing") } }
 
-// mockProvider runs examples/mock_server.py, which the oauth2 examples are written for.
+// mockProvider runs the sample server, which the oauth2 examples are written for.
 func mockProvider(t *testing.T) string {
 	t.Helper()
-	python, err := exec.LookPath("python3")
-	if err != nil {
-		t.Skip("no python3")
+	bin := filepath.Join(t.TempDir(), "sample-server.exe")
+	if out, err := exec.Command("go", "build", "-C", "../examples/sample-server", "-o", bin, ".").CombinedOutput(); err != nil {
+		t.Fatalf("building the sample server: %v\n%s", err, out)
 	}
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	port := strconv.Itoa(l.Addr().(*net.TCPAddr).Port)
+	addr := l.Addr().String()
 	l.Close()
-	cmd := exec.Command(python, "-B", "../examples/mock_server.py", port)
+	cmd := exec.Command(bin, "-addr", addr)
 	if err := cmd.Start(); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { cmd.Process.Kill(); cmd.Wait() })
-	base := "http://127.0.0.1:" + port
+	base := "http://" + addr + "/sample"
 	for range 200 {
 		if resp, err := http.Get(base + "/health"); err == nil {
 			resp.Body.Close()
@@ -44,7 +44,7 @@ func mockProvider(t *testing.T) string {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
-	t.Fatal("the mock server did not start")
+	t.Fatal("the sample server did not start")
 	return ""
 }
 

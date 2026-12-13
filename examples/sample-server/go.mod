@@ -1,4 +1,4 @@
-module github.com/hanmuk-oh/brugo/api-testing-site
+module github.com/hanmuk-oh/brugo/examples/sample-server
 
 go 1.25.3
 

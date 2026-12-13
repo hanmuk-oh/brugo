@@ -1,6 +1,6 @@
-# api-testing-site
+# sample-server
 
-A mock server for API testing. Data is kept in memory and resets on restart.
+A server to try requests against; [sample-api](../sample-api) is its collection. Data is kept in memory and resets on restart.
 
 ```bash
 go run .                 # http://127.0.0.1:8080
@@ -15,6 +15,7 @@ go test ./...
 | SOAP      | `POST /soap` (`GetUser`, SOAP 1.1 and 1.2, no WSDL) |
 | WebSocket | `GET /ws` (echo) |
 | SSE       | `GET /sse` (5 events, 1 per second) |
+| Sample    | `/sample/...`: bearer login, users and an OAuth 2.0 provider (user `kevin`, password `hunter2`) |
 
 Add `?delay=2s` or `?status=503` to any endpoint to simulate latency or errors.
 

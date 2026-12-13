@@ -94,8 +94,8 @@ func TestFilterShowsMatchingRequestsOnly(t *testing.T) {
 			t.Fatalf("folder %q shown while filtering", h.u.col.Nodes[i].Name)
 		}
 	}
-	if n := len(h.u.visible()); n != 11 { // the OAuth samples match by URL (userinfo)
-		t.Fatalf("filter 'user' matched %d, want 11", n)
+	if n := len(h.u.visible()); n != 12 { // the OAuth samples match by URL (userinfo)
+		t.Fatalf("filter 'user' matched %d, want 12", n)
 	}
 }
 

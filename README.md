@@ -141,11 +141,11 @@ brugo keeps its own settings, separate from the Bruno app's, in `~/.config/brugo
 ## Sample collection
 
 `examples/sample-api` has a bearer-token login flow, scripts, tests, assertions, two environments,
-OAuth 2.0 requests and one request that fails on purpose. It talks to a mock API that needs only
-Python:
+OAuth 2.0 requests, GraphQL, SOAP, WebSocket and SSE requests, and one request that fails on
+purpose. It talks to `examples/sample-server`:
 
 ```sh
-python3 examples/mock_server.py &    # http://127.0.0.1:8799
+go run -C examples/sample-server . &    # http://127.0.0.1:8080
 ./brugo-tui examples/sample-api
 ```
 

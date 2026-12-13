@@ -8,7 +8,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -19,28 +18,28 @@ import (
 // The OAuth samples work against the sample server as shipped, the one with a callback that
 // only a sign-in window can receive through the stand-in browser.
 func TestSampleOAuth(t *testing.T) {
-	python, err := exec.LookPath("python3")
-	if err != nil {
-		t.Skip("python3 runs the sample server")
+	bin := filepath.Join(t.TempDir(), "sample-server.exe")
+	if out, err := exec.Command("go", "build", "-C", filepath.Join("..", "..", "examples", "sample-server"), "-o", bin, ".").CombinedOutput(); err != nil {
+		t.Fatalf("building the sample server: %v\n%s", err, out)
 	}
 	l, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		t.Fatal(err)
 	}
-	port := strconv.Itoa(l.Addr().(*net.TCPAddr).Port)
+	addr := l.Addr().String()
 	l.Close()
-	server := exec.Command(python, filepath.Join("..", "..", "examples", "mock_server.py"), port)
+	server := exec.Command(bin, "-addr", addr)
 	if err := server.Start(); err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { server.Process.Kill(); server.Wait() })
-	base := "http://127.0.0.1:" + port
+	base := "http://" + addr + "/sample"
 	for i := 0; ; i++ {
 		if res, err := http.Get(base + "/health"); err == nil {
 			res.Body.Close()
 			break
 		} else if i == 100 {
-			t.Skip("the sample server did not start:", err)
+			t.Fatal("the sample server did not start:", err)
 		}
 		time.Sleep(50 * time.Millisecond)
 	}

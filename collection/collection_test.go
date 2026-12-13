@@ -64,6 +64,12 @@ func TestLoadSampleCollection(t *testing.T) {
 		"GET Client credentials",
 		"GET Password grant",
 		"GET PKCE with a non-localhost callback",
+		"Protocols",
+		"GQL GraphQL query",
+		"POST SOAP GetUser",
+		"GET Server-sent events",
+		"GET Echo",
+		"WS WebSocket echo",
 		"GET Health check",
 	}
 	if !reflect.DeepEqual(rows, want) {
