@@ -8,9 +8,13 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
+	"github.com/hanmuk-oh/brugo/internal/desktop"
 	"github.com/hanmuk-oh/brugo/internal/report"
 	"github.com/hanmuk-oh/brugo/internal/update"
 )
+
+// openReport shows a saved report in the browser; tests replace it.
+var openReport = desktop.Open
 
 // saveReport writes the finished run as one HTML file.
 func (s *runScreen) saveReport() tea.Cmd {
@@ -34,6 +38,9 @@ func (s *runScreen) saveReport() tea.Cmd {
 				m.status = "Couldn't save the report: " + err.Error()
 			} else {
 				m.status = "Saved the report to " + path
+				if err := openReport(path); err != nil {
+					m.status += " · couldn't open it: " + err.Error()
+				}
 			}
 			return nil
 		}

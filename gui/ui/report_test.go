@@ -35,8 +35,12 @@ func TestSaveReport(t *testing.T) {
 		t.Fatalf("default path: %+v", u.modal)
 	}
 	to := filepath.Join(os.Getenv("HOME"), "run.html")
+	opened := stubOpen(t)
 	h.answer(to)
 	u.waitOps()
+	if *opened != to {
+		t.Errorf("opened %q, want the saved report", *opened)
+	}
 	page := read(t, to)
 	for _, want := range []string{"3 passed", "1 failed", "List users", "Get missing user", "res.status", "/missing", "Grace"} {
 		if !strings.Contains(page, want) {
@@ -50,5 +54,58 @@ func TestSaveReport(t *testing.T) {
 		if !row.result.Passed && !row.result.Away {
 			t.Error("the body read for the report stayed in memory")
 		}
+	}
+}
+
+func stubOpen(t *testing.T) *string {
+	var opened string
+	was := openFile
+	openFile = func(path string) error { opened = path; return nil }
+	t.Cleanup(func() { openFile = was })
+	return &opened
+}
+
+func TestSaveReportThroughTheSystemDialog(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	to := filepath.Join(home, "picked.html")
+	var offered string
+	cancel := true
+	was := saveDialog
+	saveDialog = func(_ uintptr, _, path string) (string, bool, error) {
+		offered = path
+		if cancel {
+			return "", false, nil
+		}
+		return to, true, nil
+	}
+	t.Cleanup(func() { saveDialog = was })
+	opened := stubOpen(t)
+
+	h := runnerHarness(t)
+	u := h.u
+	u.openRunner("")
+	h.frame()
+	u.startPlan(u.screenPlan())
+	for u.run != nil {
+		(<-u.events)()
+	}
+	save := func() {
+		u.saveReport()
+		for u.picking {
+			(<-u.events)()
+		}
+		u.waitOps()
+	}
+
+	save()
+	if !strings.HasPrefix(offered, home) || !strings.HasSuffix(offered, ".html") || u.modal != nil || *opened != "" {
+		t.Fatalf("cancelled: offered %q, opened %q, modal %v", offered, *opened, u.modal != nil)
+	}
+	cancel = false
+	save()
+	if !strings.Contains(read(t, to), "3 passed") || *opened != to {
+		t.Fatalf("saved and opened %q: %s", *opened, u.summary)
 	}
 }

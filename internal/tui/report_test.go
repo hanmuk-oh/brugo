@@ -23,8 +23,15 @@ func TestSaveRunReport(t *testing.T) {
 		t.Fatalf("default path %q", def)
 	}
 	to := filepath.Join(os.Getenv("HOME"), "run.html")
+	var opened string
+	was := openReport
+	openReport = func(path string) error { opened = path; return nil }
+	t.Cleanup(func() { openReport = was })
 	m.modalInput.SetValue(to)
 	press(m, "enter")
+	if opened != to {
+		t.Errorf("opened %q, want the saved report", opened)
+	}
 	page, err := os.ReadFile(to)
 	if err != nil {
 		t.Fatalf("%v:\n%s", err, shown(m))

@@ -26,17 +26,7 @@ func openLabel() string {
 }
 
 // openFile is replaced by tests.
-var openFile = func(path string) error {
-	cmd, err := desktop.OpenCommand(path)
-	if err != nil {
-		return err
-	}
-	if err := cmd.Start(); err != nil {
-		return err
-	}
-	go cmd.Wait() // explorer.exe reports failure even when it worked
-	return nil
-}
+var openFile = desktop.Open
 
 // openBody writes the body to a temporary file and opens that.
 func (u *UI) openBody(r *runner.Result, key string) {

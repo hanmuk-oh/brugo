@@ -13,7 +13,7 @@ import (
 
 // The HTML report of a run on the Runner screen.
 
-// saveReport asks where the report goes.
+// saveReport asks where the report goes: in the system's own dialog where there is one.
 func (u *UI) saveReport() {
 	s := u.runs
 	if s == nil || s.running || s.done == nil || u.col == nil {
@@ -21,7 +21,34 @@ func (u *UI) saveReport() {
 	}
 	dir := downloadDir()
 	name := fileName(u.col.Name + " report " + s.started.Format("2006-01-02 1504"))
-	u.prompt("Save report", freePath(dir, name, "html"), "Save", func(path string) {
+	def := freePath(dir, name, "html")
+	if saveDialog == nil {
+		u.askReportPath(dir, def)
+		return
+	}
+	if u.picking {
+		return
+	}
+	u.picking = true
+	owner := u.hwnd
+	go func() {
+		path, ok, err := saveDialog(owner, "Save report", def)
+		u.post(func() {
+			u.picking = false
+			switch {
+			case err != nil:
+				u.summary = "Save dialog failed: " + err.Error()
+				u.askReportPath(dir, def)
+			case ok: // the dialog has asked about replacing already
+				u.writeReport(path)
+			}
+		})
+	}()
+}
+
+// askReportPath is for where there is no save dialog: the path is typed.
+func (u *UI) askReportPath(dir, def string) {
+	u.prompt("Save report", def, "Save", func(path string) {
 		if rest, ok := strings.CutPrefix(path, "~"); ok {
 			if home, err := os.UserHomeDir(); err == nil {
 				path = filepath.Join(home, rest)
@@ -80,6 +107,9 @@ func (u *UI) writeReport(path string) {
 					return
 				}
 				u.summary = "Saved the report to " + path
+				if err := openFile(path); err != nil {
+					u.summary += " · couldn't open it: " + err.Error()
+				}
 			})
 		}()
 	})

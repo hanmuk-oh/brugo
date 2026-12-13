@@ -2,6 +2,7 @@ package ui
 
 import (
 	"errors"
+	"path/filepath"
 	"runtime"
 	"syscall"
 	"unsafe"
@@ -11,9 +12,12 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-// The Explorer file and folder dialog (IFileOpenDialog), called through COM without cgo.
+// The Explorer dialogs (IFileOpenDialog, IFileSaveDialog), called through COM without cgo.
 
 const hasNativePicker = true
+
+// saveDialog is the system's "Save as" window; tests replace it.
+var saveDialog = saveReportNative
 
 var (
 	ole32            = windows.NewLazySystemDLL("ole32.dll")
@@ -23,6 +27,8 @@ var (
 
 	clsidFileOpenDialog = windows.GUID{Data1: 0xdc1c5a9c, Data2: 0xe88a, Data3: 0x4dde, Data4: [8]byte{0xa5, 0xa1, 0x60, 0xf8, 0x2a, 0x20, 0xae, 0xf7}}
 	iidFileOpenDialog   = windows.GUID{Data1: 0xd57c7288, Data2: 0xd4ad, Data3: 0x4768, Data4: [8]byte{0xbe, 0x02, 0x9d, 0x96, 0x95, 0x32, 0xd9, 0x60}}
+	clsidFileSaveDialog = windows.GUID{Data1: 0xc0b4e2f3, Data2: 0xba21, Data3: 0x4773, Data4: [8]byte{0x8d, 0xba, 0x33, 0x5e, 0xc9, 0x46, 0xeb, 0x8b}}
+	iidFileSaveDialog   = windows.GUID{Data1: 0x84bccd23, Data2: 0x5fde, Data3: 0x4cdb, Data4: [8]byte{0xae, 0xa4, 0xaf, 0x64, 0xb8, 0x3d, 0x78, 0xab}}
 	iidShellItem        = windows.GUID{Data1: 0x43826d1e, Data2: 0xe718, Data3: 0x42ee, Data4: [8]byte{0xbc, 0x55, 0xa1, 0xe2, 0x61, 0xc3, 0x7b, 0xfe}}
 )
 
@@ -34,6 +40,7 @@ const (
 
 	// vtable slots
 	slotRelease, slotShow, slotSetOptions, slotGetOptions = 2, 3, 9, 10
+	slotSetFileTypes, slotSetFileName, slotSetExtension   = 4, 15, 22
 	slotSetFolder, slotSetTitle, slotGetResult            = 12, 17, 20
 	slotGetDisplayName                                    = 5
 )
@@ -52,8 +59,50 @@ func pickFolderNative(owner uintptr, title, start string) (string, bool, error) 
 	return pickNative(owner, title, start, true)
 }
 
-// pickNative shows the Explorer dialog, modal to owner. ok is false if the user cancels.
-func pickNative(owner uintptr, title, start string, folders bool) (path string, ok bool, err error) {
+// pickNative shows the Explorer open dialog, modal to owner. ok is false if the user cancels.
+func pickNative(owner uintptr, title, start string, folders bool) (string, bool, error) {
+	var options uint32
+	if folders {
+		options = fosPickFolders
+	}
+	return showFileDialog(owner, &clsidFileOpenDialog, &iidFileOpenDialog, title, start, options, nil)
+}
+
+type fileType struct{ name, pattern *uint16 } // COMDLG_FILTERSPEC
+
+// saveReportNative shows the Explorer save dialog for an HTML file, offering path.
+func saveReportNative(owner uintptr, title, path string) (string, bool, error) {
+	kind, err := windows.UTF16PtrFromString("HTML report (*.html)")
+	if err != nil {
+		return "", false, err
+	}
+	pattern, err := windows.UTF16PtrFromString("*.html")
+	if err != nil {
+		return "", false, err
+	}
+	ext, err := windows.UTF16PtrFromString("html")
+	if err != nil {
+		return "", false, err
+	}
+	name, err := windows.UTF16PtrFromString(filepath.Base(path))
+	if err != nil {
+		return "", false, err
+	}
+	types := &fileType{kind, pattern}
+	defer runtime.KeepAlive(types)
+	return showFileDialog(owner, &clsidFileSaveDialog, &iidFileSaveDialog, title, filepath.Dir(path), 0, func(dlg *comObject) error {
+		if err := dlg.call(slotSetFileTypes, 1, uintptr(unsafe.Pointer(types))); err != nil {
+			return err
+		}
+		if err := dlg.call(slotSetExtension, uintptr(unsafe.Pointer(ext))); err != nil {
+			return err
+		}
+		return dlg.call(slotSetFileName, uintptr(unsafe.Pointer(name)))
+	})
+}
+
+// showFileDialog runs one of the two Explorer dialogs, starting in the folder start.
+func showFileDialog(owner uintptr, clsid, iid *windows.GUID, title, start string, options uint32, setup func(*comObject) error) (path string, ok bool, err error) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 	// S_FALSE (already initialised) comes back as an error too; only a mode clash is fatal.
@@ -64,8 +113,8 @@ func pickNative(owner uintptr, title, start string, folders bool) (path string, 
 	}
 
 	var dlg *comObject
-	hr, _, _ := coCreateInstance.Call(uintptr(unsafe.Pointer(&clsidFileOpenDialog)), 0, 1, /* in-process */
-		uintptr(unsafe.Pointer(&iidFileOpenDialog)), uintptr(unsafe.Pointer(&dlg)))
+	hr, _, _ := coCreateInstance.Call(uintptr(unsafe.Pointer(clsid)), 0, 1, /* in-process */
+		uintptr(unsafe.Pointer(iid)), uintptr(unsafe.Pointer(&dlg)))
 	if int32(hr) < 0 {
 		return "", false, syscall.Errno(uint32(hr))
 	}
@@ -75,10 +124,7 @@ func pickNative(owner uintptr, title, start string, folders bool) (path string, 
 	if err := dlg.call(slotGetOptions, uintptr(unsafe.Pointer(&opts))); err != nil {
 		return "", false, err
 	}
-	if folders {
-		opts |= fosPickFolders
-	}
-	if err := dlg.call(slotSetOptions, uintptr(opts|fosForceFilesystem)); err != nil {
+	if err := dlg.call(slotSetOptions, uintptr(opts|options|fosForceFilesystem)); err != nil {
 		return "", false, err
 	}
 	t, err := windows.UTF16PtrFromString(title)
@@ -93,6 +139,12 @@ func pickNative(owner uintptr, title, start string, folders bool) (path string, 
 		if int32(hr) >= 0 {
 			_ = dlg.call(slotSetFolder, uintptr(unsafe.Pointer(item)))
 			_ = item.call(slotRelease)
+		}
+	}
+
+	if setup != nil {
+		if err := setup(dlg); err != nil {
+			return "", false, err
 		}
 	}
 

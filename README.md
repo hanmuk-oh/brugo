@@ -84,7 +84,7 @@ key. While brugo has the mouse, hold `Shift` to select text the terminal's way.
 - **Tags:** shown beside each request and as a list to filter by; `#tag` searches them. In the
   terminal, `f` goes through them.
 - **Runner:** run a folder or the whole collection, optionally with folders in parallel.
-  A finished run can be saved as one HTML report, with secrets masked, to share or keep as evidence.
+  A finished run can be saved as one HTML report, with secrets masked, to share or keep as evidence. It opens in your browser once saved; the Windows app asks where to save it with Explorer's own dialog.
 - **Collections:** several collections and workspaces, folder and collection settings, cookies and
   cloning from git.
 - **Import and export:** import Postman, Insomnia, OpenAPI, Swagger, WSDL and Bruno files; export
