@@ -1,0 +1,31 @@
+info:
+  name: Form
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  body:
+    type: form-urlencoded
+    data:
+      - name: a
+        value: "1"
+      - name: b c
+        value: "2"
+        description: d
+        disabled: true
+  auth:
+    type: digest
+    username: u
+    password: p
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

@@ -1,0 +1,29 @@
+name: local
+color: "#ff0000"
+variables:
+  - name: host
+    value: localhost:8765
+  - name: cert
+    value: |-
+      line1
+      line2
+    disabled: true
+  - name: n
+    value:
+      type: number
+      data: "5"
+  - name: o
+    value:
+      type: object
+      data: |-
+        {
+          "a": 1
+        }
+  - name: d
+    value: x
+    description: what it is
+  - secret: true
+    name: token
+  - secret: true
+    name: other
+    disabled: true

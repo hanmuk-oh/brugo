@@ -1,0 +1,10 @@
+opencollection: 1.0.0
+
+info:
+  name: Sample API
+  version: "1"
+
+request:
+  headers:
+    - name: X-Client
+      value: brugo

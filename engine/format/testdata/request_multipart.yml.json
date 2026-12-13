@@ -1,0 +1,99 @@
+{
+ "uid": "c5gkxnAXOZ1UbAQuX6EI6",
+ "type": "http-request",
+ "seq": 2,
+ "name": "Multipart",
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "url": "https://{{host}}/a/:id?q=1",
+  "method": "POST",
+  "headers": [],
+  "params": [],
+  "auth": {
+   "mode": "awsv4",
+   "awsv4": {
+    "accessKeyId": "a",
+    "secretAccessKey": "b",
+    "sessionToken": "c",
+    "service": "d",
+    "region": "e",
+    "profileName": "f"
+   },
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "multipartForm",
+   "json": null,
+   "text": null,
+   "xml": null,
+   "sparql": null,
+   "formUrlEncoded": [],
+   "multipartForm": [
+    {
+     "uid": "wwejKCCcQ6cvOT4La9Nnj",
+     "type": "text",
+     "name": "t",
+     "value": "v",
+     "contentType": "text/plain",
+     "enabled": true
+    },
+    {
+     "uid": "C9z448N05V9SPZ9CRawmb",
+     "type": "file",
+     "name": "f",
+     "value": [
+      "/tmp/a.png",
+      "b.txt"
+     ],
+     "contentType": null,
+     "enabled": true
+    },
+    {
+     "uid": "XKFVe931mUgvGEr1lcT1y",
+     "type": "text",
+     "name": "m",
+     "value": "a\nb",
+     "contentType": null,
+     "enabled": false
+    }
+   ],
+   "graphql": null,
+   "file": []
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": null
+ },
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

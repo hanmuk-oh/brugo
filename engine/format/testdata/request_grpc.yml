@@ -1,0 +1,21 @@
+info:
+  name: Rpc
+  type: grpc
+  seq: 4
+
+grpc:
+  url: grpc://x
+  method: /a.B/C
+  methodType: unary
+  protoFilePath: a.proto
+  metadata:
+    - name: m
+      value: v
+  message:
+    - title: message 1
+      message: |-
+        {
+          "a": 1
+        }
+    - title: message 2
+      message: "{}"

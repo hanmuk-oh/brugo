@@ -1,0 +1,28 @@
+info:
+  name: Create user
+  type: http
+  seq: 3
+
+http:
+  method: POST
+  url: "{{baseUrl}}/users"
+  auth: inherit
+  headers:
+    - name: Content-Type
+      value: application/json
+  body:
+    type: json
+    data: |-
+      {
+        "name": "Ada Lovelace",
+        "email": "ada@example.com"
+      }
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("created", function () {
+          expect(res.getStatus()).to.equal(201);
+          expect(res.body.id).to.be.a("number");
+        });

@@ -1,0 +1,36 @@
+meta {
+  name: Sparql
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: sparql
+  auth: inherit
+}
+
+body:sparql {
+  SELECT ?s
+}
+
+app {
+  enabled: true
+  code: '''
+    <div>
+      hi
+    </div>
+  '''
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

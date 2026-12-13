@@ -1,0 +1,43 @@
+{
+ "type": "grpc-request",
+ "name": "Rpc",
+ "seq": 4,
+ "settings": {},
+ "app": null,
+ "tags": [],
+ "request": {
+  "method": "/a.B/C",
+  "url": "grpc://x",
+  "headers": [
+   {
+    "name": "m",
+    "value": "v",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "none"
+  },
+  "body": {
+   "mode": "grpc",
+   "grpc": [
+    {
+     "name": "message 1",
+     "content": "{\n  \"a\": 1\n}"
+    },
+    {
+     "name": "message 2",
+     "content": "{}"
+    }
+   ]
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "methodType": "unary",
+  "protoPath": "a.proto"
+ },
+ "examples": []
+}

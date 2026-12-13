@@ -1,0 +1,55 @@
+{
+ "request": {
+  "headers": [
+   {
+    "name": "X-A",
+    "value": "1",
+    "enabled": true
+   },
+   {
+    "name": "X-B",
+    "value": "2",
+    "enabled": false
+   }
+  ],
+  "auth": {
+   "mode": "basic",
+   "basic": {
+    "username": "u",
+    "password": "p"
+   }
+  },
+  "script": {
+   "req": "const a = 1;\n\nif (a) {\n  bru.setVar(\"x\", a);\n}",
+   "res": "console.log(res.body);"
+  },
+  "vars": {
+   "req": [
+    {
+     "name": "base",
+     "value": "http://x",
+     "enabled": true,
+     "local": false
+    }
+   ],
+   "res": [
+    {
+     "name": "id",
+     "value": "res.body.id",
+     "enabled": true,
+     "local": false
+    }
+   ]
+  },
+  "tests": "test(\"ok\", function () {\n  expect(res.status).to.equal(200);\n});"
+ },
+ "settings": {},
+ "docs": "# Title\n\nSome *docs*: with `code`\n- item",
+ "meta": {
+  "name": "Users",
+  "seq": 3,
+  "tags": [
+   "x"
+  ]
+ }
+}

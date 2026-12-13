@@ -1,0 +1,34 @@
+meta {
+  name: Edge
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: none
+  auth: akamai-edgegrid
+}
+
+auth:akamai-edgegrid {
+  accessToken: a
+  clientToken: b
+  clientSecret: c
+  nonce: 
+  timestamp: 
+  baseURL: d
+  headersToSign: 
+  maxBodySize: 10
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

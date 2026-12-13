@@ -1,0 +1,30 @@
+{
+ "meta": {
+  "name": "Plain"
+ },
+ "request": {
+  "headers": [],
+  "auth": {
+   "mode": "inherit",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "tests": null
+ },
+ "docs": null
+}

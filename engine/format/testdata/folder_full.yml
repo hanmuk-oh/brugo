@@ -1,0 +1,53 @@
+info:
+  name: Users
+  type: folder
+  seq: 3
+  tags:
+    - x
+
+request:
+  headers:
+    - name: X-A
+      value: "1"
+    - name: X-B
+      value: "2"
+      disabled: true
+  auth:
+    type: basic
+    username: u
+    password: p
+  variables:
+    - name: base
+      value: http://x
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.id
+        method: jsonq
+      variable:
+        name: id
+        scope: runtime
+  scripts:
+    - type: before-request
+      code: |-
+        const a = 1;
+
+        if (a) {
+          bru.setVar("x", a);
+        }
+    - type: after-response
+      code: console.log(res.body);
+    - type: tests
+      code: |-
+        test("ok", function () {
+          expect(res.status).to.equal(200);
+        });
+
+docs:
+  content: |-
+    # Title
+
+    Some *docs*: with `code`
+    - item
+  type: text/markdown

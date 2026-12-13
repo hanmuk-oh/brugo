@@ -1,0 +1,75 @@
+{
+ "variables": [
+  {
+   "name": "host",
+   "value": "localhost:8765",
+   "enabled": true,
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "cert",
+   "value": "line1\nline2",
+   "enabled": false,
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "n",
+   "value": 5,
+   "enabled": true,
+   "annotations": [
+    {
+     "name": "number"
+    }
+   ],
+   "dataType": "number",
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "o",
+   "value": {
+    "a": 1
+   },
+   "enabled": true,
+   "annotations": [
+    {
+     "name": "object"
+    }
+   ],
+   "dataType": "object",
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "d",
+   "value": "x",
+   "enabled": true,
+   "annotations": [
+    {
+     "name": "description",
+     "value": "what it is"
+    }
+   ],
+   "description": "what it is",
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "token",
+   "value": "",
+   "enabled": true,
+   "secret": true,
+   "type": "text"
+  },
+  {
+   "name": "other",
+   "value": "",
+   "enabled": false,
+   "secret": true,
+   "type": "text"
+  }
+ ],
+ "color": "#ff0000"
+}

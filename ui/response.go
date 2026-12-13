@@ -1,0 +1,60 @@
+package ui
+
+import (
+	"encoding/json"
+	"strings"
+
+	"gioui.org/layout"
+	"gioui.org/widget"
+
+	"brugo/runner"
+)
+
+// The response body: a read-only, selectable editor, reindented and coloured in the Pretty view.
+
+type respView struct {
+	raw    bool
+	ed     widget.Editor
+	of     *runner.Result // what pretty/lang were computed from
+	pretty string
+	lang   int
+	shown  *runner.Result // what ed holds
+	asRaw  bool
+}
+
+func (v *respView) show(r *runner.Result) {
+	if v.of == r {
+		return
+	}
+	v.of, v.pretty, v.lang = r, r.Body, langNone
+	trimmed := strings.TrimSpace(r.Body)
+	switch {
+	case json.Valid([]byte(trimmed)):
+		v.lang = langJSON
+		if s, ok := prettyJSON(trimmed); ok && s != r.Body { // usually it is: keep one copy
+			v.pretty = s
+		}
+	case strings.HasPrefix(trimmed, "<"):
+		v.lang = langXML
+	}
+}
+
+func (u *UI) responseText(gtx C, r *runner.Result) D {
+	v := &u.resp
+	v.show(r)
+	if v.shown != r || v.asRaw != v.raw {
+		v.shown, v.asRaw = r, v.raw
+		v.ed.ReadOnly = true
+		text := v.pretty
+		if v.raw {
+			text = r.Raw
+		}
+		v.ed.SetText(text)
+		v.ed.SetCaret(0, 0)
+	}
+	lang := v.lang
+	if v.raw {
+		lang = langNone
+	}
+	return layout.Inset{Top: 6}.Layout(gtx, func(gtx C) D { return u.searchableCode(gtx, &v.ed, lang, r) })
+}

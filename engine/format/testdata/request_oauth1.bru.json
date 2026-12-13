@@ -1,0 +1,52 @@
+{
+ "type": "http-request",
+ "name": "OAuth1",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [],
+  "auth": {
+   "oauth1": {
+    "consumerKey": "k",
+    "consumerSecret": "s",
+    "accessToken": "t",
+    "accessTokenSecret": "ts",
+    "callbackUrl": "",
+    "verifier": "",
+    "signatureMethod": "HMAC-SHA1",
+    "privateKey": "key.pem",
+    "privateKeyType": "file",
+    "timestamp": "",
+    "nonce": "",
+    "version": "1.0",
+    "realm": "",
+    "placement": "header",
+    "includeBodyHash": true
+   },
+   "mode": "oauth1"
+  },
+  "body": {
+   "mode": "none"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

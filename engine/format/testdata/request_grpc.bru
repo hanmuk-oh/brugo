@@ -1,0 +1,34 @@
+meta {
+  name: Rpc
+  type: grpc
+  seq: 4
+}
+
+grpc {
+  url: grpc://x
+  method: /a.B/C
+  body: grpc
+  protoPath: a.proto
+  auth: none
+  methodType: unary
+}
+
+metadata {
+  m: v
+}
+
+body:grpc {
+  name: message 1
+  content: '''
+    {
+      "a": 1
+    }
+  '''
+}
+
+body:grpc {
+  name: message 2
+  content: '''
+    {}
+  '''
+}

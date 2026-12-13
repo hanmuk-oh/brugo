@@ -1,0 +1,35 @@
+meta {
+  name: File
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: file
+  auth: ntlm
+}
+
+auth:ntlm {
+  username: u
+  password: p
+  domain: d
+
+}
+
+body:file {
+  file: @file(/tmp/x.bin) @contentType(application/octet-stream)
+  ~file: @file(y)
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

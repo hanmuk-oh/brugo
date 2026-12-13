@@ -1,0 +1,68 @@
+{
+ "uid": "EhElQfuE3q5fg2YFkVLZd",
+ "type": "ws-request",
+ "seq": 3,
+ "name": "Socket",
+ "tags": [],
+ "request": {
+  "url": "ws://{{host}}",
+  "headers": [
+   {
+    "uid": "hqsyNpEQf1L80t3qGxlqW",
+    "name": "A",
+    "value": "b",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "inherit",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "ws",
+   "ws": [
+    {
+     "name": "one",
+     "type": "json",
+     "content": "{\n  \"a\": 1\n}",
+     "selected": true
+    },
+    {
+     "name": "two",
+     "type": "text",
+     "content": "hi",
+     "selected": false
+    }
+   ]
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": "# Title\n\nSome *docs*: with `code`\n- item"
+ },
+ "settings": {
+  "timeout": 1000,
+  "keepAliveInterval": 30
+ },
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

@@ -1,0 +1,123 @@
+{
+ "config": {
+  "opencollection": "1.0.0",
+  "name": "Sample",
+  "type": "collection",
+  "ignore": [
+   "node_modules",
+   ".git"
+  ],
+  "version": "1",
+  "presets": {
+   "requestType": "http",
+   "requestUrl": "http://x",
+   "defaultEnvironment": "local"
+  },
+  "scripts": {
+   "flow": "sequential"
+  },
+  "protobuf": {
+   "protoFiles": [
+    {
+     "path": "a.proto"
+    }
+   ],
+   "importPaths": [
+    {
+     "path": "i",
+     "enabled": false
+    }
+   ]
+  },
+  "proxy": {
+   "inherit": false,
+   "config": {
+    "protocol": "http",
+    "hostname": "p",
+    "port": 8080,
+    "auth": {
+     "username": "u",
+     "password": "p"
+    },
+    "bypassProxy": "localhost"
+   }
+  },
+  "clientCertificates": {
+   "certs": [
+    {
+     "domain": "a",
+     "type": "cert",
+     "certFilePath": "c",
+     "keyFilePath": "k",
+     "passphrase": "pp"
+    },
+    {
+     "domain": "b",
+     "type": "pfx",
+     "pfxFilePath": "f",
+     "passphrase": ""
+    }
+   ]
+  }
+ },
+ "root": {
+  "meta": null,
+  "request": {
+   "headers": [
+    {
+     "uid": "guG9h0sSQV4OvLFvQtvV5",
+     "name": "X-A",
+     "value": "1",
+     "enabled": true
+    },
+    {
+     "uid": "3xeodUwGIpmvGqWJw4b8Y",
+     "name": "X-B",
+     "value": "2",
+     "enabled": false
+    }
+   ],
+   "auth": {
+    "mode": "basic",
+    "awsv4": null,
+    "basic": {
+     "username": "u",
+     "password": "p"
+    },
+    "bearer": null,
+    "digest": null,
+    "ntlm": null,
+    "oauth2": null,
+    "wsse": null,
+    "apikey": null,
+    "akamaiEdgegrid": null
+   },
+   "script": {
+    "req": "const a = 1;\n\nif (a) {\n  bru.setVar(\"x\", a);\n}",
+    "res": "console.log(res.body);"
+   },
+   "vars": {
+    "req": [
+     {
+      "uid": "KeYR0b1nZmAVCcNowTOXy",
+      "name": "base",
+      "value": "http://x",
+      "enabled": true,
+      "local": false
+     }
+    ],
+    "res": [
+     {
+      "uid": "tIHnfExfG9tWeCeuvqsmQ",
+      "name": "id",
+      "value": "res.body.id",
+      "enabled": true,
+      "local": false
+     }
+    ]
+   },
+   "tests": "test(\"ok\", function () {\n  expect(res.status).to.equal(200);\n});"
+  },
+  "docs": "# Title\n\nSome *docs*: with `code`\n- item"
+ }
+}

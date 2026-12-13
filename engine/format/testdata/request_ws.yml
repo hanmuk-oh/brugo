@@ -1,0 +1,35 @@
+info:
+  name: Socket
+  type: websocket
+  seq: 3
+
+websocket:
+  url: ws://{{host}}
+  headers:
+    - name: A
+      value: b
+  message:
+    - title: one
+      selected: true
+      message:
+        type: json
+        data: |-
+          {
+            "a": 1
+          }
+    - title: two
+      selected: false
+      message:
+        type: text
+        data: hi
+  auth: inherit
+
+settings:
+  timeout: 1000
+  keepAliveInterval: 30
+
+docs: |-
+  # Title
+
+  Some *docs*: with `code`
+  - item

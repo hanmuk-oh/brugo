@@ -1,0 +1,151 @@
+# brugo
+
+A terminal client for [Bruno](https://www.usebruno.com/) collections, written in Go. Send, edit and
+test requests over SSH, in WSL, or anywhere else without a window.
+
+![brugo showing a request and its response, with the collection tree on the left](assets/screenshot.png)
+
+brugo reads OpenCollection YAML collections (`opencollection.yml`) and legacy `.bru` collections
+(`bruno.json`). It is one binary and needs neither Node nor `bru`.
+
+## Build
+
+Needs Go 1.26 or later. No C compiler.
+
+```sh
+make tui        # builds ./brugo-tui
+make tui-all    # Linux, Windows and macOS binaries in dist/
+```
+
+Without `make`: `CGO_ENABLED=0 go build -o brugo-tui ./cmd/brugo-tui`
+
+brugo is used on Linux and WSL. The macOS and native Windows builds compile but have not been tried.
+
+## Run
+
+```sh
+./brugo-tui path/to/collection    # or run it with no argument inside a collection
+```
+
+Everything can be clicked. In the tree and the response a plain letter is enough; `?` lists every
+key. While brugo has the mouse, hold `Shift` to select text the terminal's way.
+
+## Features
+
+- **Requests:** HTTP, GraphQL (schema loading, docs and completion) and WebSocket. Params, headers,
+  body, auth, vars, scripts, assertions, tests, docs and settings are editable.
+- **Variables:** collection and global environments, `.env`, runtime variables that persist between
+  sends, prompt variables (`{{?Your question}}`) and `{{` completion.
+- **Auth:** basic, bearer, API key and OAuth 2.0 (client credentials, password, authorization code
+  with PKCE).
+- **Responses:** search, copy, save to a file or as an example, history, and test results.
+- **Runner:** run a folder or the whole collection, optionally with folders in parallel.
+- **Collections:** several collections and workspaces, folder and collection settings, cookies and
+  cloning from git.
+- **Import and export:** import Postman, Insomnia, OpenAPI, Swagger, WSDL and Bruno files; export
+  to Bruno or Postman.
+- **Git:** changes (compared field by field), history, branches, stashes, fetch, pull and push.
+- **Also:** command palette, code generation (curl, fetch, Python, Go), console and network log,
+  external editor.
+
+Files changed by an editor or by git show up within a few seconds. Unsaved edits are never replaced,
+and saving over a changed file asks first.
+
+## Keys
+
+| Key | |
+|---|---|
+| `s` / `Enter` | send (`s` on a folder runs it; `Esc` cancels) |
+| `n` / `N` | new request / folder |
+| `r` / `d` / `m` | rename / delete / menu |
+| `J` `K` `H` `L` | move the item down, up, out, into |
+| `1`…`8` | tabs of the focused half: request, or response (`1`…`4`); `Alt+` also works while typing |
+| `[` `]` `x` | previous, next open request, close it (`Alt+P` `Alt+N` `Alt+W`) |
+| `e` / `E` | environment / global environment |
+| `/` | search requests and commands; in the response, find |
+| `u` / `b` | type in the URL / the request |
+| `PgUp` `PgDn` `Home` `End` | a page up or down, first, last (in the tree) |
+| `t` / `y` | response: next tab / copy |
+| `c` / `i` / `g` | generate code / history / Git |
+| `` ` `` / `F12` | console and network drawer |
+| `^R` `^S` `^N` `^P` | send / save / new request / command palette, also while typing |
+| `^Space` | complete: variables, script helpers, GraphQL fields and arguments |
+| `^O` | external editor (chosen in Preferences) |
+| `Alt+M` / `Alt+T` | method list / body or auth type list |
+| `Alt+Y` | copy what the focused part shows |
+| `Alt+←` `→` `↑` `↓` | move to the part on that side |
+| `Alt+V` | side by side or stacked |
+| `+` `-` / `<` `>` | resize the split / the tree (or drag the dividers) |
+| `Alt+S` | GraphQL schema documentation |
+| `^Q` / `q` | quit |
+
+## OAuth 2.0 sign-in
+
+The sign-in page opens in your default browser (the Windows one under WSL). A callback on
+`localhost` or `127.0.0.1` is received automatically. For any other callback URL, or if the browser
+can't reach brugo, paste the address the browser ended at (**Paste Redirected URL** in the command
+palette). The implicit grant is not supported.
+
+## Limitations
+
+- gRPC requests can't be sent.
+- Digest, NTLM, AWS v4, WSSE, OAuth 1 and Akamai EdgeGrid auth are not supported by the built-in
+  engine.
+- Scripts can't `require` arbitrary npm packages.
+- The Runner has no iteration data files.
+- Git features need `git` on `PATH`.
+
+`BRUGO_ENGINE=node` runs requests through the installed `@usebruno/cli` instead of the built-in
+engine. It needs Node and `bru`.
+
+## Settings and data
+
+brugo keeps its own settings, separate from the Bruno app's, in `~/.config/brugo` on Linux and
+`%APPDATA%\brugo` on Windows.
+
+- **Response history** is stored there, in files only you can read. It holds response headers,
+  bodies (up to 1 MB each) and the URL sent, so it may contain tokens.
+- **Cookies** are stored as plain text, readable only by you.
+- **Secret variables** work as in Bruno: only their names are written to the environment file. A
+  value typed in brugo lasts until brugo exits.
+
+| Env var | Purpose |
+|---|---|
+| `BRUGO_CONFIG_DIR` | settings folder |
+| `BRUGO_WORKSPACE` | Bruno workspace that provides the global environments |
+| `BRUGO_BROWSER` | program that opens the OAuth 2.0 sign-in page |
+| `BRUGO_ENGINE` | `node` to use `@usebruno/cli` |
+| `BRU_BIN`, `BRU_CLI_DIR`, `BRU_NODE` | where to find `bru`, `@usebruno/cli` and `node` |
+| `BRUGO_DEBUG` | log engine start and stop to stderr |
+
+## Sample collection
+
+`examples/sample-api` has a bearer-token login flow, scripts, tests, assertions, two environments,
+OAuth 2.0 requests and one request that fails on purpose. It talks to a mock API that needs only
+Python:
+
+```sh
+python3 examples/mock_server.py &    # http://127.0.0.1:8799
+./brugo-tui examples/sample-api
+```
+
+For the OAuth 2.0 authorization code requests, sign in with `kevin` / `hunter2`.
+
+## Development
+
+Import and export use [Bruno's converters](https://github.com/usebruno/bruno) (MIT), built into
+brugo and run by its own JavaScript engine. `convert/js/` holds the source of that bundle;
+`make converters` rebuilds it (this needs Node).
+
+GitHub Actions tests and builds every push. A tag such as `v1.0.0` also makes a release with the
+binaries.
+
+## License
+
+brugo is under the [MIT license](LICENSE). `make tui-all` writes the licences of the libraries in
+the binaries to `dist/THIRD-PARTY-NOTICES.txt`; releases include it.
+
+## Desktop app
+
+The repository also contains a desktop GUI (`ui/`, built with [Gio](https://gioui.org)). It is still
+being tested and is not released.

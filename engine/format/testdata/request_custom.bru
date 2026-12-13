@@ -1,0 +1,24 @@
+meta {
+  name: Custom: method #1
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+http {
+  method: propfind
+  url: http://x
+  body: none
+  auth: none
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

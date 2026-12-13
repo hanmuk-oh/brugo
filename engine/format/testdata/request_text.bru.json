@@ -1,0 +1,40 @@
+{
+ "type": "http-request",
+ "name": "Text",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [],
+  "auth": {
+   "basic": {
+    "username": "u",
+    "password": "p"
+   },
+   "mode": "basic"
+  },
+  "body": {
+   "text": "plain\n  indented\n}",
+   "mode": "text"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

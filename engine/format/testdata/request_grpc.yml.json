@@ -1,0 +1,66 @@
+{
+ "uid": "puUpqoWFC52zTrzhmBwOo",
+ "type": "grpc-request",
+ "seq": 4,
+ "name": "Rpc",
+ "tags": [],
+ "request": {
+  "url": "grpc://x",
+  "method": "/a.B/C",
+  "methodType": "unary",
+  "protoPath": "a.proto",
+  "headers": [
+   {
+    "uid": "m9LW7tVZ0VGfAYaKVWNEt",
+    "name": "m",
+    "value": "v",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "none",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "grpc",
+   "grpc": [
+    {
+     "name": "message 1",
+     "content": "{\n  \"a\": 1\n}"
+    },
+    {
+     "name": "message 2",
+     "content": "{}"
+    }
+   ]
+  },
+  "script": {
+   "beforeCallStart": null,
+   "beforeMessageSend": null,
+   "afterMessageReceive": null,
+   "afterCallEnd": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": null
+ },
+ "settings": {},
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

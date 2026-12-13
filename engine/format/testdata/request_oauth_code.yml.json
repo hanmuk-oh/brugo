@@ -1,0 +1,111 @@
+{
+ "uid": "y2gBM1O7cB7Uocc0Bj90w",
+ "type": "http-request",
+ "seq": 2,
+ "name": "Code",
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "url": "https://{{host}}/a/:id?q=1",
+  "method": "POST",
+  "headers": [],
+  "params": [],
+  "auth": {
+   "mode": "oauth2",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": {
+    "grantType": "authorization_code",
+    "username": null,
+    "password": null,
+    "callbackUrl": "http://localhost/cb",
+    "authorizationUrl": "https://x/auth",
+    "accessTokenUrl": "https://x/token",
+    "clientId": "id",
+    "clientSecret": "s",
+    "scope": "a b",
+    "state": "st",
+    "pkce": true,
+    "credentialsPlacement": "basic_auth_header",
+    "credentialsId": "cred",
+    "tokenPlacement": "header",
+    "tokenHeaderPrefix": "Bearer",
+    "tokenQueryKey": null,
+    "tokenSource": "access_token",
+    "refreshTokenUrl": "https://x/refresh",
+    "autoRefreshToken": true,
+    "autoFetchToken": false,
+    "additionalParameters": {
+     "authorization": [
+      {
+       "name": "prompt",
+       "value": "login",
+       "sendIn": "queryparams",
+       "enabled": true
+      }
+     ],
+     "token": [
+      {
+       "name": "aud",
+       "value": "me",
+       "sendIn": "body",
+       "enabled": true
+      }
+     ],
+     "refresh": [
+      {
+       "name": "X-R",
+       "value": "1",
+       "sendIn": "headers",
+       "enabled": true
+      }
+     ]
+    }
+   },
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "none",
+   "json": null,
+   "text": null,
+   "xml": null,
+   "sparql": null,
+   "formUrlEncoded": [],
+   "multipartForm": [],
+   "graphql": null,
+   "file": []
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": null
+ },
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

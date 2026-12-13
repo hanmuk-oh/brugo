@@ -1,0 +1,89 @@
+{
+ "type": "http-request",
+ "name": "Hand written",
+ "seq": 1,
+ "settings": {},
+ "app": null,
+ "tags": [],
+ "request": {
+  "method": "GET",
+  "url": "http://x/{{id}}",
+  "headers": [
+   {
+    "name": "X-A",
+    "value": "spaced",
+    "enabled": true,
+    "annotations": [
+     {
+      "name": "description",
+      "value": "say \"hi\""
+     },
+     {
+      "name": "custom",
+      "value": "1"
+     }
+    ],
+    "description": "say \"hi\""
+   },
+   {
+    "name": "empty",
+    "value": "",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "none"
+  },
+  "body": {
+   "json": "{\"legacy\": true}",
+   "mode": "json"
+  },
+  "script": {
+   "req": "// }\ngo();"
+  },
+  "vars": {
+   "req": [
+    {
+     "name": "n",
+     "value": 12,
+     "enabled": true,
+     "annotations": [
+      {
+       "name": "number"
+      },
+      {
+       "name": "description",
+       "value": "two\nlines"
+      }
+     ],
+     "description": "two\nlines",
+     "dataType": "number",
+     "local": false
+    },
+    {
+     "name": "b",
+     "value": true,
+     "enabled": false,
+     "annotations": [
+      {
+       "name": "boolean"
+      }
+     ],
+     "dataType": "boolean",
+     "local": true
+    }
+   ]
+  },
+  "assertions": [
+   {
+    "name": "res.body.a b",
+    "value": "eq 1",
+    "enabled": true
+   }
+  ],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

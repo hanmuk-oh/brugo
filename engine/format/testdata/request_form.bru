@@ -1,0 +1,34 @@
+meta {
+  name: Form
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: formUrlEncoded
+  auth: digest
+}
+
+auth:digest {
+  username: u
+  password: p
+}
+
+body:form-urlencoded {
+  a: 1
+  @description('d')
+  ~"b c": 2
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

@@ -1,0 +1,55 @@
+meta {
+  name: Code
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: none
+  auth: oauth2
+}
+
+auth:oauth2 {
+  grant_type: authorization_code
+  callback_url: http://localhost/cb
+  authorization_url: https://x/auth
+  access_token_url: https://x/token
+  refresh_token_url: https://x/refresh
+  client_id: id
+  client_secret: s
+  scope: a b
+  state: st
+  pkce: true
+  credentials_placement: basic_auth_header
+  credentials_id: cred
+  token_source: access_token
+  token_placement: header
+  token_header_prefix: Bearer
+  auto_fetch_token: false
+  auto_refresh_token: true
+}
+
+auth:oauth2:additional_params:auth_req:queryparams {
+  prompt: login
+}
+
+auth:oauth2:additional_params:access_token_req:body {
+  aud: me
+}
+
+auth:oauth2:additional_params:refresh_token_req:headers {
+  X-R: 1
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

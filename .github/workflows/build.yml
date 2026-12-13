@@ -1,0 +1,59 @@
+# Tests the terminal version and builds it for every platform. A v* tag also makes a release.
+# The desktop GUI is not released.
+name: build
+
+on:
+  push:
+    branches: [master, main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      CGO_ENABLED: '0'
+      PKGS: ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Vet
+        run: go vet $PKGS
+
+      - name: Test
+        run: go test $PKGS
+
+      - name: Build
+        run: |
+          make tui-all
+          cd dist && sha256sum brugo-tui-* > SHA256SUMS
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: brugo-tui
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: brugo-tui
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes

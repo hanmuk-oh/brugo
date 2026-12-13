@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package greet.v1;
+
+service Greeter {
+  rpc SayHello (HelloRequest) returns (HelloReply);
+  rpc LotsOfReplies (HelloRequest) returns (stream HelloReply);
+  rpc LotsOfGreetings (stream HelloRequest) returns (HelloReply);
+  rpc Chat (stream HelloRequest) returns (stream HelloReply);
+}
+
+message HelloRequest {
+  string name = 1;
+  int32 times = 2;
+  int64 big = 3;
+}
+
+message HelloReply {
+  string message = 1;
+  string auth = 2;
+  int64 big = 3;
+}

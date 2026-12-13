@@ -1,0 +1,39 @@
+{
+ "type": "http-request",
+ "name": "Sparql",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": {
+  "code": "<div>\n  hi\n</div>",
+  "enabled": true
+ },
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [],
+  "auth": {
+   "mode": "inherit"
+  },
+  "body": {
+   "sparql": "SELECT ?s",
+   "mode": "sparql"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

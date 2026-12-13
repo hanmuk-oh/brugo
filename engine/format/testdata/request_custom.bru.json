@@ -1,0 +1,35 @@
+{
+ "type": "http-request",
+ "name": "Custom: method #1",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "PROPFIND",
+  "url": "http://x",
+  "headers": [],
+  "auth": {
+   "mode": "none"
+  },
+  "body": {
+   "mode": "none"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

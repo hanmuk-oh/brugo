@@ -1,0 +1,72 @@
+{
+ "variables": [
+  {
+   "name": "",
+   "value": "",
+   "enabled": true,
+   "annotations": [
+    {
+     "name": "description",
+     "value": "first"
+    }
+   ],
+   "description": "first",
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "a",
+   "value": "1",
+   "enabled": true,
+   "annotations": [
+    {
+     "name": "description",
+     "value": "second"
+    }
+   ],
+   "description": "second",
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "b",
+   "value": "x\ny",
+   "enabled": true,
+   "secret": false,
+   "type": "text"
+  },
+  {
+   "name": "s1",
+   "value": "",
+   "enabled": true,
+   "secret": true,
+   "type": "text"
+  },
+  {
+   "name": "s2",
+   "value": "",
+   "enabled": false,
+   "secret": true,
+   "type": "text"
+  }
+ ],
+ "externalSecrets": {
+  "type": "aws-secrets-manager",
+  "variables": [
+   {
+    "uid": "HjaJFSduOqOMQPzfO5ibT",
+    "name": "db",
+    "secretName": "prod/db",
+    "enabled": true
+   },
+   {
+    "uid": "TIF8PB7RAiEEpsBEoaiww",
+    "name": "off",
+    "secretName": "x",
+    "enabled": false
+   }
+  ]
+ },
+ "extends": "base",
+ "color": "#123456"
+}

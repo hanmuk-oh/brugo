@@ -1,0 +1,46 @@
+headers {
+  X-A: 1
+  ~X-B: 2
+}
+
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: u
+  password: p
+}
+
+vars:pre-request {
+  base: http://x
+}
+
+vars:post-response {
+  id: res.body.id
+}
+
+script:pre-request {
+  const a = 1;
+  
+  if (a) {
+    bru.setVar("x", a);
+  }
+}
+
+script:post-response {
+  console.log(res.body);
+}
+
+tests {
+  test("ok", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+docs {
+  # Title
+  
+  Some *docs*: with `code`
+  - item
+}

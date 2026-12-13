@@ -1,0 +1,8 @@
+name: local
+variables:
+  - name: baseUrl
+    value: http://127.0.0.1:8799
+  - name: username
+    value: kevin
+  - name: password
+    value: hunter2

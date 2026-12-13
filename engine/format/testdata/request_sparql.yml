@@ -1,0 +1,28 @@
+info:
+  name: Sparql
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  body:
+    type: sparql
+    data: SELECT ?s
+  auth: inherit
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+app:
+  enabled: true
+  code: |-
+    <div>
+      hi
+    </div>

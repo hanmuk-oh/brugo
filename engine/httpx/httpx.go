@@ -1,0 +1,21 @@
+// Package httpx builds and sends requests.
+package httpx
+
+type ClientCert struct {
+	// The paths are absolute, or relative to the process's folder: the caller resolves them.
+	Domain, CertPath, KeyPath, PfxPath, Passphrase string
+}
+
+type Options struct {
+	Insecure     bool   // don't verify certificates
+	CACert       string // extra roots, a PEM file
+	ReplaceRoots bool   // trust only CACert
+	ProxyMode    string // "off" | "system" | "manual"
+	ProxyURL     string // for manual, credentials included
+	NoProxy      string
+	TimeoutMs    int
+	NoRedirects  bool
+	MaxRedirects int
+	ClientCerts  []ClientCert
+	Jar          *Jar // nil: no cookies
+}

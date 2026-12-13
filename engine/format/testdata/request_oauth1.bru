@@ -1,0 +1,40 @@
+meta {
+  name: OAuth1
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: none
+  auth: oauth1
+}
+
+auth:oauth1 {
+  consumer_key: k
+  consumer_secret: s
+  access_token: t
+  token_secret: ts
+  callback_url: 
+  verifier: 
+  signature_method: HMAC-SHA1
+  private_key: @file(key.pem)
+  timestamp: 
+  nonce: 
+  version: 1.0
+  realm: 
+  placement: header
+  include_body_hash: true
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

@@ -1,0 +1,41 @@
+meta {
+  name: Multipart
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: multipartForm
+  auth: awsv4
+}
+
+auth:awsv4 {
+  accessKeyId: a
+  secretAccessKey: b
+  sessionToken: c
+  service: d
+  region: e
+  profileName: f
+}
+
+body:multipart-form {
+  t: v @contentType(text/plain)
+  f: @file(/tmp/a.png|b.txt)
+  ~m: '''
+    a
+    b
+  '''
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

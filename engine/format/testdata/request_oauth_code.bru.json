@@ -1,0 +1,81 @@
+{
+ "type": "http-request",
+ "name": "Code",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [],
+  "auth": {
+   "oauth2": {
+    "grantType": "authorization_code",
+    "callbackUrl": "http://localhost/cb",
+    "authorizationUrl": "https://x/auth",
+    "accessTokenUrl": "https://x/token",
+    "refreshTokenUrl": "https://x/refresh",
+    "clientId": "id",
+    "clientSecret": "s",
+    "scope": "a b",
+    "state": "st",
+    "pkce": true,
+    "credentialsPlacement": "basic_auth_header",
+    "credentialsId": "cred",
+    "tokenSource": "access_token",
+    "tokenPlacement": "header",
+    "tokenHeaderPrefix": "Bearer",
+    "tokenQueryKey": "access_token",
+    "autoFetchToken": false,
+    "autoRefreshToken": true,
+    "additionalParameters": {
+     "authorization": [
+      {
+       "name": "prompt",
+       "value": "login",
+       "enabled": true,
+       "sendIn": "queryparams"
+      }
+     ],
+     "token": [
+      {
+       "name": "aud",
+       "value": "me",
+       "enabled": true,
+       "sendIn": "body"
+      }
+     ],
+     "refresh": [
+      {
+       "name": "X-R",
+       "value": "1",
+       "enabled": true,
+       "sendIn": "headers"
+      }
+     ]
+    }
+   },
+   "mode": "oauth2"
+  },
+  "body": {
+   "mode": "none"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

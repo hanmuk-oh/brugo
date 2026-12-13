@@ -1,0 +1,66 @@
+{
+ "meta": {
+  "name": "Users",
+  "seq": 3,
+  "tags": [
+   "x"
+  ]
+ },
+ "request": {
+  "headers": [
+   {
+    "uid": "VsUK8uxwj9b8FbNRZZg4e",
+    "name": "X-A",
+    "value": "1",
+    "enabled": true
+   },
+   {
+    "uid": "kLWRQJtsn7hDiHK9v9Ju5",
+    "name": "X-B",
+    "value": "2",
+    "enabled": false
+   }
+  ],
+  "auth": {
+   "mode": "basic",
+   "awsv4": null,
+   "basic": {
+    "username": "u",
+    "password": "p"
+   },
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "script": {
+   "req": "const a = 1;\n\nif (a) {\n  bru.setVar(\"x\", a);\n}",
+   "res": "console.log(res.body);"
+  },
+  "vars": {
+   "req": [
+    {
+     "uid": "HMU4qzY6vw5qIuyaM5r7z",
+     "name": "base",
+     "value": "http://x",
+     "enabled": true,
+     "local": false
+    }
+   ],
+   "res": [
+    {
+     "uid": "zJQFgqkS5auYArusdJIPQ",
+     "name": "id",
+     "value": "res.body.id",
+     "enabled": true,
+     "local": false
+    }
+   ]
+  },
+  "tests": "test(\"ok\", function () {\n  expect(res.status).to.equal(200);\n});"
+ },
+ "docs": "# Title\n\nSome *docs*: with `code`\n- item"
+}

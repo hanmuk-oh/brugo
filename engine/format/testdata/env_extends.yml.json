@@ -1,0 +1,10 @@
+{
+ "uid": "7GxM21otGS5NffBoaZkAC",
+ "name": "child",
+ "variables": [],
+ "color": null,
+ "extends": [
+  "base",
+  "other one"
+ ]
+}

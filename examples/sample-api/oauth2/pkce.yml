@@ -1,0 +1,38 @@
+info:
+  name: Authorization code with PKCE
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/oauth/userinfo"
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: "{{baseUrl}}/oauth/authorize"
+    accessTokenUrl: "{{baseUrl}}/oauth/token"
+    credentials:
+      clientId: brugo-pkce
+      placement: body
+    scope: photo offline_access
+    pkce: {}
+    tokenConfig:
+      id: pkce
+      placement:
+        header: Bearer
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+runtime:
+  scripts:
+    - type: tests
+      code: |-
+        test("the token was issued by the authorization_code grant", function () {
+          expect(res.getStatus()).to.equal(200);
+          expect(res.body.grant_type).to.equal("authorization_code");
+        });
+
+docs: |-
+  Public client, no secret. In the Auth tab press "Get token", sign in with
+  kevin / hunter2, then Send.

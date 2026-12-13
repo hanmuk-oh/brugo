@@ -1,0 +1,16 @@
+vars {
+  @description('first')
+  @description('second')
+  a: 1
+  b: '''
+    x
+    y
+  '''
+}
+vars:secret [s1, ~s2]
+vars:externalsecrets:aws-secrets-manager {
+  db: prod/db
+  ~off: x
+}
+extends: base
+color: #123456

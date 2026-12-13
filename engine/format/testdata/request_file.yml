@@ -1,0 +1,32 @@
+info:
+  name: File
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  body:
+    type: file
+    data:
+      - filePath: /tmp/x.bin
+        contentType: application/octet-stream
+        selected: true
+      - filePath: y
+        contentType: ""
+        selected: false
+  auth:
+    type: ntlm
+    username: u
+    password: p
+    domain: d
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

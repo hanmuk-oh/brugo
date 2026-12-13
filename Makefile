@@ -1,0 +1,48 @@
+# Wayland-only build: WSLg (and most Linux desktops) provide Wayland, and this avoids needing
+# the X11-xcb / Vulkan dev headers. Drop the tags if you have them and want X11 too.
+TAGS    := nox11,novulkan
+LDFLAGS := -s -w
+
+# Terminal version: no window, no C compiler, one file to copy.
+.PHONY: tui
+tui:
+	CGO_ENABLED=0 go build -trimpath -ldflags="$(LDFLAGS)" -o brugo-tui ./cmd/brugo-tui
+
+# The terminal version for every platform, in dist/.
+.PHONY: tui-all
+tui-all:
+	@for t in linux/amd64 linux/arm64 windows/amd64 darwin/arm64 darwin/amd64; do \
+		os=$${t%/*}; arch=$${t#*/}; ext=; [ $$os = windows ] && ext=.exe; \
+		echo dist/brugo-tui-$$os-$$arch$$ext; \
+		CGO_ENABLED=0 GOOS=$$os GOARCH=$$arch go build -trimpath -ldflags="$(LDFLAGS)" -o dist/brugo-tui-$$os-$$arch$$ext ./cmd/brugo-tui || exit 1; \
+	done
+	cp LICENSE dist/
+	sh tools/notices.sh > dist/THIRD-PARTY-NOTICES.txt
+
+# Rebuilds the converters built into brugo (needs Node).
+.PHONY: converters
+converters:
+	sh convert/js/build.sh
+
+.PHONY: build windows run test snapshot clean
+build:
+	go build -tags $(TAGS) -trimpath -ldflags="$(LDFLAGS)" -o brugo .
+
+# Native Windows binary, cross-compiled (Gio needs no C compiler there).
+windows:
+	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -trimpath -ldflags="$(LDFLAGS) -H=windowsgui" -o brugo.exe .
+
+run: build
+	./brugo examples/sample-api
+
+test:
+	go vet -tags $(TAGS) . ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./ui
+	go test -tags $(TAGS) . ./cmd/... ./codegen ./collection ./config ./convert ./desktop ./engine/... ./gitdiff ./gqlschema ./jscomplete ./runner ./tui ./ui
+	go test github.com/go-text/typesetting/font
+
+# Renders the UI offscreen after running the sample collection (mock server must be up).
+snapshot: build
+	./brugo -snapshot snapshot.png -autorun -select users/get-user.yml examples/sample-api
+
+clean:
+	rm -f brugo brugo-tui brugo.exe snapshot.png

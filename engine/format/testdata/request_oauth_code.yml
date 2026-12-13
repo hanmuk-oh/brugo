@@ -1,0 +1,53 @@
+info:
+  name: Code
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  auth:
+    type: oauth2
+    flow: authorization_code
+    authorizationUrl: https://x/auth
+    accessTokenUrl: https://x/token
+    refreshTokenUrl: https://x/refresh
+    callbackUrl: http://localhost/cb
+    credentials:
+      clientId: id
+      clientSecret: s
+      placement: basic_auth_header
+    additionalParameters:
+      authorizationRequest:
+        - name: prompt
+          placement: query
+          value: login
+      accessTokenRequest:
+        - name: aud
+          placement: body
+          value: me
+      refreshTokenRequest:
+        - name: X-R
+          placement: header
+          value: "1"
+    scope: a b
+    state: st
+    pkce: {}
+    tokenConfig:
+      id: cred
+      placement:
+        header: Bearer
+      source: access_token
+    settings:
+      autoFetchToken: false
+      autoRefreshToken: true
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

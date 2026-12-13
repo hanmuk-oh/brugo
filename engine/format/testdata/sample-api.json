@@ -1,0 +1,1201 @@
+{
+ "health.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "DQTFxb7GMAZhdyrMlgkWG",
+   "type": "http-request",
+   "seq": 1,
+   "name": "Health check",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/health",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "Mp2MSjs7zC4rLbAoQB64W",
+      "name": "res.status",
+      "value": "eq 200",
+      "enabled": true
+     },
+     {
+      "uid": "A3YSVN3VVBtszg3jWXCVj",
+      "name": "res.body.status",
+      "value": "eq ok",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "opencollection.yml": {
+  "kind": "collection",
+  "parsed": {
+   "config": {
+    "opencollection": "1.0.0",
+    "name": "Sample API",
+    "type": "collection",
+    "ignore": [],
+    "version": "1",
+    "proxy": {
+     "inherit": true,
+     "config": {
+      "protocol": "http",
+      "hostname": "",
+      "port": "",
+      "auth": {
+       "username": "",
+       "password": ""
+      },
+      "bypassProxy": ""
+     }
+    }
+   },
+   "root": {
+    "meta": null,
+    "request": {
+     "headers": [
+      {
+       "uid": "koDkI0RgrmJIYs0hGuj8e",
+       "name": "X-Client",
+       "value": "brugo",
+       "enabled": true
+      }
+     ],
+     "auth": {
+      "mode": "none",
+      "awsv4": null,
+      "basic": null,
+      "bearer": null,
+      "digest": null,
+      "ntlm": null,
+      "oauth2": null,
+      "wsse": null,
+      "apikey": null,
+      "akamaiEdgegrid": null
+     },
+     "script": {
+      "req": null,
+      "res": null
+     },
+     "vars": {
+      "req": [],
+      "res": []
+     },
+     "tests": null
+    },
+    "docs": null
+   }
+  }
+ },
+ "auth/folder.yml": {
+  "kind": "folder",
+  "parsed": {
+   "meta": {
+    "name": "Auth",
+    "seq": 1
+   },
+   "request": {
+    "headers": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "tests": null
+   },
+   "docs": null
+  }
+ },
+ "auth/login.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "xulsG0skhbKiBFjDvQDs9",
+   "type": "http-request",
+   "seq": 1,
+   "name": "Login",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/auth/token",
+    "method": "POST",
+    "headers": [
+     {
+      "uid": "9vqYqYljXQ0sbVO0CwTbm",
+      "name": "Content-Type",
+      "value": "application/json",
+      "enabled": true
+     }
+    ],
+    "params": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "json",
+     "json": "{\n  \"username\": \"{{username}}\",\n  \"password\": \"{{password}}\"\n}",
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": "bru.setVar(\"token\", res.body.token);"
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"returns a token\", function () {\n  expect(res.getStatus()).to.equal(200);\n  expect(res.body.token).to.be.a(\"string\");\n});",
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "environments/broken.yml": {
+  "kind": "env",
+  "parsed": {
+   "uid": "HkU32BAoYCnZ7nWTAMmw7",
+   "name": "broken",
+   "variables": [
+    {
+     "uid": "piwoCKO4HDG6uSe14SSav",
+     "name": "baseUrl",
+     "value": "http://127.0.0.1:1",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    },
+    {
+     "uid": "r7TrXKBoLNuY6OEOEygWt",
+     "name": "username",
+     "value": "kevin",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    },
+    {
+     "uid": "dg9VWn0QvzZJ9EYtP7yYF",
+     "name": "password",
+     "value": "wrong",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    }
+   ],
+   "color": null
+  }
+ },
+ "environments/local.yml": {
+  "kind": "env",
+  "parsed": {
+   "uid": "1BhUizvBKyWHWXO7i4WNJ",
+   "name": "local",
+   "variables": [
+    {
+     "uid": "Uc7bQSq1sSVmS6rxZluBM",
+     "name": "baseUrl",
+     "value": "http://127.0.0.1:8799",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    },
+    {
+     "uid": "nUAuoqGtrsDFQLQ015cXJ",
+     "name": "username",
+     "value": "kevin",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    },
+    {
+     "uid": "z1HWa0hc440LbnCWhF0LL",
+     "name": "password",
+     "value": "hunter2",
+     "type": "text",
+     "enabled": true,
+     "secret": false
+    }
+   ],
+   "color": null
+  }
+ },
+ "oauth2/authorization-code.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "w6bymJnEgEtCXK6s0p1uT",
+   "type": "http-request",
+   "seq": 2,
+   "name": "Authorization code (client secret)",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/oauth/userinfo",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "oauth2",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": {
+      "grantType": "authorization_code",
+      "username": null,
+      "password": null,
+      "callbackUrl": null,
+      "authorizationUrl": "{{baseUrl}}/oauth/authorize",
+      "accessTokenUrl": "{{baseUrl}}/oauth/token",
+      "clientId": "brugo-web",
+      "clientSecret": "web-secret",
+      "scope": "photo offline_access",
+      "state": null,
+      "pkce": false,
+      "credentialsPlacement": "basic_auth_header",
+      "credentialsId": "web",
+      "tokenPlacement": "header",
+      "tokenHeaderPrefix": "Bearer",
+      "tokenQueryKey": null,
+      "tokenSource": "access_token",
+      "refreshTokenUrl": null,
+      "autoRefreshToken": true,
+      "autoFetchToken": false
+     },
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"the token was issued by the authorization_code grant\", function () {\n  expect(res.getStatus()).to.equal(200);\n  expect(res.body.grant_type).to.equal(\"authorization_code\");\n});",
+    "docs": "Confidential client. In the Auth tab press \"Get token\", sign in with\nkevin / hunter2, then Send."
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "oauth2/client-credentials.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "QgWMdXY0f6ceUs5ehNqcx",
+   "type": "http-request",
+   "seq": 3,
+   "name": "Client credentials",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/oauth/userinfo",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "oauth2",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": {
+      "grantType": "client_credentials",
+      "username": null,
+      "password": null,
+      "callbackUrl": null,
+      "authorizationUrl": null,
+      "accessTokenUrl": "{{baseUrl}}/oauth/token",
+      "clientId": "brugo-machine",
+      "clientSecret": "machine-secret",
+      "scope": "read",
+      "state": null,
+      "pkce": false,
+      "credentialsPlacement": "basic_auth_header",
+      "credentialsId": "machine",
+      "tokenPlacement": "header",
+      "tokenHeaderPrefix": "Bearer",
+      "tokenQueryKey": null,
+      "tokenSource": "access_token",
+      "refreshTokenUrl": null,
+      "autoRefreshToken": true,
+      "autoFetchToken": true
+     },
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"the token was issued by the client_credentials grant\", function () {\n  expect(res.getStatus()).to.equal(200);\n  expect(res.body.grant_type).to.equal(\"client_credentials\");\n});",
+    "docs": "Machine to machine: the token is fetched on Send."
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "oauth2/folder.yml": {
+  "kind": "folder",
+  "parsed": {
+   "meta": {
+    "name": "OAuth2",
+    "seq": 3
+   },
+   "request": {
+    "headers": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "tests": null
+   },
+   "docs": null
+  }
+ },
+ "oauth2/password.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "fQPuEuJXwfzAABXy2wAHc",
+   "type": "http-request",
+   "seq": 4,
+   "name": "Password grant",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/oauth/userinfo",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "oauth2",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": {
+      "grantType": "password",
+      "username": "{{username}}",
+      "password": "{{password}}",
+      "callbackUrl": null,
+      "authorizationUrl": null,
+      "accessTokenUrl": "{{baseUrl}}/oauth/token",
+      "clientId": "brugo-web",
+      "clientSecret": "web-secret",
+      "scope": "read",
+      "state": null,
+      "pkce": false,
+      "credentialsPlacement": "body",
+      "credentialsId": "password",
+      "tokenPlacement": "header",
+      "tokenHeaderPrefix": "Bearer",
+      "tokenQueryKey": null,
+      "tokenSource": "access_token",
+      "refreshTokenUrl": null,
+      "autoRefreshToken": true,
+      "autoFetchToken": true
+     },
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"the token was issued by the password grant\", function () {\n  expect(res.getStatus()).to.equal(200);\n  expect(res.body.grant_type).to.equal(\"password\");\n});",
+    "docs": "The user name and password come from the environment; the token is fetched on Send."
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "oauth2/pkce-window.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "e4CEtL33o3dtK7Hm8ZoDq",
+   "type": "http-request",
+   "seq": 5,
+   "name": "PKCE with a non-localhost callback",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/oauth/userinfo",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "oauth2",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": {
+      "grantType": "authorization_code",
+      "username": null,
+      "password": null,
+      "callbackUrl": "https://brugo.invalid/callback",
+      "authorizationUrl": "{{baseUrl}}/oauth/authorize",
+      "accessTokenUrl": "{{baseUrl}}/oauth/token",
+      "clientId": "brugo-pkce",
+      "clientSecret": null,
+      "scope": "photo offline_access",
+      "state": null,
+      "pkce": true,
+      "credentialsPlacement": "body",
+      "credentialsId": "window",
+      "tokenPlacement": "header",
+      "tokenHeaderPrefix": "Bearer",
+      "tokenQueryKey": null,
+      "tokenSource": "access_token",
+      "refreshTokenUrl": null,
+      "autoRefreshToken": true,
+      "autoFetchToken": false
+     },
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"the token was issued by the authorization_code grant\", function () {\n  expect(res.getStatus()).to.equal(200);\n  expect(res.body.grant_type).to.equal(\"authorization_code\");\n});",
+    "docs": "The callback https://brugo.invalid/callback does not exist (.invalid never resolves), and\nthe mock server has it registered for brugo-pkce. brugo's sign-in window (Preferences,\nOAuth sign-in: In-app window, needs Edge or Chrome) takes the code before the browser asks\nfor that address. Press \"Get token\", sign in with kevin / hunter2, then Send."
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "oauth2/pkce.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "Tq6t9CJFqyQJ3gQtReX1f",
+   "type": "http-request",
+   "seq": 1,
+   "name": "Authorization code with PKCE",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/oauth/userinfo",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "oauth2",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": {
+      "grantType": "authorization_code",
+      "username": null,
+      "password": null,
+      "callbackUrl": null,
+      "authorizationUrl": "{{baseUrl}}/oauth/authorize",
+      "accessTokenUrl": "{{baseUrl}}/oauth/token",
+      "clientId": "brugo-pkce",
+      "clientSecret": null,
+      "scope": "photo offline_access",
+      "state": null,
+      "pkce": true,
+      "credentialsPlacement": "body",
+      "credentialsId": "pkce",
+      "tokenPlacement": "header",
+      "tokenHeaderPrefix": "Bearer",
+      "tokenQueryKey": null,
+      "tokenSource": "access_token",
+      "refreshTokenUrl": null,
+      "autoRefreshToken": true,
+      "autoFetchToken": false
+     },
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"the token was issued by the authorization_code grant\", function () {\n  expect(res.getStatus()).to.equal(200);\n  expect(res.body.grant_type).to.equal(\"authorization_code\");\n});",
+    "docs": "Public client, no secret. In the Auth tab press \"Get token\", sign in with\nkevin / hunter2, then Send."
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "users/create-user.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "OjV5qoR1JuX3D6u8KVuYV",
+   "type": "http-request",
+   "seq": 3,
+   "name": "Create user",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/users",
+    "method": "POST",
+    "headers": [
+     {
+      "uid": "aqbhaPo76zeJfvLMcavqo",
+      "name": "Content-Type",
+      "value": "application/json",
+      "enabled": true
+     }
+    ],
+    "params": [],
+    "auth": {
+     "mode": "inherit",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "json",
+     "json": "{\n  \"name\": \"Ada Lovelace\",\n  \"email\": \"ada@example.com\"\n}",
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [],
+    "tests": "test(\"created\", function () {\n  expect(res.getStatus()).to.equal(201);\n  expect(res.body.id).to.be.a(\"number\");\n});",
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "users/delete-user.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "tufAtSnF9DIYQecvelTEB",
+   "type": "http-request",
+   "seq": 4,
+   "name": "Delete user",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/users/{{firstUserId}}",
+    "method": "DELETE",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "inherit",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "z8IEQpzCYkZ9mZkPssUub",
+      "name": "res.status",
+      "value": "eq 204",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "users/folder.yml": {
+  "kind": "folder",
+  "parsed": {
+   "meta": {
+    "name": "Users",
+    "seq": 2
+   },
+   "request": {
+    "headers": [],
+    "auth": {
+     "mode": "bearer",
+     "awsv4": null,
+     "basic": null,
+     "bearer": {
+      "token": "{{token}}"
+     },
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "tests": null
+   },
+   "docs": null
+  }
+ },
+ "users/get-missing-user.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "rjRJ4KqmOrOGfE7FZog2Q",
+   "type": "http-request",
+   "seq": 5,
+   "name": "Get missing user (expected to fail)",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/users/9999",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "inherit",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "zkpiTFlzp4znX7TUYPQSd",
+      "name": "res.status",
+      "value": "eq 200",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "users/get-user.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "Oo3xb5KLkL51hgsKwDPqL",
+   "type": "http-request",
+   "seq": 2,
+   "name": "Get user",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/users/{{firstUserId}}",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "inherit",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "z8HnciEUzHGIKEviqgOqF",
+      "name": "res.status",
+      "value": "eq 200",
+      "enabled": true
+     },
+     {
+      "uid": "QziDjA2CNHYtk5bB1pwyE",
+      "name": "res.body.name",
+      "value": "isString",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "users/list-users.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "HSXdroOn52mmjxSSsdecx",
+   "type": "http-request",
+   "seq": 1,
+   "name": "List users",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/users?limit=10",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "inherit",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": "bru.setVar(\"firstUserId\", res.body.users[0].id);"
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "MJHwJ1DPMPBmjkLyUihei",
+      "name": "res.status",
+      "value": "eq 200",
+      "enabled": true
+     },
+     {
+      "uid": "fVnJspof2t3wnvO8Ich45",
+      "name": "res.body.users",
+      "value": "isArray",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ },
+ "users/admin/folder.yml": {
+  "kind": "folder",
+  "parsed": {
+   "meta": {
+    "name": "Admin",
+    "seq": 1
+   },
+   "request": {
+    "headers": [],
+    "auth": {
+     "mode": "none",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "tests": null
+   },
+   "docs": null
+  }
+ },
+ "users/admin/stats.yml": {
+  "kind": "request",
+  "parsed": {
+   "uid": "yDu1gkwNT4sRdhKv34x48",
+   "type": "http-request",
+   "seq": 1,
+   "name": "User stats",
+   "tags": [],
+   "request": {
+    "url": "{{baseUrl}}/admin/stats",
+    "method": "GET",
+    "headers": [],
+    "params": [],
+    "auth": {
+     "mode": "inherit",
+     "awsv4": null,
+     "basic": null,
+     "bearer": null,
+     "digest": null,
+     "ntlm": null,
+     "oauth2": null,
+     "wsse": null,
+     "apikey": null,
+     "akamaiEdgegrid": null
+    },
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    },
+    "script": {
+     "req": null,
+     "res": null
+    },
+    "vars": {
+     "req": [],
+     "res": []
+    },
+    "assertions": [
+     {
+      "uid": "vwjjERWHPd34IIz0zLnXL",
+      "name": "res.body.total",
+      "value": "gt 0",
+      "enabled": true
+     }
+    ],
+    "tests": null,
+    "docs": null
+   },
+   "settings": null,
+   "app": null,
+   "fileContent": null,
+   "root": null,
+   "items": [],
+   "examples": [],
+   "filename": null,
+   "pathname": null
+  }
+ }
+}

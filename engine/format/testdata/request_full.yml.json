@@ -1,0 +1,248 @@
+{
+ "uid": "deLpTEiKUjXH51YeatPg1",
+ "type": "http-request",
+ "seq": 2,
+ "name": "Full request",
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "url": "https://{{host}}/a/:id?q=1",
+  "method": "POST",
+  "headers": [
+   {
+    "uid": "v4ABzOL7vqocSMgnp2gIL",
+    "name": "Content-Type",
+    "value": "application/json",
+    "enabled": true
+   },
+   {
+    "uid": "njyP8DC1YCSCcylIzH98y",
+    "name": "X: odd \"name\"",
+    "value": "v",
+    "enabled": false
+   },
+   {
+    "uid": "afGKSFtxo3LUEIxwduQ2a",
+    "name": "X-Desc",
+    "value": "{{a}}",
+    "enabled": true,
+    "description": "it's a header"
+   }
+  ],
+  "params": [
+   {
+    "uid": "0uY8f2u4ql8VGF0PK4vlb",
+    "name": "q",
+    "value": "1",
+    "type": "query",
+    "enabled": true
+   },
+   {
+    "uid": "wDQ7vZbpgQDQS3gdmnCmg",
+    "name": "off",
+    "value": "yes: #no",
+    "type": "query",
+    "enabled": false
+   },
+   {
+    "uid": "7rM1tISUH0GzcfbnxMloC",
+    "name": "id",
+    "value": "42",
+    "type": "path",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "bearer",
+   "awsv4": null,
+   "basic": null,
+   "bearer": {
+    "token": "{{token}}"
+   },
+   "digest": null,
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "json",
+   "json": "{\n  \"name\": \"a\",\n  \"list\": [\n    1\n  ]\n}",
+   "text": null,
+   "xml": null,
+   "sparql": null,
+   "formUrlEncoded": [],
+   "multipartForm": [],
+   "graphql": null,
+   "file": []
+  },
+  "script": {
+   "req": "const a = 1;\n\nif (a) {\n  bru.setVar(\"x\", a);\n}",
+   "res": "console.log(res.body);"
+  },
+  "vars": {
+   "req": [
+    {
+     "uid": "tCoznTNJcBrW68cHIQ9o8",
+     "name": "a",
+     "value": "multi\nline",
+     "enabled": true,
+     "local": false
+    },
+    {
+     "uid": "nMPS2PT2GvQpE0v8RlP0a",
+     "name": "n",
+     "value": "5",
+     "enabled": true,
+     "local": false
+    },
+    {
+     "uid": "uDnx3JOPG6nEZYcnfyGXG",
+     "name": "l",
+     "value": "x",
+     "enabled": false,
+     "local": false
+    }
+   ],
+   "res": [
+    {
+     "uid": "T9t7SH2SFsntdpf9001r9",
+     "name": "token",
+     "value": "res.body.token",
+     "enabled": true,
+     "local": false
+    }
+   ]
+  },
+  "assertions": [
+   {
+    "uid": "L9dCXroNFK6fp2bPXZATn",
+    "name": "res.status",
+    "value": "eq 200",
+    "enabled": true
+   },
+   {
+    "uid": "dihNKDgfNPzNjtcpwahE6",
+    "name": "res.body.name",
+    "value": "isString",
+    "enabled": false
+   },
+   {
+    "uid": "El4nAMfP0RMjYWTNS5Ycf",
+    "name": "res.body.n",
+    "value": "between 1, 2",
+    "enabled": true
+   }
+  ],
+  "tests": "test(\"ok\", function () {\n  expect(res.status).to.equal(200);\n});",
+  "docs": "# Title\n\nSome *docs*: with `code`\n- item"
+ },
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [
+  {
+   "uid": "8kFzB7LDWx06ex2FSJohJ",
+   "itemUid": "7XfTLEfqrPDTQ37mit8Y1",
+   "name": "Created",
+   "type": "http-request",
+   "request": {
+    "url": "https://{{host}}/a",
+    "method": "post",
+    "headers": [
+     {
+      "uid": "mjLymzijNGKeg6kdpEiyA",
+      "name": "A",
+      "value": "b",
+      "enabled": true
+     },
+     {
+      "uid": "rdmet8ndbIYhIrA6xD4Oe",
+      "name": "C: d",
+      "value": "e",
+      "enabled": false
+     }
+    ],
+    "params": [
+     {
+      "uid": "ZiqUFIFDYf33H39W5PbyC",
+      "name": "q",
+      "value": "1",
+      "type": "query",
+      "enabled": true
+     }
+    ],
+    "body": {
+     "mode": "json",
+     "json": "{\n  \"a\": 1\n}",
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    }
+   },
+   "response": {
+    "status": 201,
+    "statusText": "Created",
+    "headers": [
+     {
+      "uid": "9H2lBiRt3uxXGTBEQyngN",
+      "name": "content-type",
+      "value": "application/json",
+      "enabled": true
+     }
+    ],
+    "body": {
+     "type": "json",
+     "content": "{\n  \"id\": 1,\n\n  \"ok\": true\n}"
+    }
+   },
+   "description": "made one"
+  },
+  {
+   "uid": "GY8IpjTdgdKYxTho0qCO7",
+   "itemUid": "zwcUdRhbvM9DZ6G0cEdLY",
+   "name": "Empty",
+   "type": "http-request",
+   "request": {
+    "url": "u",
+    "method": "get",
+    "headers": [],
+    "params": [],
+    "body": {
+     "mode": "none",
+     "json": null,
+     "text": null,
+     "xml": null,
+     "sparql": null,
+     "formUrlEncoded": [],
+     "multipartForm": [],
+     "graphql": null,
+     "file": []
+    }
+   },
+   "response": {
+    "status": 204,
+    "statusText": "No Content",
+    "headers": [],
+    "body": null
+   }
+  }
+ ],
+ "filename": null,
+ "pathname": null
+}

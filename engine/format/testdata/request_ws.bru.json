@@ -1,0 +1,49 @@
+{
+ "type": "ws-request",
+ "name": "Socket",
+ "seq": 3,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 1000,
+  "keepAliveInterval": 30
+ },
+ "app": null,
+ "tags": [],
+ "request": {
+  "method": "",
+  "url": "ws://{{host}}",
+  "headers": [
+   {
+    "name": "A",
+    "value": "b",
+    "enabled": true
+   }
+  ],
+  "auth": {
+   "mode": "inherit"
+  },
+  "body": {
+   "mode": "ws",
+   "ws": [
+    {
+     "name": "one",
+     "type": "json",
+     "content": "{\n  \"a\": 1\n}",
+     "selected": true
+    },
+    {
+     "name": "two",
+     "type": "text",
+     "content": "hi",
+     "selected": false
+    }
+   ]
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "# Title\n\nSome *docs*: with `code`\n- item"
+ },
+ "examples": []
+}

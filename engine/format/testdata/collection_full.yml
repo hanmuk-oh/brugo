@@ -1,0 +1,92 @@
+opencollection: 1.0.0
+
+info:
+  name: Sample
+  version: "1"
+config:
+  protobuf:
+    protoFiles:
+      - type: file
+        path: a.proto
+    importPaths:
+      - path: i
+        disabled: true
+  proxy:
+    inherit: false
+    config:
+      protocol: http
+      hostname: p
+      port: 8080
+      auth:
+        username: u
+        password: p
+      bypassProxy: localhost
+  clientCertificates:
+    - domain: a
+      type: pem
+      certificateFilePath: c
+      privateKeyFilePath: k
+      passphrase: pp
+    - domain: b
+      type: pkcs12
+      pkcs12FilePath: f
+
+request:
+  headers:
+    - name: X-A
+      value: "1"
+    - name: X-B
+      value: "2"
+      disabled: true
+  auth:
+    type: basic
+    username: u
+    password: p
+  variables:
+    - name: base
+      value: http://x
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.id
+        method: jsonq
+      variable:
+        name: id
+        scope: runtime
+  scripts:
+    - type: before-request
+      code: |-
+        const a = 1;
+
+        if (a) {
+          bru.setVar("x", a);
+        }
+    - type: after-response
+      code: console.log(res.body);
+    - type: tests
+      code: |-
+        test("ok", function () {
+          expect(res.status).to.equal(200);
+        });
+
+docs:
+  content: |-
+    # Title
+
+    Some *docs*: with `code`
+    - item
+  type: text/markdown
+bundled: false
+extensions:
+  bruno:
+    ignore:
+      - node_modules
+      - .git
+    presets:
+      request:
+        type: http
+        url: http://x
+      defaultEnvironment: local
+    scripts:
+      flow: sequential

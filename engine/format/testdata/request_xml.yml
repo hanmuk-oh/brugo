@@ -1,0 +1,29 @@
+info:
+  name: Xml
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  body:
+    type: xml
+    data: |-
+      <a>
+        <b/>
+      </a>
+  auth:
+    type: apikey
+    key: k
+    value: v
+    placement: query
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

@@ -1,0 +1,159 @@
+meta {
+  name: Full request
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: json
+  auth: bearer
+}
+
+params:query {
+  q: 1
+  ~off: yes: #no
+}
+
+params:path {
+  id: 42
+}
+
+headers {
+  Content-Type: application/json
+  @description("it's a header")
+  X-Desc: {{a}}
+  ~"X: odd \"name\"": v
+}
+
+auth:bearer {
+  token: {{token}}
+}
+
+body:json {
+  {
+    "name": "a",
+    "list": [
+      1
+    ]
+  }
+}
+
+vars:pre-request {
+  a: '''
+    multi
+    line
+  '''
+  n: 5
+  ~@l: x
+}
+
+vars:post-response {
+  token: res.body.token
+}
+
+assert {
+  res.status: eq 200
+  res.body.n: between 1, 2
+  ~res.body.name: isString
+}
+
+script:pre-request {
+  const a = 1;
+  
+  if (a) {
+    bru.setVar("x", a);
+  }
+}
+
+script:post-response {
+  console.log(res.body);
+}
+
+tests {
+  test("ok", function () {
+    expect(res.status).to.equal(200);
+  });
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}
+
+docs {
+  # Title
+  
+  Some *docs*: with `code`
+  - item
+}
+
+example {
+  name: Created
+  description: made one
+  
+  request: {
+    url: https://{{host}}/a
+    method: post
+    mode: json
+    params:query: {
+      q: 1
+    }
+  
+    headers: {
+      A: b
+      ~"C: d": e
+    }
+  
+    body:json: {
+      {
+        "a": 1
+      }
+    }
+  }
+  
+  response: {
+    headers: {
+      content-type: application/json
+    }
+  
+    status: {
+      code: 201
+      text: Created
+    }
+  
+    body: {
+      type: json
+      content: '''
+        {
+          "id": 1,
+        
+          "ok": true
+        }
+      '''
+    }
+  }
+}
+
+example {
+  name: Empty
+  
+  request: {
+    url: u
+    method: get
+  }
+  
+  response: {
+    status: {
+      code: 204
+      text: No Content
+    }
+  }
+}

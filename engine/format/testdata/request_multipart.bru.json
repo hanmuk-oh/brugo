@@ -1,0 +1,69 @@
+{
+ "type": "http-request",
+ "name": "Multipart",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [],
+  "auth": {
+   "awsv4": {
+    "accessKeyId": "a",
+    "secretAccessKey": "b",
+    "sessionToken": "c",
+    "service": "d",
+    "region": "e",
+    "profileName": "f"
+   },
+   "mode": "awsv4"
+  },
+  "body": {
+   "multipartForm": [
+    {
+     "name": "t",
+     "value": "v",
+     "enabled": true,
+     "type": "text",
+     "contentType": "text/plain"
+    },
+    {
+     "name": "f",
+     "value": [
+      "/tmp/a.png",
+      "b.txt"
+     ],
+     "enabled": true,
+     "type": "file",
+     "contentType": ""
+    },
+    {
+     "name": "m",
+     "value": "a\nb",
+     "enabled": false,
+     "type": "text",
+     "contentType": ""
+    }
+   ],
+   "mode": "multipartForm"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

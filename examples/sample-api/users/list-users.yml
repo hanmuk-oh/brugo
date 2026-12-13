@@ -1,0 +1,20 @@
+info:
+  name: List users
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: "{{baseUrl}}/users?limit=10"
+  auth: inherit
+
+runtime:
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.users
+      operator: isArray
+  scripts:
+    - type: after-response
+      code: bru.setVar("firstUserId", res.body.users[0].id);

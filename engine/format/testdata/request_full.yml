@@ -1,0 +1,146 @@
+info:
+  name: Full request
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  headers:
+    - name: Content-Type
+      value: application/json
+    - name: 'X: odd "name"'
+      value: v
+      disabled: true
+    - name: X-Desc
+      value: "{{a}}"
+      description: it's a header
+  params:
+    - name: q
+      value: "1"
+      type: query
+    - name: off
+      value: "yes: #no"
+      type: query
+      disabled: true
+    - name: id
+      value: "42"
+      type: path
+  body:
+    type: json
+    data: |-
+      {
+        "name": "a",
+        "list": [
+          1
+        ]
+      }
+  auth:
+    type: bearer
+    token: "{{token}}"
+
+runtime:
+  variables:
+    - name: a
+      value: |-
+        multi
+        line
+    - name: n
+      value: "5"
+    - name: l
+      value: x
+      disabled: true
+  scripts:
+    - type: before-request
+      code: |-
+        const a = 1;
+
+        if (a) {
+          bru.setVar("x", a);
+        }
+    - type: after-response
+      code: console.log(res.body);
+    - type: tests
+      code: |-
+        test("ok", function () {
+          expect(res.status).to.equal(200);
+        });
+  assertions:
+    - expression: res.status
+      operator: eq
+      value: "200"
+    - expression: res.body.name
+      operator: isString
+      disabled: true
+    - expression: res.body.n
+      operator: between
+      value: 1, 2
+  actions:
+    - type: set-variable
+      phase: after-response
+      selector:
+        expression: res.body.token
+        method: jsonq
+      variable:
+        name: token
+        scope: runtime
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+
+examples:
+  - name: Created
+    description: made one
+    request:
+      url: https://{{host}}/a
+      method: post
+      headers:
+        - name: A
+          value: b
+        - name: "C: d"
+          value: e
+          disabled: true
+      params:
+        - name: q
+          value: "1"
+          type: query
+      body:
+        type: json
+        data: |-
+          {
+            "a": 1
+          }
+    response:
+      status: 201
+      statusText: Created
+      headers:
+        - name: content-type
+          value: application/json
+      body:
+        type: json
+        data: |-
+          {
+            "id": 1,
+
+            "ok": true
+          }
+  - name: Empty
+    request:
+      url: u
+      method: get
+    response:
+      status: 204
+      statusText: No Content
+
+docs: |-
+  # Title
+
+  Some *docs*: with `code`
+  - item

@@ -1,0 +1,85 @@
+{
+ "uid": "vNkjYlOYphXou5rCGXVTP",
+ "type": "http-request",
+ "seq": 2,
+ "name": "Implicit",
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "url": "https://{{host}}/a/:id?q=1",
+  "method": "POST",
+  "headers": [],
+  "params": [],
+  "auth": {
+   "mode": "oauth2",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": null,
+   "ntlm": null,
+   "oauth2": {
+    "grantType": "implicit",
+    "username": null,
+    "password": null,
+    "callbackUrl": "c",
+    "authorizationUrl": "a",
+    "accessTokenUrl": null,
+    "clientId": "id",
+    "clientSecret": null,
+    "scope": "a b",
+    "state": "s",
+    "pkce": false,
+    "credentialsPlacement": null,
+    "credentialsId": "cred",
+    "tokenPlacement": "header",
+    "tokenHeaderPrefix": "Bearer",
+    "tokenQueryKey": null,
+    "tokenSource": "access_token",
+    "refreshTokenUrl": null,
+    "autoRefreshToken": true,
+    "autoFetchToken": false
+   },
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "none",
+   "json": null,
+   "text": null,
+   "xml": null,
+   "sparql": null,
+   "formUrlEncoded": [],
+   "multipartForm": [],
+   "graphql": null,
+   "file": []
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": null
+ },
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

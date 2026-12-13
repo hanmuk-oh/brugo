@@ -1,0 +1,200 @@
+{
+ "type": "http-request",
+ "name": "Full request",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [
+   {
+    "name": "Content-Type",
+    "value": "application/json",
+    "enabled": true
+   },
+   {
+    "name": "X-Desc",
+    "value": "{{a}}",
+    "enabled": true,
+    "annotations": [
+     {
+      "name": "description",
+      "value": "it's a header"
+     }
+    ],
+    "description": "it's a header"
+   },
+   {
+    "name": "X: odd \"name\"",
+    "value": "v",
+    "enabled": false
+   }
+  ],
+  "auth": {
+   "bearer": {
+    "token": "{{token}}"
+   },
+   "mode": "bearer"
+  },
+  "body": {
+   "json": "{\n  \"name\": \"a\",\n  \"list\": [\n    1\n  ]\n}",
+   "mode": "json"
+  },
+  "script": {
+   "req": "const a = 1;\n\nif (a) {\n  bru.setVar(\"x\", a);\n}",
+   "res": "console.log(res.body);"
+  },
+  "vars": {
+   "req": [
+    {
+     "name": "a",
+     "value": "multi\nline",
+     "enabled": true,
+     "local": false
+    },
+    {
+     "name": "n",
+     "value": "5",
+     "enabled": true,
+     "local": false
+    },
+    {
+     "name": "l",
+     "value": "x",
+     "enabled": false,
+     "local": true
+    }
+   ],
+   "res": [
+    {
+     "name": "token",
+     "value": "res.body.token",
+     "enabled": true,
+     "local": false
+    }
+   ]
+  },
+  "assertions": [
+   {
+    "name": "res.status",
+    "value": "eq 200",
+    "enabled": true
+   },
+   {
+    "name": "res.body.n",
+    "value": "between 1, 2",
+    "enabled": true
+   },
+   {
+    "name": "res.body.name",
+    "value": "isString",
+    "enabled": false
+   }
+  ],
+  "tests": "test(\"ok\", function () {\n  expect(res.status).to.equal(200);\n});",
+  "docs": "# Title\n\nSome *docs*: with `code`\n- item",
+  "params": [
+   {
+    "name": "q",
+    "value": "1",
+    "enabled": true,
+    "type": "query"
+   },
+   {
+    "name": "off",
+    "value": "yes: #no",
+    "enabled": false,
+    "type": "query"
+   },
+   {
+    "name": "id",
+    "value": "42",
+    "enabled": true,
+    "type": "path"
+   }
+  ]
+ },
+ "examples": [
+  {
+   "type": "http-request",
+   "name": "Created",
+   "description": "made one",
+   "request": {
+    "method": "post",
+    "url": "https://{{host}}/a",
+    "headers": [
+     {
+      "name": "A",
+      "value": "b",
+      "enabled": true
+     },
+     {
+      "name": "C: d",
+      "value": "e",
+      "enabled": false
+     }
+    ],
+    "body": {
+     "mode": "json",
+     "json": "{\n  \"a\": 1\n}"
+    },
+    "params": [
+     {
+      "name": "q",
+      "value": "1",
+      "enabled": true,
+      "type": "query"
+     }
+    ]
+   },
+   "response": {
+    "headers": [
+     {
+      "name": "content-type",
+      "value": "application/json"
+     }
+    ],
+    "status": 201,
+    "statusText": "Created",
+    "body": {
+     "type": "json",
+     "content": "{\n  \"id\": 1,\n  \n  \"ok\": true\n}"
+    }
+   }
+  },
+  {
+   "type": "http-request",
+   "name": "Empty",
+   "description": "",
+   "request": {
+    "method": "get",
+    "url": "u",
+    "headers": [],
+    "body": {
+     "mode": "none"
+    },
+    "params": []
+   },
+   "response": {
+    "headers": [],
+    "status": 204,
+    "statusText": "No Content",
+    "body": {
+     "type": "json",
+     "content": ""
+    }
+   }
+  }
+ ]
+}

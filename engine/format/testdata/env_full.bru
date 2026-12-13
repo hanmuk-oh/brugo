@@ -1,0 +1,22 @@
+vars {
+  host: localhost:8765
+  ~cert: '''
+    line1
+    line2
+  '''
+  @number
+  n: 5
+  @object
+  o: '''
+    {
+      "a": 1
+    }
+  '''
+  @description('what it is')
+  d: x
+}
+vars:secret [
+  token,
+  ~other
+]
+color: #ff0000

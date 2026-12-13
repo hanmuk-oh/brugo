@@ -1,0 +1,44 @@
+info:
+  name: Multipart
+  type: http
+  seq: 2
+  tags:
+    - smoke
+    - a-b
+
+http:
+  method: POST
+  url: https://{{host}}/a/:id?q=1
+  body:
+    type: multipart-form
+    data:
+      - name: t
+        type: text
+        value: v
+        contentType: text/plain
+      - name: f
+        type: file
+        value:
+          - /tmp/a.png
+          - b.txt
+      - name: m
+        type: text
+        value: |-
+          a
+          b
+        disabled: true
+  auth:
+    type: awsv4
+    accessKeyId: a
+    secretAccessKey: b
+    sessionToken: c
+    service: d
+    region: e
+    profileName: f
+
+settings:
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false

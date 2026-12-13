@@ -1,0 +1,6 @@
+info:
+  name: Plain
+  type: folder
+
+request:
+  auth: inherit

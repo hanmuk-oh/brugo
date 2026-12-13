@@ -1,0 +1,35 @@
+meta {
+  name: Xml
+  type: http
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: xml
+  auth: apikey
+}
+
+auth:apikey {
+  key: k
+  value: v
+  placement: queryparams
+}
+
+body:xml {
+  <a>
+    <b/>
+  </a>
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

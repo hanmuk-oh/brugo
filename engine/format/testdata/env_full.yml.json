@@ -1,0 +1,68 @@
+{
+ "uid": "lOCUfJI1BCcK1aqJUxpcD",
+ "name": "local",
+ "variables": [
+  {
+   "uid": "M9gRq3jodDhrhfvBmY26Q",
+   "name": "host",
+   "value": "localhost:8765",
+   "type": "text",
+   "enabled": true,
+   "secret": false
+  },
+  {
+   "uid": "1od2zeLRuvNEO4Kv4UYcH",
+   "name": "cert",
+   "value": "line1\nline2",
+   "type": "text",
+   "enabled": false,
+   "secret": false
+  },
+  {
+   "uid": "b9rONxR0BBG8rHWpSVyo3",
+   "name": "n",
+   "value": 5,
+   "type": "text",
+   "enabled": true,
+   "secret": false,
+   "dataType": "number"
+  },
+  {
+   "uid": "sTgSP2nQl02yWZkIkxgyp",
+   "name": "o",
+   "value": {
+    "a": 1
+   },
+   "type": "text",
+   "enabled": true,
+   "secret": false,
+   "dataType": "object"
+  },
+  {
+   "uid": "g7xR5HO4u9FVnQ9vK4b1K",
+   "name": "d",
+   "value": "x",
+   "type": "text",
+   "enabled": true,
+   "secret": false,
+   "description": "what it is"
+  },
+  {
+   "uid": "I55eA745NAnThDRQALRLk",
+   "name": "token",
+   "value": "",
+   "type": "text",
+   "enabled": true,
+   "secret": true
+  },
+  {
+   "uid": "CayxgKOAsxMif4x0v6FtM",
+   "name": "other",
+   "value": "",
+   "type": "text",
+   "enabled": false,
+   "secret": true
+  }
+ ],
+ "color": "#ff0000"
+}

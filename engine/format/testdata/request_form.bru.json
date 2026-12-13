@@ -1,0 +1,58 @@
+{
+ "type": "http-request",
+ "name": "Form",
+ "seq": 2,
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "method": "POST",
+  "url": "https://{{host}}/a/:id?q=1",
+  "headers": [],
+  "auth": {
+   "digest": {
+    "username": "u",
+    "password": "p"
+   },
+   "mode": "digest"
+  },
+  "body": {
+   "formUrlEncoded": [
+    {
+     "name": "a",
+     "value": "1",
+     "enabled": true
+    },
+    {
+     "name": "b c",
+     "value": "2",
+     "enabled": false,
+     "annotations": [
+      {
+       "name": "description",
+       "value": "d"
+      }
+     ],
+     "description": "d"
+    }
+   ],
+   "mode": "formUrlEncoded"
+  },
+  "script": {},
+  "vars": {},
+  "assertions": [],
+  "tests": "",
+  "docs": "",
+  "params": []
+ },
+ "examples": []
+}

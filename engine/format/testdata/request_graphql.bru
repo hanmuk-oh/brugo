@@ -1,0 +1,40 @@
+meta {
+  name: Query
+  type: graphql
+  seq: 2
+  tags: [
+    smoke
+    a-b
+  ]
+}
+
+post {
+  url: https://{{host}}/a/:id?q=1
+  body: graphql
+  auth: wsse
+}
+
+auth:wsse {
+  username: u
+  password: p
+}
+
+body:graphql {
+  query {
+    me { id }
+  }
+}
+
+body:graphql:vars {
+  {
+    "a": 1
+  }
+}
+
+settings {
+  encodeUrl: false
+  timeout: 500
+  followRedirects: false
+  maxRedirects: 3
+  forwardAuthorizationHeader: false
+}

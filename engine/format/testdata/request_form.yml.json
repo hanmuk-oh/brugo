@@ -1,0 +1,81 @@
+{
+ "uid": "uyM1J4hlGOL48lOIguEz3",
+ "type": "http-request",
+ "seq": 2,
+ "name": "Form",
+ "tags": [
+  "smoke",
+  "a-b"
+ ],
+ "request": {
+  "url": "https://{{host}}/a/:id?q=1",
+  "method": "POST",
+  "headers": [],
+  "params": [],
+  "auth": {
+   "mode": "digest",
+   "awsv4": null,
+   "basic": null,
+   "bearer": null,
+   "digest": {
+    "username": "u",
+    "password": "p"
+   },
+   "ntlm": null,
+   "oauth2": null,
+   "wsse": null,
+   "apikey": null,
+   "akamaiEdgegrid": null
+  },
+  "body": {
+   "mode": "formUrlEncoded",
+   "json": null,
+   "text": null,
+   "xml": null,
+   "sparql": null,
+   "formUrlEncoded": [
+    {
+     "uid": "narUaZRbwZTwwbR6HmMWU",
+     "name": "a",
+     "value": "1",
+     "enabled": true
+    },
+    {
+     "uid": "VxGViFEKSEAZT4kzjjv5Z",
+     "name": "b c",
+     "value": "2",
+     "enabled": false,
+     "description": "d"
+    }
+   ],
+   "multipartForm": [],
+   "graphql": null,
+   "file": []
+  },
+  "script": {
+   "req": null,
+   "res": null
+  },
+  "vars": {
+   "req": [],
+   "res": []
+  },
+  "assertions": [],
+  "tests": null,
+  "docs": null
+ },
+ "settings": {
+  "encodeUrl": false,
+  "timeout": 500,
+  "followRedirects": false,
+  "maxRedirects": 3,
+  "forwardAuthorizationHeader": false
+ },
+ "app": null,
+ "fileContent": null,
+ "root": null,
+ "items": [],
+ "examples": [],
+ "filename": null,
+ "pathname": null
+}

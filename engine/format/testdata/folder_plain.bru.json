@@ -1,0 +1,16 @@
+{
+ "request": {
+  "headers": [],
+  "auth": {
+   "mode": "inherit"
+  },
+  "script": {},
+  "vars": {},
+  "tests": ""
+ },
+ "settings": {},
+ "docs": "",
+ "meta": {
+  "name": "Plain"
+ }
+}

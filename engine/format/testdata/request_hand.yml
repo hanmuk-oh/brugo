@@ -1,0 +1,27 @@
+info:
+  name: Hand
+  type: http
+http:
+  url: http://x
+  headers:
+    - name: date
+      value: 2024-01-01
+    - name: n
+      value: 1
+    - name: b
+      value: yes
+  body:
+    type: json
+    data: >
+      folded
+      text
+  auth:
+    type: apikey
+    key: k
+    placement: query
+settings:
+  timeout: inherit
+runtime:
+  variables:
+    - name: t
+      value: { type: number, data: "3" }
