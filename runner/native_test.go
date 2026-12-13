@@ -22,3 +22,16 @@ func TestNativeEngineStarts(t *testing.T) {
 		t.Fatalf("%+v", e.Info())
 	}
 }
+
+func TestUseBrunoCLI(t *testing.T) {
+	t.Setenv("BRUGO_ENGINE", "")
+	defer UseBrunoCLI(false)
+	UseBrunoCLI(true)
+	if Native() || EngineForced() {
+		t.Error("choosing Bruno CLI must leave the Go engine")
+	}
+	t.Setenv("BRUGO_ENGINE", "go")
+	if !Native() || !EngineForced() {
+		t.Error("BRUGO_ENGINE decides over the choice")
+	}
+}

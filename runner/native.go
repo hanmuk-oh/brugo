@@ -5,13 +5,28 @@ import (
 	"os"
 	"slices"
 	"sync"
+	"sync/atomic"
 
 	"github.com/hanmuk-oh/brugo/engine"
 )
 
-// Native reports whether requests run in brugo's own Go engine, which they do unless the
-// Node sidecar is asked for with BRUGO_ENGINE=node.
-func Native() bool { return os.Getenv("BRUGO_ENGINE") != "node" }
+var brunoCLI atomic.Bool
+
+// UseBrunoCLI chooses the Node sidecar over brugo's own engine. A running Engine takes it up
+// when it is restarted.
+func UseBrunoCLI(use bool) { brunoCLI.Store(use) }
+
+// EngineForced reports whether BRUGO_ENGINE decides the engine, whatever UseBrunoCLI says.
+func EngineForced() bool { return os.Getenv("BRUGO_ENGINE") != "" }
+
+// Native reports whether requests run in brugo's own Go engine, which they do unless the Node
+// sidecar is chosen, with UseBrunoCLI or BRUGO_ENGINE=node.
+func Native() bool {
+	if v := os.Getenv("BRUGO_ENGINE"); v != "" {
+		return v != "node"
+	}
+	return !brunoCLI.Load()
+}
 
 // nativeLacks are the auth modes and request types the Go engine does not do.
 var nativeLacks = []string{"digest", "ntlm", "awsv4", "wsse", "oauth1", "akamaiEdgegrid", "grpc", "grpc-request"}

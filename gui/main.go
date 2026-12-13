@@ -71,6 +71,10 @@ func main() {
 		start = flag.Arg(0)
 	}
 
+	cfg := config.Load(config.Dir())
+	if *snapshot == "" {
+		runner.UseBrunoCLI(cfg.Engine == "node")
+	}
 	engine := runner.NewEngine(runner.BruBin())
 	defer engine.Close()
 
@@ -85,7 +89,6 @@ func main() {
 		return
 	}
 
-	cfg := config.Load(config.Dir())
 	go func() {
 		w := new(app.Window)
 		if err := loop(w, engine, start, cfg); err != nil {

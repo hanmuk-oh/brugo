@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"image"
 	"io"
+	"os"
 	"runtime"
 	"strings"
 	"time"
@@ -68,6 +69,20 @@ type devtools struct {
 }
 
 var started = time.Now()
+
+// totals is what brugo costs the machine. brugo's own engine runs in brugo's process, so only a
+// separate engine process (Node) is added to it.
+func (d *devtools) totals() (mem uint64, cpu float64, separate bool) {
+	mem, cpu = d.own, d.ownLoad
+	separate = d.engine.PID != os.Getpid()
+	if d.engineErr == "" && separate {
+		mem += d.engine.RSS
+		if cpu >= 0 && d.engineLoad >= 0 {
+			cpu += d.engineLoad
+		}
+	}
+	return mem, cpu, separate
+}
 
 // load is the share of all processors that busy time took over wall time, as Task Manager and
 // Bruno count it.
@@ -466,14 +481,7 @@ func (u *UI) performanceView(gtx C) D {
 	column := func(rows ...layout.FlexChild) layout.Widget {
 		return func(gtx C) D { return layout.Flex{Axis: layout.Vertical}.Layout(gtx, rows...) }
 	}
-	// What brugo costs the machine: its own process and the engine's together.
-	total, busy := d.own, d.ownLoad
-	if d.engineErr == "" {
-		total += d.engine.RSS
-		if busy >= 0 && d.engineLoad >= 0 {
-			busy += d.engineLoad
-		}
-	}
+	total, busy, separate := d.totals()
 	summary := column(head("TOTAL"),
 		line("Memory", mb(total)),
 		line("CPU", percent(busy)),
@@ -497,12 +505,23 @@ func (u *UI) performanceView(gtx C) D {
 			line("Obtained by Go", mb(d.goStats.Sys)),
 			line("Goroutines", fmt.Sprint(d.routines)),
 		)
-		if narrow(gtx, 720) {
-			return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-				layout.Rigid(summary), layout.Rigid(app), layout.Rigid(engine))
+		columns := []layout.Widget{summary, app}
+		if separate || d.engineErr != "" {
+			columns = append(columns, engine)
 		}
-		return layout.Flex{}.Layout(gtx,
-			layout.Flexed(0.3, summary), layout.Flexed(0.35, app), layout.Flexed(0.35, engine))
+		stacked := narrow(gtx, 720)
+		children := make([]layout.FlexChild, len(columns))
+		for i, c := range columns {
+			if stacked {
+				children[i] = layout.Rigid(c)
+			} else {
+				children[i] = layout.Flexed([]float32{0.3, 0.35, 0.35}[i], c)
+			}
+		}
+		if stacked {
+			return layout.Flex{Axis: layout.Vertical}.Layout(gtx, children...)
+		}
+		return layout.Flex{}.Layout(gtx, children...)
 	})
 }
 
