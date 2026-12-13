@@ -52,8 +52,9 @@ type Model struct {
 	cfg *config.Config
 	col *collection.Collection
 
-	w, h      int
-	envIdx    int // -1: no environment
+	w, h   int
+	envIdx int // -1: no environment
+	tagIndex
 	sel, cur  string
 	collapsed map[string]bool
 	treeTop   int
@@ -204,6 +205,9 @@ func (m *Model) node(rel string) *collection.Node {
 }
 
 func (m *Model) visible() []collection.Node {
+	if m.syncTags(); m.tagFilter != "" {
+		return m.tagged()
+	}
 	var out []collection.Node
 	for _, n := range m.col.Nodes {
 		hidden := false

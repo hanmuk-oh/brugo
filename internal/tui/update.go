@@ -637,6 +637,9 @@ func (m *Model) click(msg tea.MouseClickMsg) tea.Cmd {
 		}
 		return cmd
 	}
+	if left && m.clickTag(msg) {
+		return m.setFocus(focusTree)
+	}
 	for i, n := range m.visible() {
 		if !m.in("row:"+strconv.Itoa(i), msg) {
 			continue
@@ -650,7 +653,9 @@ func (m *Model) click(msg tea.MouseClickMsg) tea.Cmd {
 		m.pick(n.Rel)
 		if left {
 			m.pin(n.Rel)
-			m.dragged = &treeDrag{rel: n.Rel, y: msg.Y}
+			if m.tagFilter == "" {
+				m.dragged = &treeDrag{rel: n.Rel, y: msg.Y}
+			}
 		}
 		if right {
 			m.menu(n.Rel, msg.X, msg.Y+1)

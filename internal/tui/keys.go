@@ -95,6 +95,8 @@ func (m *Model) letterKey(msg tea.KeyPressMsg) (tea.Cmd, bool) {
 			m.askDelete(m.sel)
 		case "c":
 			return m.showCode(), true
+		case "f":
+			m.nextTag()
 		default:
 			return nil, false
 		}
@@ -125,6 +127,7 @@ var helpKeys = []struct{ keys, does string }{
 	{"1 … 8", "request tabs; 1 … 4 in the response"},
 	{"[  ]  x", "previous, next open request / close it"},
 	{"e  E", "environment / global environment"},
+	{"f", "list only the requests with a tag, in turn"},
 	{"/", "search requests and commands; in the response, find"},
 	{"t  y", "response: next tab / copy"},
 	{"u  b", "type in the URL / the request"},

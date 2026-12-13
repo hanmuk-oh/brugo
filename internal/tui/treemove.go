@@ -212,7 +212,7 @@ func (m *Model) moveArgs(rel, target string, where int) (dir, before string, ok 
 
 func (m *Model) moveKey(k string) bool {
 	rel := m.sel
-	if m.node(rel) == nil {
+	if m.node(rel) == nil || m.tagFilter != "" { // a filtered list shows no order to change
 		return false
 	}
 	switch k {
@@ -255,7 +255,7 @@ func (m *Model) moveItems(rel string) []menuItem {
 // ---------------------------------------------------------------- dragging
 
 // The tree's first row on screen: under the header, the border and the collection's name.
-const treeFirstRow = 3
+const treeFirstRow = 3 // without the line of tags
 
 type treeDrag struct {
 	rel    string
@@ -273,19 +273,20 @@ func (m *Model) dragTree(msg tea.Mouse) {
 	}
 	d.active = true
 	l, rows := m.layout(), m.treeRows()
+	first := treeFirstRow + m.tagLines()
 	vis := m.visible()
 	// At either end the tree scrolls along.
-	if msg.Y <= treeFirstRow && m.treeTop > 0 {
+	if msg.Y <= first && m.treeTop > 0 {
 		m.treeTop--
-	} else if msg.Y >= treeFirstRow+rows-1 && m.treeTop+rows < len(vis) {
+	} else if msg.Y >= first+rows-1 && m.treeTop+rows < len(vis) {
 		m.treeTop++
 	}
 	d.ok = false
-	if msg.X >= l.treeW || msg.Y < treeFirstRow-1 || msg.Y >= treeFirstRow+rows {
+	if msg.X >= l.treeW || msg.Y < first-1 || msg.Y >= first+rows {
 		return
 	}
 	d.target, d.where = "", 0
-	if i := m.treeTop + msg.Y - treeFirstRow; msg.Y >= treeFirstRow && i < len(vis) {
+	if i := m.treeTop + msg.Y - first; msg.Y >= first && i < len(vis) {
 		n := vis[i]
 		d.target, d.where = n.Rel, dropSide(n, msg.X, msg.Y > d.y)
 	}

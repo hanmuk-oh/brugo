@@ -94,7 +94,8 @@ func box(lines []string, w, h int, focused bool) string {
 	return strings.Join(append(out, b.Render("╰"+strings.Repeat("─", in)+"╯")), "\n")
 }
 
-func (m *Model) treeRows() int { return m.layout().mainH - 2 - 2 } // title and the New button
+// treeRows leaves room for the title, the tags and the New button.
+func (m *Model) treeRows() int { return m.layout().mainH - 2 - 2 - m.tagLines() }
 
 func (m *Model) resize(w, h int) {
 	m.w, m.h = w, h
@@ -260,6 +261,10 @@ func (m *Model) tree(l layout) string {
 	}
 	// The name opens the collection's settings, the ▾ switches collections.
 	out := []string{m.z.Mark("colname", name) + m.z.Mark("colswitch", muted.Render(" ▾")) + m.dropMark("")}
+	head := 1 + m.tagLines()
+	if head > 1 {
+		out = append(out, m.tagLine(l.treeW-4))
+	}
 	for i := m.treeTop; i < len(vis) && i < m.treeTop+rows; i++ {
 		n := vis[i]
 		s := strings.Repeat("  ", n.Depth)
@@ -279,6 +284,10 @@ func (m *Model) tree(l layout) string {
 		if d := m.docs[n.Rel]; (d != nil && d.dirty()) || (n.IsDir && m.settingsDirty(n.Rel)) {
 			s += accent.Render(" ●")
 		}
+		// The tags take what the name leaves, short of the menu's mark.
+		if note, room := m.tagNote(n.Rel), l.treeW-7-lipgloss.Width(s); !n.IsDir && note != "" && room >= 4 {
+			s += " " + muted.Render(cut(note, room))
+		}
 		if mark := m.dropMark(n.Rel); mark != "" {
 			s = pad(s, l.treeW-4-lipgloss.Width(mark)) + mark
 		} else if n.Rel == m.sel { // the ⋯ opens the same menu as a right click
@@ -288,7 +297,7 @@ func (m *Model) tree(l layout) string {
 		}
 		out = append(out, m.z.Mark("row:"+strconv.Itoa(i), s))
 	}
-	for len(out) < rows+1 {
+	for len(out) < rows+head {
 		out = append(out, "")
 	}
 	out = append(out, m.z.Mark("new", button.Render("+ New request")))

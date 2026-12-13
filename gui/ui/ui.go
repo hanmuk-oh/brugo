@@ -215,7 +215,8 @@ type UI struct {
 	vars                       map[string]any
 	tab                        Tab
 
-	filter     widget.Editor
+	filter widget.Editor
+	tagIndex
 	tree       widget.List
 	rows       map[string]*treeRow
 	workspace  string // Bruno workspace providing global environments
@@ -601,13 +602,12 @@ func (u *UI) visible() []int {
 	if u.col == nil {
 		return nil
 	}
-	f := strings.ToLower(strings.TrimSpace(u.filter.Text()))
+	f := strings.TrimSpace(u.filter.Text())
+	query := collection.ParseQuery(f, u.tagNames)
 	var out []int
 	for i, n := range u.col.Nodes {
 		if f != "" {
-			if !n.IsDir && (strings.Contains(strings.ToLower(n.Name), f) ||
-				strings.Contains(strings.ToLower(n.URL), f) ||
-				strings.Contains(strings.ToLower(n.Rel), f)) {
+			if !n.IsDir && query.Match(n, u.tags[n.Rel]) {
 				out = append(out, i)
 			}
 			continue

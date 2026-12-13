@@ -13,6 +13,8 @@ import (
 	"gioui.org/op/paint"
 	"gioui.org/widget"
 	"gioui.org/widget/material"
+
+	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
 // The palette works like VS Code's: it searches requests (Ctrl+P, Ctrl+K), or commands when
@@ -22,6 +24,9 @@ const commandPrefix = ">"
 type command struct {
 	title, detail string
 	do            func(gtx C)
+
+	node *collection.Node // of a request
+	tags []string
 }
 
 type palette struct {
@@ -46,7 +51,8 @@ func (u *UI) openPalette(commands bool) {
 				continue
 			}
 			rel := n.Rel
-			p.files = append(p.files, command{title: n.Name, detail: n.Method + "  " + rel, do: func(C) {
+			detail := strings.TrimRight(n.Method+"  "+rel+"  "+u.tagNote(rel), " ")
+			p.files = append(p.files, command{title: n.Name, detail: detail, node: &n, tags: u.tags[rel], do: func(C) {
 				for dir := parentDir(rel); dir != ""; dir = parentDir(dir) {
 					delete(u.collapsed, dir)
 				}
@@ -67,6 +73,14 @@ func (u *UI) openPalette(commands bool) {
 func (p *palette) matches() []command {
 	if rest, ok := strings.CutPrefix(p.query, commandPrefix); ok {
 		return filterCommands(p.commands, strings.TrimSpace(rest))
+	}
+	if q := strings.TrimSpace(p.query); strings.HasPrefix(q, "#") { // tags, exactly
+		var known []string
+		for _, c := range p.files {
+			known = append(known, c.tags...)
+		}
+		query := collection.ParseQuery(q, known)
+		return slices.DeleteFunc(slices.Clone(p.files), func(c command) bool { return !query.Match(*c.node, c.tags) })
 	}
 	return filterCommands(p.files, p.query)
 }

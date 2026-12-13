@@ -9,12 +9,16 @@ import (
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
+
+	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
 // command is one line of the palette: something to do, or a request to go to.
 type command struct {
 	title, detail string
 	request       bool
+	node          collection.Node // of a request
+	tags          []string
 	do            func() tea.Cmd
 }
 
@@ -73,9 +77,11 @@ func (m *Model) commands() []command {
 		out = append(out, source(m)...)
 	}
 	add("Quit", "^Q", m.quit)
+	m.syncTags()
 	for _, n := range m.col.Nodes {
 		if !n.IsDir {
-			out = append(out, command{title: n.Name, detail: n.Method + "  " + n.Rel, request: true,
+			detail := strings.TrimRight(n.Method+"  "+n.Rel+"  "+m.tagNote(n.Rel), " ")
+			out = append(out, command{title: n.Name, detail: detail, request: true, node: n, tags: m.tags[n.Rel],
 				do: run(func() { m.reveal(n.Rel) })})
 		}
 	}
@@ -122,6 +128,10 @@ func (p *palette) filter() {
 		c command
 		n int
 	}
+	if strings.HasPrefix(q, "#") && !commands { // tags, exactly
+		p.byTag(q)
+		return
+	}
 	var hits []hit
 	for _, c := range p.all {
 		if commands && c.request {
@@ -139,6 +149,20 @@ func (p *palette) filter() {
 	p.shown, p.at, p.top = p.shown[:0], 0, 0
 	for _, h := range hits {
 		p.shown = append(p.shown, h.c)
+	}
+}
+
+func (p *palette) byTag(q string) {
+	var known []string
+	for _, c := range p.all {
+		known = append(known, c.tags...)
+	}
+	query := collection.ParseQuery(q, known)
+	p.shown, p.at, p.top = p.shown[:0], 0, 0
+	for _, c := range p.all {
+		if c.request && query.Match(c.node, c.tags) {
+			p.shown = append(p.shown, c)
+		}
 	}
 }
 

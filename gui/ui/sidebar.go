@@ -276,6 +276,7 @@ func (u *UI) itemMenu(rel string) {
 
 func (u *UI) sidebar(gtx C) D {
 	fill(gtx, colPanel)
+	u.syncTags()
 	vis := u.visible()
 	filtering := strings.TrimSpace(u.filter.Text()) != ""
 	if u.addItemBtn.Clicked(gtx) {
@@ -304,6 +305,7 @@ func (u *UI) sidebar(gtx C) D {
 				)
 			})
 		}),
+		layout.Rigid(u.tagBar),
 		layout.Flexed(1, func(gtx C) D {
 			size := gtx.Constraints.Max
 			defer func() {
@@ -558,6 +560,15 @@ func (u *UI) rowLabel(gtx C, row *treeRow, n *collection.Node, filtering bool) D
 				l := material.Label(u.th, fsBody, name)
 				l.Color, l.MaxLines = colFg, 1
 				return l.Layout(gtx)
+			}),
+			layout.Rigid(func(gtx C) D {
+				note := u.tagNote(n.Rel)
+				if note == "" {
+					return D{}
+				}
+				gtx.Constraints.Min.X = 0
+				gtx.Constraints.Max.X = gtx.Constraints.Max.X * 2 / 5 // the name keeps the rest
+				return layout.Inset{Left: 6}.Layout(gtx, oneLine(u.th, fsSmall, note, colMuted))
 			}),
 		)
 	})

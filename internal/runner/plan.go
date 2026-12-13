@@ -198,6 +198,11 @@ func (e *Engine) Tags() (map[string][]string, error) {
 	if err != nil {
 		return nil, err
 	}
+	return ParseTags(out), nil
+}
+
+// ParseTags reads the engine's "tags" reply.
+func ParseTags(out map[string]any) map[string][]string {
 	tags := map[string][]string{}
 	m, _ := out["tags"].(map[string]any)
 	for rel, v := range m {
@@ -208,5 +213,5 @@ func (e *Engine) Tags() (map[string][]string, error) {
 			}
 		}
 	}
-	return tags, nil
+	return tags
 }
