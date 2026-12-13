@@ -136,6 +136,10 @@ func parseOperator(value string) (op, operand string, unary bool) {
 	return "eq", value, false
 }
 
+// assertQuick lets an assertion that plainly passes do so without chai. Tests turn it off to
+// compare.
+var assertQuick = true
+
 // Assert evaluates Bruno's assertions: Name is the expression, Value "operator operand".
 func Assert(ctx context.Context, assertions []model.KV, c *Context) (checks []Check) {
 	enabled := slices.DeleteFunc(slices.Clone(assertions), func(a model.KV) bool { return !a.Enabled })

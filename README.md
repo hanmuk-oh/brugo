@@ -103,8 +103,8 @@ sent to a server on the same machine.
 
 | Command line | brugo | Bruno CLI | Bruno CLI, developer sandbox |
 | --- | --- | --- | --- |
-| Run 2,400 requests | 9.2 s | 193–197 s | 11.4 s |
-| CPU time for that run | 10.9 s | about 178 s | 11.3 s |
+| Run 2,400 requests | 6.6 s | 193–197 s | 11.4 s |
+| CPU time for that run | 7.5 s | about 178 s | 11.3 s |
 | Peak memory for that run | 66 MB | 246 MB | 447 MB |
 | Run one request, start to exit | 0.12 s | 1.46 s | not measured |
 | Peak memory for one request | 28 MB | 195 MB | not measured |

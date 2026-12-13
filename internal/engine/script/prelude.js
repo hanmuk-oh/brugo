@@ -635,8 +635,52 @@
   }
 
   // ---- assertions: Bruno runs these with chai-string and its own match ----
+  // passes is true only where chai would pass too: the common case, at a fraction of what
+  // loading chai costs. Anything it is unsure of, and every failure, is left for chai to word.
+  const passes = (lhs, operator, rhs) => {
+    const str = (v) => typeof v === 'string';
+    const num = (v) => typeof v === 'number';
+    const list = (v) => Array.isArray(v) && !(Symbol.toStringTag in v);
+    switch (operator) {
+      case 'eq': return lhs === rhs;
+      case 'neq': return lhs !== rhs;
+      case 'gt': return num(lhs) && num(rhs) && lhs > rhs;
+      case 'gte': return num(lhs) && num(rhs) && lhs >= rhs;
+      case 'lt': return num(lhs) && num(rhs) && lhs < rhs;
+      case 'lte': return num(lhs) && num(rhs) && lhs <= rhs;
+      case 'between': return num(lhs) && num(rhs[0]) && num(rhs[1]) && lhs >= rhs[0] && lhs <= rhs[1];
+      case 'in': return rhs.indexOf(lhs) > -1;
+      case 'notIn': return rhs.indexOf(lhs) === -1;
+      case 'contains': return str(lhs) && str(rhs) && lhs.indexOf(rhs) !== -1;
+      case 'notContains': return str(lhs) && str(rhs) && lhs.indexOf(rhs) === -1;
+      case 'startsWith': return str(lhs) && str(rhs) && lhs.indexOf(rhs) === 0;
+      case 'endsWith': return str(lhs) && str(rhs) && lhs.indexOf(rhs, lhs.length - rhs.length) !== -1;
+      case 'matches': return str(lhs) && new RegExp(rhs).test(lhs);
+      case 'notMatches': return str(lhs) && !new RegExp(rhs).test(lhs);
+      case 'length': return (str(lhs) || list(lhs)) && num(rhs) && lhs.length === rhs;
+      case 'isEmpty': return (str(lhs) || list(lhs)) && lhs.length === 0;
+      case 'isNotEmpty': return (str(lhs) || list(lhs)) && lhs.length > 0;
+      case 'isNull': return lhs === null;
+      case 'isUndefined': return lhs === undefined;
+      case 'isDefined': return lhs !== undefined;
+      case 'isTruthy': return lhs === true;
+      case 'isFalsy': return lhs === false;
+      case 'isNumber': return num(lhs);
+      case 'isString': return str(lhs);
+      case 'isBoolean': return typeof lhs === 'boolean';
+      case 'isArray': return list(lhs);
+    }
+    return false;
+  };
   let judged;
   const judge = (lhs, operator, rhs) => {
+    if (h.quick) {
+      let sure = false;
+      try {
+        sure = passes(lhs, operator, rhs);
+      } catch (e) {}
+      if (sure) return;
+    }
     const chai = load('chai');
     if (!judged) {
       judged = true;

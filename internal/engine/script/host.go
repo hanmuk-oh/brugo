@@ -161,6 +161,8 @@ func (m *machine) host() *goja.Object {
 	m.hostResponse(set)
 	m.hostCookies(set)
 
+	set("quick", assertQuick)
+
 	// libraries
 	set("lib", func(name string) goja.Value {
 		p, err := program(name)
