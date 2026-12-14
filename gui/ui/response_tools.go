@@ -225,6 +225,16 @@ func (u *UI) responseContent(r *runner.Result, key string) layout.Widget {
 }
 
 func (u *UI) responseBody(r *runner.Result, key string) layout.Widget {
+	plain := u.plainBody(r, key)
+	return func(gtx C) D {
+		if l := u.sse[key]; u.tab == TabBody && l != nil && len(l.log) > 0 && !u.runnerShown() {
+			return u.eventsOrBody(gtx, key, plain)
+		}
+		return plain(gtx)
+	}
+}
+
+func (u *UI) plainBody(r *runner.Result, key string) layout.Widget {
 	return func(gtx C) D {
 		switch {
 		case u.tab == TabTimeline:

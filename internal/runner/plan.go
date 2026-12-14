@@ -153,6 +153,9 @@ func (e *Engine) RunPlan(p Plan, step func(Step), done func(PlanDone)) Canceler 
 		}
 		sc.call(msg,
 			func(r reply) {
+				if e.serverEvent(r) {
+					return
+				}
 				var at struct {
 					Rel       string `json:"rel"`
 					Iteration int    `json:"iteration"`

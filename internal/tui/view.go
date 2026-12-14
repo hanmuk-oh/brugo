@@ -123,6 +123,9 @@ func (m *Model) showResult() {
 
 func (m *Model) resultText() string {
 	if m.running == m.cur && m.cur != "" {
+		if len(m.sse[m.cur]) > 0 {
+			return m.eventsText(m.cur)
+		}
 		return muted.Render("Sending… (Esc cancels)")
 	}
 	r := m.results[m.cur]
@@ -158,6 +161,9 @@ func (m *Model) resultText() string {
 	}
 	if r.Error != "" && r.Status == 0 {
 		return lipgloss.NewStyle().Foreground(cFail).Render(clean(r.Error)) + m.unsetHint(r.URL)
+	}
+	if len(m.sse[m.cur]) > 0 {
+		return m.eventsText(m.cur)
 	}
 	if m.binary(r) { // its characters would only be noise
 		kind := ""

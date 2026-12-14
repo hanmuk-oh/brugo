@@ -76,6 +76,7 @@ type Model struct {
 	results map[string]*runner.Result
 	logs    map[string]string
 	events  chan tea.Msg
+	sse     map[string][]runner.ServerEvent // by request, the events of its last send
 
 	modal        *modal
 	checkUpdates bool
@@ -647,6 +648,8 @@ func (m *Model) send(prompts map[string]string) {
 	}
 	m.running, m.status = rel, ""
 	events := m.events
+	delete(m.sse, rel)
+	m.eng.OnServerEvent(func(r string, ev runner.ServerEvent) { events <- sseMsg{r, ev} })
 	m.stop = m.eng.RunPrompted(rel, false, draft, prompts,
 		func(r string, res *runner.Result) { events <- resultMsg{r, res} },
 		func(done runner.Done) { events <- doneMsg{rel, done} })

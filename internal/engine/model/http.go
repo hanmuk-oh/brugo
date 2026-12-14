@@ -33,4 +33,6 @@ type HTTPResponse struct {
 	Body       []byte // decompressed
 	DurationMs float64
 	URL        string // after redirects
+	// Stopped is why an event stream was cut short ("cancelled" or the timeout), "" if it ended.
+	Stopped string
 }

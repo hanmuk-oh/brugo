@@ -104,6 +104,9 @@ func (x *rnResult) json() map[string]any {
 	case x.res != nil:
 		res["status"], res["statusText"], res["headers"] = x.res.Status, x.res.StatusText, rnHeaderObject(x.res.Headers)
 		res["url"], res["size"], res["responseTime"] = x.res.URL, len(x.original), x.res.DurationMs
+		if x.res.Stopped != "" {
+			res["stopped"] = x.res.Stopped
+		}
 		body := x.res.Body
 		trimmed := bytes.TrimSpace(body)
 		object := (x.req == nil || !x.req.NoParseJSON) && len(trimmed) > 0 && (trimmed[0] == '{' || trimmed[0] == '[') && json.Valid(trimmed)
@@ -449,6 +452,12 @@ func (r *rnRun) runItem(m *rnMerged, log *rnLog, depth int) *rnResult {
 	if req.TimeoutMs > 0 {
 		opts.TimeoutMs = req.TimeoutMs
 	}
+	if depth == 0 && r.call != nil {
+		opts.OnEvent = func(ev httpx.SSEEvent) {
+			r.call.Event("sse", map[string]any{"result": rnClip(map[string]any{
+				"rel": m.node.rel, "event": ev.Event, "id": ev.ID, "at": time.Now().UnixMilli()}, ev.Data)})
+		}
+	}
 	res, err := rnSend(r.ctx, req, opts)
 	if r.jar != nil {
 		if err := r.jar.Flush(); err != nil {
@@ -464,6 +473,13 @@ func (r *rnRun) runItem(m *rnMerged, log *rnLog, depth int) *rnResult {
 	}
 	out.res, out.original = res, res.Body
 	log.add("engine", fmt.Sprintf("%s (%d %s) - %.0f ms", m.name, res.Status, res.StatusText, res.DurationMs))
+	if res.Stopped != "" {
+		log.add("warn", m.name+": the event stream was cut short ("+res.Stopped+")")
+	}
+	if r.ctx.Err() != nil {
+		// A stream stopped by hand: what it sent is kept, and nothing more is run on it.
+		return out
+	}
 	e.sc.Req, e.sc.Res = rnCloneRequest(req), res
 
 	for _, v := range m.postVars {

@@ -398,6 +398,8 @@ func (u *UI) startPlan(p runner.Plan) {
 	done := make(chan struct{})
 	u.runDone = done
 	gen := u.gen
+	u.sse = nil // the Runner shows results, not streams
+	u.engine.OnServerEvent(nil)
 	u.run = u.engine.RunPlan(p,
 		func(st runner.Step) {
 			u.post(func() {

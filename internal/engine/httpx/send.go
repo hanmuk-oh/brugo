@@ -124,7 +124,18 @@ func Send(ctx context.Context, r *model.HTTPRequest, o Options) (*model.HTTPResp
 			URL:        u.String(),
 		}
 		decoded := false
-		out.Body, decoded, err = readBody(resp, method)
+		if isEventStream(resp.Header) {
+			var stopped bool
+			out.Body, decoded, stopped, err = readEvents(resp, method, o.OnEvent, ctx.Done())
+			if stopped {
+				_, failure := fail(ctx.Err())
+				if out.Stopped = "cancelled"; !errors.Is(failure, context.Canceled) {
+					out.Stopped = failure.Error()
+				}
+			}
+		} else {
+			out.Body, decoded, err = readBody(resp, method)
+		}
 		resp.Body.Close()
 		done()
 		if err != nil {
@@ -233,8 +244,27 @@ func sameOrigin(a, b *url.URL) bool {
 
 // readBody reads and decompresses, keeping only the decompressed bytes.
 func readBody(resp *http.Response, method string) ([]byte, bool, error) {
-	var r io.Reader = resp.Body
-	decoded := false
+	r, decoded, closeDecoder, err := decoder(resp, method)
+	if err != nil || r == nil {
+		return nil, false, err
+	}
+	defer closeDecoder()
+	var buf bytes.Buffer
+	if n := resp.ContentLength; !decoded && n > 0 && n <= maxBody {
+		buf.Grow(int(n) + bytes.MinRead)
+	}
+	if _, err := buf.ReadFrom(io.LimitReader(r, maxBody+1)); err != nil {
+		return nil, false, err
+	}
+	if buf.Len() > maxBody {
+		return nil, false, fmt.Errorf("the response is over %d MB", maxBody>>20)
+	}
+	return buf.Bytes(), decoded, nil
+}
+
+// decoder is the body as it was before the server compressed it. A nil reader is an empty body.
+func decoder(resp *http.Response, method string) (r io.Reader, decoded bool, done func(), err error) {
+	r, done = resp.Body, func() {}
 	if method != "HEAD" && resp.StatusCode != 204 && resp.StatusCode != 304 {
 		encodings := strings.Split(resp.Header.Get("Content-Encoding"), ",")
 		slices.Reverse(encodings)
@@ -248,9 +278,8 @@ func readBody(resp *http.Response, method string) ([]byte, bool, error) {
 			}
 			in := bufio.NewReader(r)
 			if _, err := in.Peek(1); err == io.EOF {
-				return nil, false, nil
+				return nil, false, done, nil
 			}
-			var err error
 			switch e {
 			case "gzip", "x-gzip":
 				r, err = gzip.NewReader(in)
@@ -267,27 +296,16 @@ func readBody(resp *http.Response, method string) ([]byte, bool, error) {
 				var z *zstd.Decoder
 				z, err = zstd.NewReader(in, zstd.WithDecoderConcurrency(1), zstd.WithDecoderMaxWindow(64<<20))
 				if err == nil {
-					defer z.Close()
-					r = z
+					r, done = z, z.Close
 				}
 			}
 			if err != nil {
-				return nil, false, fmt.Errorf("could not decompress the response: %w", err)
+				return nil, false, done, fmt.Errorf("could not decompress the response: %w", err)
 			}
 			decoded = true
 		}
 	}
-	var buf bytes.Buffer
-	if n := resp.ContentLength; !decoded && n > 0 && n <= maxBody {
-		buf.Grow(int(n) + bytes.MinRead)
-	}
-	if _, err := buf.ReadFrom(io.LimitReader(r, maxBody+1)); err != nil {
-		return nil, false, err
-	}
-	if buf.Len() > maxBody {
-		return nil, false, fmt.Errorf("the response is over %d MB", maxBody>>20)
-	}
-	return buf.Bytes(), decoded, nil
+	return r, decoded, done, nil
 }
 
 func responseHeaders(resp *http.Response) []model.KV {

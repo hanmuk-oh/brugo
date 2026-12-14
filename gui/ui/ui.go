@@ -218,6 +218,7 @@ type UI struct {
 	filter widget.Editor
 	tagIndex
 	filterUI
+	sseUI
 	tree       widget.List
 	rows       map[string]*treeRow
 	workspace  string // Bruno workspace providing global environments
@@ -549,6 +550,13 @@ func (u *UI) runWith(target string, recursive bool, prompts map[string]string) {
 			draft = p.draft.applyCopy()
 		}
 	}
+	if recursive {
+		u.sse = nil
+	} else {
+		delete(u.sse, target)
+		u.sseRaw = false
+	}
+	u.engine.OnServerEvent(func(rel string, ev runner.ServerEvent) { u.post(current(func() { u.gotEvent(rel, ev) })) })
 	u.run = u.engine.RunPrompted(target, recursive, draft, prompts,
 		func(rel string, r *runner.Result) { u.post(current(func() { u.gotResult(rel, r) })) },
 		func(d runner.Done) {

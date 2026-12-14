@@ -256,6 +256,9 @@ func (u *UI) resultPane(gtx C, r *runner.Result, key string) D {
 	}
 	if r == nil {
 		msg, more := "Not run yet — press Send or Ctrl+Enter", u.log != "" || len(u.sends(key)) > 0
+		if u.sse[key] != nil {
+			msg, more = "Receiving events…", true
+		}
 		if saved != nil {
 			more = more || len(saved.items) > 0
 			switch {
@@ -302,6 +305,9 @@ func (u *UI) responseSummary(gtx C, r *runner.Result, when string) D {
 	}
 	if len(r.Checks) > 0 {
 		items = append(items, fitItem{w: u.checkSummary(r.Checks), text: summarizeChecks(r.Checks), drop: 1})
+	}
+	if r.Stopped != "" {
+		add(1, fsBody, "stream stopped: "+r.Stopped, colWarn, font.Font{})
 	}
 	if when != "" {
 		add(4, fsBody, when, colWarn, font.Font{})

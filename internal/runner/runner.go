@@ -35,6 +35,7 @@ type Result struct {
 	Raw        string // the body before reindenting
 
 	Skipped    bool      // never sent, or cancelled
+	Stopped    string    // why an event stream was cut short: "cancelled" or the timeout; "" if it ended
 	Started    time.Time // zero if the engine doesn't say
 	Size       int       // response bytes on the wire, after decompression
 	Bytes      []byte    // those bytes; nil if the engine doesn't have them
@@ -93,6 +94,7 @@ type rawResult struct {
 		Size       int             `json:"size"`
 		BodyBase64 []byte          `json:"bodyBase64"`
 		BodyExact  bool            `json:"bodyExact"` // data is a string holding exactly the bytes
+		Stopped    string          `json:"stopped"`
 	} `json:"response"`
 	RunDuration       float64    `json:"runDuration"`
 	PreRequestTests   []rawCheck `json:"preRequestTestResults"`
@@ -163,6 +165,7 @@ func convert(r *rawResult) *Result {
 		Status:     r.Response.Status.code,
 		StatusText: r.Response.StatusText,
 		DurationMs: r.RunDuration * 1000,
+		Stopped:    r.Response.Stopped,
 	}
 	if r.Error != nil {
 		res.Error = *r.Error

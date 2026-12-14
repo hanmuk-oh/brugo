@@ -194,6 +194,7 @@ func (s *runScreen) run(p runner.Plan) {
 	}
 	s.running, s.results, s.failedOnly = true, true, false
 	s.list.at, s.list.top = 0, 0
+	s.m.eng.OnServerEvent(nil) // a run shows results, not streams
 	s.stop = s.m.eng.RunPlan(p,
 		func(st runner.Step) { s.deliver(func() { s.step(st) }) },
 		func(d runner.PlanDone) { s.deliver(func() { s.finish(d) }) })

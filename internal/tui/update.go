@@ -252,6 +252,9 @@ func (m *Model) handle(msg tea.Msg) (tea.Model, tea.Cmd) {
 	case resultMsg:
 		m.got(msg)
 		return m, m.listen()
+	case sseMsg:
+		m.gotEvent(msg)
+		return m, m.listen()
 	case doneMsg:
 		m.finish(msg)
 		return m, m.listen()

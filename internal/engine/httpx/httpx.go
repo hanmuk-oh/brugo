@@ -19,4 +19,6 @@ type Options struct {
 	ClientCerts  []ClientCert
 	Jar          *Jar   // nil: no cookies
 	Conns        *Conns // nil: a connection of its own for every request
+	// OnEvent is told of each server-sent event as it arrives.
+	OnEvent func(SSEEvent)
 }

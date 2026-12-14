@@ -27,6 +27,42 @@ type Engine struct {
 
 	prefs   *Prefs
 	session session
+
+	onServerEvent func(rel string, ev ServerEvent)
+}
+
+// ServerEvent is one server-sent event of a response that is still arriving.
+type ServerEvent struct {
+	Event, ID string
+	Data      string `json:"text"`
+	At        int64  // Unix milliseconds
+	Truncated bool   // Data is only its beginning
+}
+
+// OnServerEvent sets who is told of server-sent events, as they arrive, by the path of the
+// request. It is called from background goroutines.
+func (e *Engine) OnServerEvent(f func(rel string, ev ServerEvent)) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.onServerEvent = f
+}
+
+// serverEvent hands one "sse" event of a run on, and reports whether r was one.
+func (e *Engine) serverEvent(r reply) bool {
+	if r.Event != "sse" {
+		return false
+	}
+	var ev struct {
+		Rel string
+		ServerEvent
+	}
+	e.mu.Lock()
+	f := e.onServerEvent
+	e.mu.Unlock()
+	if f != nil && json.Unmarshal(r.Result, &ev) == nil {
+		f(ev.Rel, ev.ServerEvent)
+	}
+	return true
 }
 
 func NewEngine() *Engine {
@@ -217,6 +253,9 @@ func (e *Engine) RunPrompted(target string, recursive bool, draft map[string]any
 		}
 		sc.call(msg,
 			func(r reply) {
+				if e.serverEvent(r) {
+					return
+				}
 				rel, res, err := ParseResult(r.Result)
 				if err != nil {
 					return
