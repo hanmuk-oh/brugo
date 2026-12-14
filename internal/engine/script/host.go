@@ -162,6 +162,7 @@ func (m *machine) host() *goja.Object {
 	m.hostCookies(set)
 
 	set("quick", assertQuick)
+	set("quickExpect", expectQuick)
 
 	// libraries
 	set("lib", func(name string) goja.Value {

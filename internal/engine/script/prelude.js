@@ -97,7 +97,138 @@
     });
   }
 
-  lazy('expect', () => load('chai').expect);
+  // ---- expect ----
+  // expect() as chai has it, without loading chai for what plainly passes: that load is most of
+  // what a short test costs. The steps of a chain are judged as they come; the first one that
+  // fails, or that is not known here, is handed to chai with the steps before it, so that chai
+  // words every failure and does everything unusual.
+  const chainWords = ['to', 'be', 'been', 'is', 'that', 'which', 'and', 'has', 'have', 'with', 'at', 'of', 'same', 'but', 'does', 'still', 'also'];
+  const silentKeys = ['then', 'catch', 'inspect', 'toJSON']; // chai's proxyExcludedKeys
+  const isStr = (v) => typeof v === 'string';
+  const isNum = (v) => typeof v === 'number';
+  const isList = (v) => Array.isArray(v) && !(Symbol.toStringTag in v);
+  const isPrimitive = (v) => v === null || (typeof v !== 'object' && typeof v !== 'function');
+  // What chai's type detection says, where that is certain.
+  const typeName = (v) => (v === null ? 'null' : typeof v !== 'object' ? typeof v : isList(v) ? 'array' : undefined);
+  // Each answers true or false where chai's verdict is certain, else undefined.
+  const quickProperty = {
+    true: (o) => o === true,
+    false: (o) => o === false,
+    null: (o) => o === null,
+    undefined: (o) => o === undefined,
+    ok: (o) => !!o,
+    exist: (o) => o !== null && o !== undefined,
+    empty: (o) => (isStr(o) || isList(o) ? o.length === 0 : undefined)
+  };
+  const compare = (f) => (o, n) => (isNum(o) && isNum(n) ? f(o, n) : undefined);
+  const equal = (o, v) => o === v;
+  const eql = (o, v) => (isPrimitive(o) && isPrimitive(v) ? Object.is(o, v) : undefined);
+  const includes = (o, v) => {
+    if (isStr(o) && isStr(v)) return o.indexOf(v) !== -1;
+    if (isList(o) && isPrimitive(v) && v === v) return o.indexOf(v) !== -1;
+  };
+  const type = (o, t) => {
+    const name = typeName(o);
+    if (isStr(t) && name !== undefined) return t.toLowerCase() === name;
+  };
+  const length = (o, n) => ((isStr(o) || isList(o)) && isNum(n) ? o.length === n : undefined);
+  const match = (o, re) => (isStr(o) && re instanceof RegExp && !re.global && !re.sticky ? re.exec(o) !== null : undefined);
+  const above = compare((o, n) => o > n);
+  const least = compare((o, n) => o >= n);
+  const below = compare((o, n) => o < n);
+  const most = compare((o, n) => o <= n);
+  const quickMethod = {
+    equal, equals: equal, eq: equal, eql, eqls: eql,
+    a: type, an: type,
+    above, gt: above, greaterThan: above, least, gte: least, greaterThanOrEqual: least,
+    below, lt: below, lessThan: below, most, lte: most, lessThanOrEqual: most,
+    within: (o, a, b) => (isNum(o) && isNum(a) && isNum(b) ? o >= a && o <= b : undefined),
+    include: includes, includes, contain: includes, contains: includes,
+    lengthOf: length, length,
+    match, matches: match,
+    oneOf: (o, list) => (isList(list) ? list.indexOf(o) > -1 : undefined)
+  };
+  const has = (table, key) => typeof key === 'string' && Object.prototype.hasOwnProperty.call(table, key);
+  // The chai assertion a chain has come to: its steps taken again, on chai.
+  const real = (s) => {
+    let e = load('chai').expect(s.subject);
+    for (const [key, args] of s.steps) e = args ? Reflect.apply(e[key], e, args) : e[key];
+    return e;
+  };
+  // What chai gives for a key, callable from the chain's own object.
+  const handOver = (s, key) => {
+    const e = real(s);
+    const v = e[key];
+    if (typeof v !== 'function') return v;
+    return new Proxy(v, { apply: (f, _, args) => Reflect.apply(f, e, args) });
+  };
+  const call = (s, key, args) => {
+    const e = real(s);
+    return Reflect.apply(e[key], e, args);
+  };
+  // As in chai, a word or a flag changes the assertion it is read from, and a judgement gives
+  // a new one that starts as that one was.
+  const next = (s, key, args) => chain({ ...s, steps: s.steps.concat([[key, args && args.slice()]]) });
+  const chain = (s) => {
+    const self = new Proxy(function () {}, {
+      get(_, key) {
+        if (typeof key === 'symbol' || silentKeys.indexOf(key) !== -1) return undefined;
+        if (chainWords.indexOf(key) !== -1) return self;
+        if (key === 'not') {
+          s.steps.push([key]);
+          s.not = true;
+          return self;
+        }
+        if (has(quickProperty, key)) {
+          const verdict = quickProperty[key](s.value);
+          return verdict !== undefined && verdict !== s.not ? next(s, key) : handOver(s, key);
+        }
+        if (has(quickMethod, key) || key === 'property') return method(s, key, self);
+        return handOver(s, key);
+      },
+      apply(_, me, args) {
+        return Reflect.apply(real(s), me, args);
+      }
+    });
+    return self;
+  };
+  // A step that is called: expect(x).to.equal(1). Read without a call it is chai's.
+  const method = (s, key, self) =>
+    new Proxy(function () {}, {
+      apply(_, __, args) {
+        const o = s.value;
+        if (key === 'property') {
+          const [name, value] = args;
+          const known = !s.not && o !== null && o !== undefined && (isStr(name) || isNum(name)) && args.length <= 2;
+          if (!known || !(name in Object(o)) || (args.length === 2 && o[name] !== value)) return call(s, key, args);
+          return chain({ ...s, steps: s.steps.concat([[key, args.slice()]]), value: o[name] });
+        }
+        const judge = quickMethod[key];
+        const unsure = !args.length || (s.contains && key === 'oneOf');
+        const verdict = unsure ? undefined : judge(o, ...args);
+        if (verdict === undefined || verdict === s.not) return call(s, key, args);
+        // Called, this leaves a flag behind that changes what oneOf means.
+        if (judge === includes) s.contains = true;
+        return next(s, key, args);
+      },
+      get(_, word) {
+        if (typeof word === 'symbol') return undefined;
+        // .a and .an are also words of a chain: expect(x).to.be.a.something
+        if ((key === 'a' || key === 'an') && silentKeys.indexOf(word) === -1) return self[word];
+        return handOver(s, key)[word];
+      }
+    });
+  const quickExpect = new Proxy(
+    function (value) {
+      if (arguments.length !== 1 || (libs.chai && h.quickExpect !== 2)) return load('chai').expect.apply(undefined, arguments);
+      return chain({ subject: value, value, steps: [], not: false, contains: false });
+    },
+    {
+      get: (f, key) => (typeof key === 'symbol' || key in f ? f[key] : load('chai').expect[key]),
+      has: (f, key) => key in f || key in load('chai').expect
+    }
+  );
+  lazy('expect', () => (h.quickExpect ? quickExpect : load('chai').expect));
   lazy('assert', () => load('chai').assert);
   lazy('moment', () => load('moment'));
   lazy('atob', () => h.atob);

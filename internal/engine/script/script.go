@@ -140,6 +140,16 @@ func parseOperator(value string) (op, operand string, unary bool) {
 // compare.
 var assertQuick = true
 
+// expectQuick does the same for expect() in scripts. Once a script has loaded chai, to extend
+// it perhaps, expect is chai's own; expectAlways, for tests, keeps comparing the short way.
+var expectQuick = expectUntilChai
+
+const (
+	expectChai = iota
+	expectUntilChai
+	expectAlways
+)
+
 // Assert evaluates Bruno's assertions: Name is the expression, Value "operator operand".
 func Assert(ctx context.Context, assertions []model.KV, c *Context) (checks []Check) {
 	enabled := slices.DeleteFunc(slices.Clone(assertions), func(a model.KV) bool { return !a.Enabled })
