@@ -112,7 +112,7 @@ sent to a server on the same machine.
 | Desktop app, the collection open | brugo | Bruno |
 | --- | --- | --- |
 | Memory at rest | 40 MB | 450 MB |
-| Until the window appears | 0.4 s | 2.2 s |
+| Until the window appears | 0.5 s | 2.2 s |
 | From start until the collection is usable | 0.8 s | about 3 s to start, 3.3 s to open |
 | Processes | 1 | 4 |
 
@@ -128,6 +128,9 @@ What these numbers do and don't say:
   answer, both spend most of the run waiting.
 - Desktop memory is the private working set, as Task Manager shows it, summed over the app's
   processes. Both apps started with a new, empty profile; the figures are medians of three starts.
+- The first start of a newly downloaded or updated `brugo.exe` on Windows shows more memory, about
+  77 MB instead of 45 MB with a small collection: the whole program file is read into memory once,
+  as happens to any new program on that PC. From the second start on it is gone.
 - On the command line the 2,400 requests were run six times with brugo, twice with Bruno (once
   with the developer sandbox), and the single request five times.
 - Scrolling and search were not measured, and brugo does less than Bruno (see
