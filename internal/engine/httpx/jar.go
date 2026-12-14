@@ -105,6 +105,15 @@ func OpenJar(path string) (*Jar, error) {
 }
 
 // Flush writes the jar if it has changed. Session cookies are kept too, as Bruno does.
+// Header is the Cookie header for a request to an address, "" if there is nothing to send.
+func (j *Jar) Header(address string) string {
+	u, err := url.Parse(address)
+	if j == nil || err != nil {
+		return ""
+	}
+	return j.header(u)
+}
+
 func (j *Jar) Flush() error {
 	j.mu.Lock()
 	defer j.mu.Unlock()

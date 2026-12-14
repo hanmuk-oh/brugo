@@ -59,7 +59,7 @@ func (o Options) transport(u *url.URL) (*http.Transport, func(), error) {
 		return nil, nil, err
 	}
 	// Requests of a run that go out beside each other each keep their connection.
-	t.MaxIdleConnsPerHost = 64
+	t.MaxIdleConnsPerHost = 256
 	t.IdleConnTimeout = 90 * time.Second
 	if c.transports == nil {
 		c.transports = map[string]*http.Transport{}
