@@ -453,7 +453,7 @@ func (u *UI) openCloned(target string) {
 	}
 	found := collection.FindCollections(target, 3)
 	if len(found) == 0 {
-		u.report("No Bruno collection found", "The repository was cloned to "+target+", but it has no opencollection.yml or bruno.json.", nil)
+		u.report("No collection found", "The repository was cloned to "+target+", but it has no opencollection.yml or bruno.json.", nil)
 		return
 	}
 	for _, root := range found[1:] {

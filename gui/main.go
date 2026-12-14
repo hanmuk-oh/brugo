@@ -1,4 +1,4 @@
-// brugo: a lightweight desktop GUI for Bruno collections (OpenCollection YAML or .bru).
+// brugo: a lightweight desktop GUI for OpenCollection API collections (and older .bru ones).
 package main
 
 import (

@@ -1,4 +1,4 @@
-// brugo-tui: brugo in the terminal. It sends, edits and tests the requests of a Bruno collection.
+// brugo-tui: brugo in the terminal. It sends, edits and tests the requests of an OpenCollection collection.
 package main
 
 import (

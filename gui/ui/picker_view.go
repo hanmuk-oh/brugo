@@ -156,7 +156,7 @@ func (v pickerView) handle(gtx C) {
 func (v pickerView) header(gtx C) D {
 	p := v.p
 	fill(gtx, colPanel)
-	sub := "Choose a folder that contains a Bruno collection"
+	sub := "Choose a folder that contains a collection"
 	switch p.mode {
 	case pickNew:
 		sub = "Name it, then choose where to create it"

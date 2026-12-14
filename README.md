@@ -1,8 +1,8 @@
 # brugo
 
-A terminal client and a Windows desktop app for [Bruno](https://www.usebruno.com/) collections,
-written in Go. Send, edit and test requests in a window, or over SSH, in WSL and anywhere else
-without one.
+A terminal client and a Windows desktop app for OpenCollection API collections
+(`opencollection.yml`, the open format [Bruno](https://www.usebruno.com/) uses), written in Go.
+Send, edit and test requests in a window, or over SSH, in WSL and anywhere else without one.
 
 ![brugo-tui showing a request and its response, with the collection tree on the left](assets/screenshot.png)
 
@@ -10,8 +10,7 @@ without one.
 
 ![A finished load test: totals, response times and requests each second](assets/screenshot-load.png)
 
-brugo reads OpenCollection YAML collections (`opencollection.yml`) and legacy `.bru` collections
-(`bruno.json`). It is one binary and needs neither Node nor `bru`.
+brugo also opens older `.bru` collections (`bruno.json`). It is one binary and needs neither Node nor `bru`.
 
 ## Install
 

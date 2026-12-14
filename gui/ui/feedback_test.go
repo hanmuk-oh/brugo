@@ -183,7 +183,7 @@ func TestOwnWindowFrame(t *testing.T) {
 	if !moves(600, 20) || !moves(600, 3) {
 		t.Fatal("the empty part of the bar doesn't drag the window")
 	}
-	if moves(98, 24) { // the Open button
+	if moves(132, 24) { // the Open button
 		t.Fatal("a button drags the window")
 	}
 	if moves(600, 400) {

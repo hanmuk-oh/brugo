@@ -173,48 +173,48 @@ type UI struct {
 	loads     *loadScreen   // the load test screen, kept while closed
 	dotEnvBtn widget.Clickable
 
-	pages                      []*page // open tabs
-	live                       []*page // tabs with a connection up
-	strip, sectionStrip        hstrip  // open tabs, request sections
-	respStrip                  hstrip  // response tabs
-	bars                       edMap[widget.Scrollbar]
-	sectionBtns                [16]widget.Clickable
-	saveBtn, layoutBtn, colBtn widget.Clickable
-	split                      split
-	gqlSplit                   split
-	create                     newKind
-	spans                      edMap[highlighted]
-	resp                       respView
-	complete                   completer
-	hovers                     edMap[varHover] // {{variables}} of each editor
-	tip                        [3]string       // last variable tooltip: name, value, source
-	rowHover                   gesture.Hover   // over the response's summary line
-	msgHover                   gesture.Hover   // over the status bar's message
-	engineWidth                int             // room for the engine's name in the status bar
-	winSize                    image.Point
-	tokens                     tokenState           // OAuth 2.0 tokens
-	gql                        map[string]*gqlState // schemas, by page
-	tabDrag                    tabDrag
-	frame                      windowFrame
-	find                       editorFind
-	tabView                    textView  // headers, log and variables of a response
-	dotEnv                     bool      // the collection has a .env file
-	dotEnvSeen                 time.Time // when that was last looked at
-	dotEnvOf                   string    // for which collection
-	ctrlDown                   bool      // for Ctrl+wheel zoom
-	zoomBtn                    widget.Clickable
-	tabMove                    *[2]int // a tab dropped this frame: from, to
-	palette                    *palette
-	promptValues               map[string]string
-	restore                    map[string]sessionPage
-	extra                      respExtra
-	prettyBtn, rawBtn          widget.Clickable
-	treeTag, treeFocused       bool
-	runDone                    chan struct{}
-	summary                    string
-	log                        string
-	vars                       map[string]any
-	tab                        Tab
+	pages                []*page // open tabs
+	live                 []*page // tabs with a connection up
+	strip, sectionStrip  hstrip  // open tabs, request sections
+	respStrip            hstrip  // response tabs
+	bars                 edMap[widget.Scrollbar]
+	sectionBtns          [16]widget.Clickable
+	saveBtn, layoutBtn   widget.Clickable
+	split                split
+	gqlSplit             split
+	create               newKind
+	spans                edMap[highlighted]
+	resp                 respView
+	complete             completer
+	hovers               edMap[varHover] // {{variables}} of each editor
+	tip                  [3]string       // last variable tooltip: name, value, source
+	rowHover             gesture.Hover   // over the response's summary line
+	msgHover             gesture.Hover   // over the status bar's message
+	engineWidth          int             // room for the engine's name in the status bar
+	winSize              image.Point
+	tokens               tokenState           // OAuth 2.0 tokens
+	gql                  map[string]*gqlState // schemas, by page
+	tabDrag              tabDrag
+	frame                windowFrame
+	find                 editorFind
+	tabView              textView  // headers, log and variables of a response
+	dotEnv               bool      // the collection has a .env file
+	dotEnvSeen           time.Time // when that was last looked at
+	dotEnvOf             string    // for which collection
+	ctrlDown             bool      // for Ctrl+wheel zoom
+	zoomBtn              widget.Clickable
+	tabMove              *[2]int // a tab dropped this frame: from, to
+	palette              *palette
+	promptValues         map[string]string
+	restore              map[string]sessionPage
+	extra                respExtra
+	prettyBtn, rawBtn    widget.Clickable
+	treeTag, treeFocused bool
+	runDone              chan struct{}
+	summary              string
+	log                  string
+	vars                 map[string]any
+	tab                  Tab
 
 	filter widget.Editor
 	tagIndex
@@ -867,24 +867,14 @@ func (u *UI) topBar(gtx C) D {
 			return layout.Flex{Alignment: layout.Middle}.Layout(gtx, layout.Rigid(appIconMark),
 				layout.Rigid(layout.Spacer{Width: sp2}.Layout), layout.Rigid(u.label(fsTitle, "brugo", colFg, boldFont)))
 		}
-		// A narrow window has tighter gaps, a shorter name and Run all as its icon alone.
+		// A narrow window has tighter gaps and Run all as its icon alone.
 		wide, apart, runAll := unit.Dp(18), unit.Dp(14), "Run all"
 		if narrow(gtx, 760) {
 			wide, apart, runAll = sp2, sp2, ""
 		}
-		nameW := unit.Dp(260)
-		if runAll == "" {
-			nameW = 130
-		}
 		items := []layout.FlexChild{
 			layout.Rigid(appIconMark), layout.Rigid(layout.Spacer{Width: sp2}.Layout),
-			layout.Rigid(func(gtx C) D {
-				gtx.Constraints.Max.X = min(gtx.Constraints.Max.X, gtx.Dp(nameW))
-				if u.colBtn.Clicked(gtx) {
-					u.selected = collectionSel
-				}
-				return u.colBtn.Layout(gtx, u.label(fsTitle, u.col.Name, colFg, boldFont))
-			}),
+			layout.Rigid(u.label(fsTitle, "brugo", colFg, boldFont)),
 			layout.Rigid(gap(apart)),
 			layout.Rigid(u.button(&u.openDlg, "Open", false, true)),
 			layout.Rigid(gap(6)),
@@ -1015,7 +1005,7 @@ func (u *UI) openScreen(gtx C) D {
 					layout.Rigid(vgap(14)),
 					layout.Rigid(centered(u.label(fsDisplay, "Welcome to brugo", colFg, boldFont))),
 					layout.Rigid(vgap(6)),
-					layout.Rigid(centered(u.para(fsBody, "Open a Bruno collection, or start a new one.", colMuted, font.Font{}))),
+					layout.Rigid(centered(u.para(fsBody, "Open a collection, or start a new one.", colMuted, font.Font{}))),
 					layout.Rigid(vgap(22)),
 					layout.Rigid(centered(func(gtx C) D {
 						return layout.Flex{}.Layout(gtx,
