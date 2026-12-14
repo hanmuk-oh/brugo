@@ -188,13 +188,28 @@ func (u *UI) draftVariables() []variable {
 	return out
 }
 
-func (u *UI) allVariables() []variable {
-	out := u.draftVariables()
-	seen := map[string]bool{}
-	for _, v := range out {
-		seen[v.name] = true
+func (u *UI) allVariables() []variable { return mergeVariables(u.draftVariables(), u.complete.vars) }
+
+// mergeVariables puts the page's unsaved variables before the known ones and in place of those
+// they would replace. One that a run would not use, a runtime variable having its name, is left
+// out: the list shows what a run would send.
+func mergeVariables(draft, known []variable) []variable {
+	source := map[string]string{}
+	for _, v := range known {
+		source[v.name] = v.source
 	}
-	for _, v := range u.complete.vars {
+	var out []variable
+	seen := map[string]bool{}
+	for _, v := range draft {
+		if s, ok := source[v.name]; ok && jscomplete.Outranks(s, v.source) {
+			continue
+		}
+		if !seen[v.name] {
+			seen[v.name] = true
+			out = append(out, v)
+		}
+	}
+	for _, v := range known {
 		if !seen[v.name] {
 			out = append(out, v)
 		}

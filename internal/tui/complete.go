@@ -266,13 +266,38 @@ func completionAt(text []rune, caret int, forced bool) (start int, braces, ok bo
 	return start, false, true
 }
 
-// variables are the names defined for path, the unsaved ones of its Vars tab first.
-func (m *Model) variables(path string) []jscomplete.Suggestion {
+// mergeVariables puts the unsaved variables before the known ones and in place of those they
+// would replace. One that a run would not use, a runtime variable having its name, is left out.
+func mergeVariables(draft, known []jscomplete.Suggestion) []jscomplete.Suggestion {
+	source := map[string]string{}
+	for _, v := range known {
+		source[v.Label] = v.Source
+	}
 	var out []jscomplete.Suggestion
 	seen := map[string]bool{}
+	for _, v := range draft {
+		if s, ok := source[v.Label]; ok && jscomplete.Outranks(s, v.Source) {
+			continue
+		}
+		if !seen[v.Label] {
+			seen[v.Label] = true
+			out = append(out, v)
+		}
+	}
+	for _, v := range known {
+		if !seen[v.Label] {
+			seen[v.Label] = true
+			out = append(out, v)
+		}
+	}
+	return out
+}
+
+// variables are the names defined for path, the unsaved ones of its Vars tab first.
+func (m *Model) variables(path string) []jscomplete.Suggestion {
+	var out, draft []jscomplete.Suggestion
 	add := func(name, source string) {
-		if name != "" && !seen[name] {
-			seen[name] = true
+		if name != "" {
 			out = append(out, jscomplete.Suggestion{Label: name, Source: source})
 		}
 	}
@@ -283,10 +308,11 @@ func (m *Model) variables(path string) []jscomplete.Suggestion {
 			}
 		}
 	}
+	draft, out = out, nil
 	reply, err := m.eng.Call("completions", map[string]any{"path": path})
 	if err != nil {
 		m.status = err.Error()
-		return out
+		return mergeVariables(draft, nil)
 	}
 	for _, v := range listOf(reply["variables"]) {
 		add(str(v["name"]), str(v["source"]))
@@ -300,7 +326,7 @@ func (m *Model) variables(path string) []jscomplete.Suggestion {
 	for _, n := range names {
 		add(n, "function")
 	}
-	return out
+	return mergeVariables(draft, out)
 }
 
 // matches lists names that start with prefix first.
