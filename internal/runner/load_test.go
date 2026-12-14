@@ -124,7 +124,9 @@ func TestLoadRun(t *testing.T) {
 	for _, p := range d.Series {
 		total += p.Requests
 	}
-	if len(d.Series) < 2 || total != st.Requests {
+	// A point a second: what trickles in after the last one belongs to it, not to a sliver
+	// of a third that would look like the server slowing down.
+	if len(d.Series) != 2 || total != st.Requests {
 		t.Errorf("series of %d points, %d requests in all", len(d.Series), total)
 	}
 }

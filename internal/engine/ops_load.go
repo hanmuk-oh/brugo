@@ -79,6 +79,7 @@ type rnLoadStats struct {
 	status        map[int]int
 	errors        map[string]int
 	series        []map[string]any
+	opened        time.Time // when the second being counted began
 }
 
 func (s *rnLoadStats) note(res *model.HTTPResponse, err error, took time.Duration) {
@@ -112,7 +113,23 @@ func (s *rnLoadStats) tick(second int) {
 		s.series = append(s.series, map[string]any{"t": second, "requests": s.second.count, "failed": s.secondFailed,
 			"p50": s.second.at(0.5), "p95": s.second.at(0.95)})
 	}
-	s.second, s.secondFailed = rnTimes{}, 0
+	s.second, s.secondFailed, s.opened = rnTimes{}, 0, time.Now()
+}
+
+// finish closes the last second. What trickled in after a point just closed belongs to that
+// point: a sliver of a second on its own would read as the server slowing down.
+func (s *rnLoadStats) finish() {
+	s.mu.Lock()
+	if n := len(s.series); n > 0 && time.Since(s.opened) < 500*time.Millisecond {
+		last := s.series[n-1]
+		last["requests"] = last["requests"].(int) + s.second.count
+		last["failed"] = last["failed"].(int) + s.secondFailed
+		s.second, s.secondFailed = rnTimes{}, 0
+		s.mu.Unlock()
+		return
+	}
+	s.mu.Unlock()
+	s.tick(len(s.series))
 }
 
 func (s *rnLoadStats) summary(elapsed time.Duration) map[string]any {
@@ -236,6 +253,7 @@ func rnDoLoad(s *Session, c *Call) (map[string]any, error) {
 	loadCtx, stop := context.WithTimeout(ctx, time.Duration(seconds*float64(time.Second)))
 	defer stop()
 	start := time.Now()
+	stats.opened = start
 	var wg sync.WaitGroup
 	for range senders {
 		wg.Add(1)
@@ -271,7 +289,7 @@ func rnDoLoad(s *Session, c *Call) (map[string]any, error) {
 	if ctx.Err() != nil {
 		elapsed = time.Since(start)
 	}
-	stats.tick(len(stats.series))
+	stats.finish()
 
 	status := map[string]int{}
 	for code, n := range stats.status {
@@ -285,7 +303,9 @@ func rnDoLoad(s *Session, c *Call) (map[string]any, error) {
 	for text, n := range stats.errors {
 		failures = append(failures, failure{text, n})
 	}
-	sort.Slice(failures, func(i, j int) bool { return failures[i].Count > failures[j].Count || failures[i].Count == failures[j].Count && failures[i].Text < failures[j].Text })
+	sort.Slice(failures, func(i, j int) bool {
+		return failures[i].Count > failures[j].Count || failures[i].Count == failures[j].Count && failures[i].Text < failures[j].Text
+	})
 	return map[string]any{"stats": stats.summary(elapsed), "series": stats.series, "status": status, "errors": failures,
 		"cancelled": ctx.Err() != nil, "senders": senders}, nil
 }

@@ -42,7 +42,7 @@ func TestLoadReport(t *testing.T) {
 			t.Errorf("the report has %q", no)
 		}
 	}
-	d := xml.NewDecoder(strings.NewReader(page[strings.Index(page, "<svg"):strings.Index(page, "</svg>")+6]))
+	d := xml.NewDecoder(strings.NewReader(page[strings.Index(page, "<svg") : strings.Index(page, "</svg>")+6]))
 	for {
 		if _, err := d.Token(); err != nil {
 			if err.Error() != "EOF" {

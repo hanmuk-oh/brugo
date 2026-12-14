@@ -259,11 +259,13 @@ func (u *UI) itemMenu(rel string) {
 			item("New Request", func() { u.newRequest(rel) }),
 			item("New Folder", func() { u.newFolder(rel) }),
 			item("Run Folder", func() { u.Run(rel, true) }),
+			item("Load Test Folder…", func() { u.openLoad(rel) }),
 		)
 		items[2].sep = true
 	} else {
 		items = append(items, item("Run", func() { u.Run(rel, false) }))
 		if !streamMethod(n.Method) {
+			items = append(items, item("Load Test…", func() { u.openLoad(rel) }))
 			items = append(items, item("Generate Code", func() { u.generateCode(rel) }))
 		}
 	}

@@ -120,6 +120,7 @@ func (u *UI) openRunner(dir string) {
 	}
 	u.envGuard(func() {
 		u.uncover()
+		u.hideLoad()
 		u.envs, u.popup = nil, nil
 		u.globalDD.open, u.colDD.open = false, false
 		s := u.runs

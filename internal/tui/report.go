@@ -22,7 +22,11 @@ func (s *runScreen) saveReport() tea.Cmd {
 	if s.running || !s.results || len(s.rows) == 0 || m.col.Root != s.root {
 		return nil
 	}
-	name := m.col.Name + " report " + s.started.Format("2006-01-02 1504")
+	return m.askReport(m.col.Name+" report "+s.started.Format("2006-01-02 1504"), s.writeReport)
+}
+
+// askReport asks where a report goes, writes it there and opens it.
+func (m *Model) askReport(name string, save func(path string) error) tea.Cmd {
 	dir, def := downloadPath(name, "html")
 	return m.ask("Save the report to (relative: Downloads)", def, func(path string) {
 		if rest, ok := strings.CutPrefix(path, "~"); ok {
@@ -34,7 +38,7 @@ func (s *runScreen) saveReport() tea.Cmd {
 			path = filepath.Join(dir, path)
 		}
 		write := func() tea.Cmd {
-			if err := s.writeReport(path); err != nil {
+			if err := save(path); err != nil {
 				m.status = "Couldn't save the report: " + err.Error()
 			} else {
 				m.status = "Saved the report to " + path

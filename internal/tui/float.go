@@ -14,6 +14,7 @@ import (
 type floating interface{ floats() }
 
 func (*runScreen) floats()    {}
+func (*loadScreen) floats()   {}
 func (*sentScreen) floats()   {}
 func (*prefScreen) floats()   {}
 func (*helpScreen) floats()   {}

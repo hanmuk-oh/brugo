@@ -170,6 +170,7 @@ type UI struct {
 
 	envs      *envScreen    // the environment editor, if open
 	runs      *runnerScreen // the Runner screen, kept while closed
+	loads     *loadScreen   // the load test screen, kept while closed
 	dotEnvBtn widget.Clickable
 
 	pages                      []*page // open tabs
@@ -326,7 +327,7 @@ func (u *UI) Open(p string) {
 	}
 	u.gen++
 	u.pages, u.pending, u.modal, u.popup, u.drag = nil, 0, nil, nil, nil
-	u.envs, u.runs = nil, nil
+	u.envs, u.runs, u.loads = nil, nil, nil
 	clear(u.spans)
 	clear(u.hovers)
 	u.resetTokens()
@@ -711,6 +712,9 @@ func (u *UI) Layout(gtx C) D {
 			if u.col == nil {
 				return u.welcome(gtx)
 			}
+			if u.loadShown() {
+				return u.loadView(gtx)
+			}
 			if u.gitShown() {
 				return u.gitScreen(gtx)
 			}
@@ -751,6 +755,10 @@ func (u *UI) shortcuts(gtx C) {
 	}
 	if u.gitShown() {
 		u.gitShortcuts(gtx)
+		return
+	}
+	if u.loadShown() {
+		u.loadShortcuts(gtx)
 		return
 	}
 	if u.envs != nil {

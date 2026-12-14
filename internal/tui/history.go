@@ -28,6 +28,7 @@ type taskState struct {
 	seq   int
 	exact exactBody
 	run   *runScreen
+	load  *loadScreen
 }
 
 type sentResponse struct {

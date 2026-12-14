@@ -208,6 +208,7 @@ func (u *UI) openEnvs() {
 		return
 	}
 	u.uncover() // even when already open: something may be on top of it
+	u.hideLoad()
 	if u.envs != nil {
 		return
 	}

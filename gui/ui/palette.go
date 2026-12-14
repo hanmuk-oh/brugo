@@ -127,6 +127,10 @@ func (u *UI) commands() []command {
 	}
 	add("Export Collection…", "", plain(func() { u.exportCollection(u.col.Root) }))
 	add("Open Runner", "", plain(func() { u.openRunner("") }))
+	if n := u.node(u.selected); n != nil && (n.IsDir || !streamMethod(n.Method)) {
+		add("Load Test: "+n.Name+"…", "", plain(func() { u.openLoad(n.Rel) }))
+	}
+	add("Load Test Collection…", "", plain(func() { u.openLoad("") }))
 	add("Collection Settings", "", plain(func() { u.envGuard(func() { u.selected, u.envs = collectionSel, nil }) }))
 	add("Edit Environments…", "", plain(u.openEnvs))
 	add("Toggle Layout", "", plain(u.toggleLayout))

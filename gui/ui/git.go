@@ -280,6 +280,7 @@ func (u *UI) openGit(tab gitTab) {
 		u.gitSync()
 		g := &u.git
 		u.envs = nil
+		u.hideLoad()
 		if u.runs != nil {
 			u.runs.shown = false
 		}

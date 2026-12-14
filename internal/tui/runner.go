@@ -76,7 +76,9 @@ type runScreen struct {
 	inbox []func() // what the engine reported and the UI hasn't taken yet
 }
 
-func (t *taskState) running() bool { return t.run != nil && t.run.running }
+func (t *taskState) running() bool {
+	return t.run != nil && t.run.running || t.load != nil && t.load.running
+}
 
 // openRunner shows the options for running a folder ("" = the collection). A run in progress
 // is shown instead.
@@ -652,7 +654,11 @@ func (m *Model) runItems(rel string) []menuItem {
 	case n == nil:
 		return []menuItem{{"Run collection", func() tea.Cmd { return m.openRunner("") }}}
 	case n.IsDir:
-		return []menuItem{{"Run folder", func() tea.Cmd { return m.openRunner(rel) }}}
+		return []menuItem{{"Run folder", func() tea.Cmd { return m.openRunner(rel) }},
+			{"Load test folder", func() tea.Cmd { m.openLoad(rel); return nil }}}
+	case loadable(n.Method):
+		return []menuItem{{"History", func() tea.Cmd { return m.openHistory(rel) }},
+			{"Load test", func() tea.Cmd { m.openLoad(rel); return nil }}}
 	}
 	return []menuItem{{"History", func() tea.Cmd { return m.openHistory(rel) }}}
 }

@@ -13,17 +13,22 @@ import (
 
 // The HTML report of a run on the Runner screen.
 
-// saveReport asks where the report goes: in the system's own dialog where there is one.
+// saveReport asks where the report goes.
 func (u *UI) saveReport() {
 	s := u.runs
 	if s == nil || s.running || s.done == nil || u.col == nil {
 		return
 	}
+	u.saveReportAs(u.col.Name+" report "+s.started.Format("2006-01-02 1504"), u.writeReport)
+}
+
+// saveReportAs asks where a report goes, in the system's own dialog where there is one, and
+// has write put it there.
+func (u *UI) saveReportAs(name string, write func(path string)) {
 	dir := downloadDir()
-	name := fileName(u.col.Name + " report " + s.started.Format("2006-01-02 1504"))
-	def := freePath(dir, name, "html")
+	def := freePath(dir, fileName(name), "html")
 	if saveDialog == nil {
-		u.askReportPath(dir, def)
+		u.askReportPath(dir, def, write)
 		return
 	}
 	if u.picking {
@@ -38,16 +43,16 @@ func (u *UI) saveReport() {
 			switch {
 			case err != nil:
 				u.summary = "Save dialog failed: " + err.Error()
-				u.askReportPath(dir, def)
+				u.askReportPath(dir, def, write)
 			case ok: // the dialog has asked about replacing already
-				u.writeReport(path)
+				write(path)
 			}
 		})
 	}()
 }
 
 // askReportPath is for where there is no save dialog: the path is typed.
-func (u *UI) askReportPath(dir, def string) {
+func (u *UI) askReportPath(dir, def string, write func(path string)) {
 	u.prompt("Save report", def, "Save", func(path string) {
 		if rest, ok := strings.CutPrefix(path, "~"); ok {
 			if home, err := os.UserHomeDir(); err == nil {
@@ -57,14 +62,25 @@ func (u *UI) askReportPath(dir, def string) {
 		if !filepath.IsAbs(path) {
 			path = filepath.Join(dir, path)
 		}
-		write := func() { u.writeReport(path) }
 		if st, err := os.Stat(path); err == nil && !st.IsDir() {
-			u.confirm("Replace file?", path+" already exists.", "Replace", true, write)
+			u.confirm("Replace file?", path+" already exists.", "Replace", true, func() { write(path) })
 			return
 		}
-		write()
+		write(path)
 	})
 	u.modal.width = 620
+}
+
+// reportSaved says how saving went and opens the page.
+func (u *UI) reportSaved(path string, err error) {
+	if err != nil {
+		u.summary = "Couldn't save the report: " + err.Error()
+		return
+	}
+	u.summary = "Saved the report to " + path
+	if err := openFile(path); err != nil {
+		u.summary += " · couldn't open it: " + err.Error()
+	}
 }
 
 // writeReport asks the engine what is secret, then writes the run to path.
@@ -102,14 +118,7 @@ func (u *UI) writeReport(path string) {
 			err := writeHTML(path, info, items, secrets)
 			u.post(func() {
 				u.pending--
-				if err != nil {
-					u.summary = "Couldn't save the report: " + err.Error()
-					return
-				}
-				u.summary = "Saved the report to " + path
-				if err := openFile(path); err != nil {
-					u.summary += " · couldn't open it: " + err.Error()
-				}
+				u.reportSaved(path, err)
 			})
 		}()
 	})
