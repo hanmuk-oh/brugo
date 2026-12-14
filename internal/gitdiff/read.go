@@ -63,7 +63,7 @@ func ParseSides(parser Parser, kind, format string, old, cur runner.GitContent) 
 		if err == nil {
 			return nil, nil, "The parser gave no answer."
 		}
-		return nil, nil, "The field view needs the resident engine: " + err.Error() + "."
+		return nil, nil, "The field view needs the engine: " + err.Error() + "."
 	}
 	for i, p := range parsed {
 		if p.Doc == nil {

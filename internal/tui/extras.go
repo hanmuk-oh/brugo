@@ -112,7 +112,7 @@ func (m *Model) saveDotEnv(force bool) {
 	}
 	d.disk, d.shown, d.exists = out, d.ta.Value(), true
 	m.status = "Saved .env"
-	// The Node engine reads .env only when told to; the Go engine reads it on every run.
+	// The engine reads .env on every run; this only reports a file it cannot read.
 	if _, err := m.eng.Call("dotenv", nil); err != nil {
 		m.status = err.Error()
 	}

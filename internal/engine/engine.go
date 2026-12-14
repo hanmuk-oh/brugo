@@ -1,5 +1,5 @@
-// Package engine runs Bruno collections inside brugo. It speaks the same line-delimited JSON
-// protocol as runner/sidecar.js, so that the runner can use either.
+// Package engine runs Bruno collections inside brugo. It is spoken to in line-delimited
+// JSON: a command a line, answered by a reply and any number of events.
 package engine
 
 import (

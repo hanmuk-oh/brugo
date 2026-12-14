@@ -201,7 +201,7 @@ func (u *UI) cookieScreen(gtx C) D {
 				case !v.loaded:
 					msg = "Loading…"
 				case v.failed != "":
-					msg = "Cookies can't be shown: " + v.failed + ". The fallback engine keeps them for one run only."
+					msg = "Cookies can't be shown: " + v.failed + "."
 				case len(v.cookies) == 0:
 					msg = "No cookies yet. Responses with Set-Cookie add them, and they are sent with later requests."
 				case len(lines) == 0:

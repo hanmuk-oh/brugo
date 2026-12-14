@@ -269,7 +269,7 @@ func (u *UI) runnerOptions(gtx C) D {
 			}
 		}
 	} else {
-		space(8, note("Parallel folders, iterations, tag filters and live results need the resident engine. bru runs everything in order.", colWarn))
+		space(8, note("The engine is not running. Restart it from the status bar.", colWarn))
 	}
 
 	if tags := s.allTags(); len(tags) > 0 {

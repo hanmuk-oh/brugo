@@ -170,7 +170,7 @@ func (u *UI) tokenPanel(d *draft) layout.Widget {
 			return u.note("brugo can't fetch tokens for the " + grant + " grant.")(gtx)
 		}
 		if !u.engine.Resident() {
-			return u.note("Tokens need the resident engine.")(gtx)
+			return u.note("The engine is not running.")(gtx)
 		}
 		if t.get.Clicked(gtx) && t.busy == "" {
 			busy := "Fetching a token…"

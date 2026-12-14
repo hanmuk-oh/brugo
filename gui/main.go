@@ -44,8 +44,8 @@ func preferWSLGPU() {
 
 func main() {
 	preferWSLGPU()
-	// The parsed fonts alone are some 90 MB of live heap, which the default GOGC=100 would let
-	// garbage double. Collecting at half that costs little: they hold hardly any pointers.
+	// At rest the live heap is small (11 to 13 MB when measured), so collecting at half the
+	// default costs little and keeps garbage from adding as much again on top of it.
 	if os.Getenv("GOGC") == "" {
 		debug.SetGCPercent(50)
 	}

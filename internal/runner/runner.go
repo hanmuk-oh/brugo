@@ -1,5 +1,5 @@
-// Package runner executes Bruno requests, either through a resident Node sidecar that reuses
-// @usebruno/cli internals (fast, keeps runtime variables) or by spawning `bru run` per run.
+// Package runner is what the screens use to run Bruno requests: it talks to the engine in this
+// process (internal/engine) and turns its replies into results to show.
 package runner
 
 import (
@@ -53,7 +53,7 @@ type Done struct {
 	Summary string
 	Log     string
 	Wall    time.Duration
-	Vars    map[string]any // runtime variables after the run (resident engine only)
+	Vars    map[string]any // runtime variables after the run
 	Prompts []string       // nothing was sent: answers for these `{{?name}}`s are needed first
 }
 
@@ -147,7 +147,7 @@ func Summarize(results map[string]*Result) string {
 	return s
 }
 
-// ParseResult converts one result object as produced by bru (report entry or sidecar event).
+// ParseResult converts one result object as produced by bru (a result event).
 func ParseResult(b []byte) (string, *Result, error) {
 	var r rawResult
 	if err := json.Unmarshal(b, &r); err != nil {

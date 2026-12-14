@@ -8,8 +8,8 @@ import (
 	"time"
 )
 
-// ErrReadOnly is returned by file operations when the resident engine isn't available.
-var ErrReadOnly = errors.New("editing needs the resident engine (bru internals not available)")
+// ErrReadOnly is returned by file operations while the engine is not running.
+var ErrReadOnly = errors.New("the engine is not running")
 
 // Canceler stops an in-flight run.
 type Canceler interface{ Cancel() }
@@ -56,7 +56,7 @@ func (e *Engine) start(ready chan struct{}) {
 	}
 }
 
-// Restart stops the sidecar and starts a new one with the same collection, environments and
+// Restart stops the engine and starts a new one with the same collection, environments and
 // preferences. Runtime variables, typed secrets, tokens and connections are lost with the old
 // one. It does nothing while a start is still under way.
 func (e *Engine) Restart() {

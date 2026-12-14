@@ -27,7 +27,7 @@ import (
 
 // rnState is what runs keep between commands. Its maps are guarded by Session.mu.
 type rnState struct {
-	runMu sync.Mutex // one run at a time, as with the sidecar
+	runMu sync.Mutex // one run at a time
 
 	cancels     map[int]func() // the run in flight, by command id
 	cancelBelow int            // runs sent before this command id are cancelled

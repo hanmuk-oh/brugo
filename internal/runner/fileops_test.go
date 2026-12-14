@@ -12,7 +12,7 @@ func residentEngine(t *testing.T) *Engine {
 	e := NewEngine()
 	t.Cleanup(e.Close)
 	if _, err := e.Call("ping", nil); err != nil {
-		t.Fatalf("resident engine: %v (%s)", err, e.Status())
+		t.Fatalf("engine: %v (%s)", err, e.Status())
 	}
 	return e
 }

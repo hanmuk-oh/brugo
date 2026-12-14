@@ -56,7 +56,7 @@ type link struct {
 
 func (s *link) read(stdout io.Reader) {
 	// A line per message, each in memory of its own: one with a large response in it must not
-	// leave a buffer of that size behind for as long as the sidecar runs.
+	// leave a buffer of that size behind for as long as the engine runs.
 	in := bufio.NewReaderSize(stdout, 64<<10)
 	var err error
 	for err == nil {

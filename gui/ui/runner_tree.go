@@ -126,7 +126,7 @@ func (u *UI) modeToggle(gtx C, f *pickFolderState, parallel bool) D {
 		tip, label, col = "Runs in parallel: everything directly in it starts together. Click to run in order.", "Run in parallel", colAccent
 	}
 	if !can {
-		tip, col = "Parallel runs need the resident engine; bru runs everything in order.", colFaint
+		tip, col = "The engine is not running.", colFaint
 	}
 	gtx.Constraints.Min = image.Point{}
 	dims := f.mode.Layout(gtx, func(gtx C) D {

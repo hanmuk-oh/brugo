@@ -15,14 +15,14 @@ const DefaultConcurrency = 8
 type Plan struct {
 	Paths      []string // requests, collection-relative, in the order to run them
 	Delay      time.Duration
-	Iterations int // the fallback engine runs one
+	Iterations int
 	StopOnFail bool
 	Prompts    map[string]string // answers for the `{{?name}}` variables
 	EnvVars    map[string]string // override the environment's
 	Quiet      bool              // no line per request in PlanDone.Log
 	// Parallel lists the folders (collection-relative, "" = the collection) whose requests and
 	// subfolders all start together; every other folder runs them in order. Paths should be
-	// Arrange'd. The fallback engine runs everything in order.
+	// Arrange'd.
 	Parallel    []string
 	Concurrency int // requests in flight at once; 0 = DefaultConcurrency
 }
@@ -84,7 +84,7 @@ type Step struct {
 	Iteration int // from 0
 	Result    *Result
 	// Slot pairs a result with its start, and Order sorts steps as the tree does however they
-	// finish. Both are unset without the resident engine.
+	// finish. Both are unset while the engine is not running.
 	Slot  int
 	Order []int
 }

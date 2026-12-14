@@ -303,7 +303,7 @@ func (u *UI) varsBody(gtx C) D {
 	case u.engine.Status() == "starting engine…":
 		note = "The engine is starting…"
 	case !u.engine.Resident():
-		note = "Not available: brugo is running requests with `bru run`, which doesn't keep runtime variables between sends."
+		note = "Not available: the engine is not running. Restart it from the status bar."
 	case !v.loaded:
 		note = cmp.Or(v.err, "Reading…")
 	case len(v.entries) == 0:

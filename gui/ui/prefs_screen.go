@@ -211,7 +211,7 @@ func (u *UI) prefsScreen(gtx C) D {
 	}
 	rows = append(rows, note("A collection with its own proxy settings keeps using them.", false))
 	if !u.engine.Resident() && u.engine.Status() != "starting engine…" {
-		rows = append(rows, note("The fallback engine (bru run) ignores the timeout and redirect settings.", true))
+		rows = append(rows, note("The engine is not running: these settings take effect once it is restarted.", true))
 	}
 
 	return layout.Inset{Left: 16, Right: 16, Top: 10, Bottom: 8}.Layout(gtx, func(gtx C) D {

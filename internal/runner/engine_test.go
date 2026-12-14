@@ -104,7 +104,7 @@ func TestResidentEngineKeepsRuntimeVariables(t *testing.T) {
 
 	d := runSync(t, e, "me.yml", false)
 	if !e.Resident() {
-		t.Fatalf("expected resident engine, got %q", e.Status())
+		t.Fatalf("expected a running engine, got %q", e.Status())
 	}
 	if r := d.Results["me.yml"]; r == nil || r.Status != 401 || r.Passed {
 		t.Fatalf("before login: want 401/failed, got %+v (%s)", r, d.Summary)

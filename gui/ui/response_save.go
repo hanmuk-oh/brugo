@@ -88,7 +88,7 @@ func downloadBytes(r *runner.Result) ([]byte, string, error) {
 		return r.Bytes, "", nil
 	}
 	if ct := contentType(r); ct != "" && !textualType(ct) {
-		return nil, "", errors.New("the engine didn't keep this binary body (too large, or running without the resident engine)")
+		return nil, "", errors.New("the engine didn't keep this binary body (too large, or the engine was restarted)")
 	}
 	return []byte(r.Raw), " (decoded text; the exact bytes weren't available)", nil
 }

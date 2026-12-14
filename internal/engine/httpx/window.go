@@ -1,6 +1,6 @@
 package httpx
 
-// The OAuth 2.0 sign-in window, as runner/sidecar_signin.js does it: the installed Edge or
+// The OAuth 2.0 sign-in window: the installed Edge or
 // Chrome as an app window, with a profile of brugo's own, driven with the DevTools protocol
 // over a pipe (the browser's fds 3 and 4), which, unlike a debugging port, no other process
 // can join. Nothing here logs an address: the callback carries the code.

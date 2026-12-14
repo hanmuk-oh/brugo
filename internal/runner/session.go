@@ -56,7 +56,7 @@ func (s *session) add(entries ...LogEntry) {
 	s.logsRev++
 }
 
-// console takes one "console" event of the sidecar.
+// console takes one "console" event of the engine.
 func (s *session) console(line []byte) {
 	var m struct {
 		Level, Text string

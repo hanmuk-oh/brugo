@@ -1,6 +1,6 @@
 package engine
 
-// The OAuth 2.0 token operations of runner/sidecar_tools.js and sidecar_signin.js.
+// The OAuth 2.0 token operations: signing in, and showing and clearing what is held.
 
 import (
 	"context"

@@ -105,7 +105,7 @@ func TestCtrlEnterStartsRun(t *testing.T) {
 	if !h.u.Running() {
 		t.Fatal("Ctrl+Enter did not start a run")
 	}
-	h.u.WaitRun() // fallback engine with a bogus bru binary fails fast
+	h.u.WaitRun()
 	if h.u.Running() {
 		t.Fatal("run did not finish")
 	}

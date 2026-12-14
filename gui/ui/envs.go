@@ -23,7 +23,7 @@ import (
 )
 
 // The environment editor: collection environments, global (workspace) environments and the
-// collection's .env file. Environment files are read and written by the sidecar.
+// collection's .env file. Environment files are read and written by the engine.
 
 const (
 	envCollection = iota

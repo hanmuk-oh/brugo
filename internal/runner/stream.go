@@ -6,10 +6,9 @@ import (
 	"errors"
 )
 
-// WebSocket and gRPC requests. bru run can't send them, so there is no fallback: they need the
-// resident engine.
+// WebSocket and gRPC requests.
 
-var errNoStreams = errors.New("WebSocket and gRPC need the resident engine (bru internals not available)")
+var errNoStreams = errors.New("the engine is not running")
 
 // StreamRequest names a connection to open.
 type StreamRequest struct {

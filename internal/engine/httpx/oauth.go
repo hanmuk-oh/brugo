@@ -1,6 +1,6 @@
 package httpx
 
-// OAuth 2.0 as runner/sidecar_tools.js does it. Tokens are kept in memory only, per collection,
+// OAuth 2.0 as Bruno does it. Tokens are kept in memory only, per collection,
 // and neither they nor the authorization code are written anywhere.
 
 import (

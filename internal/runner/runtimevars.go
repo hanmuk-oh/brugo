@@ -6,8 +6,8 @@ import (
 	"fmt"
 )
 
-// The runtime variables of the resident engine: what bru.setVar and post-response vars left.
-// `bru run` keeps none between runs, so without the resident engine these return ErrReadOnly.
+// The runtime variables of the engine: what bru.setVar and post-response vars left. While the
+// engine is not running these return ErrReadOnly.
 
 // RuntimeVar is one runtime variable. Value is the text of a string, else its JSON.
 type RuntimeVar struct {

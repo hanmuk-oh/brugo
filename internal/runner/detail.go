@@ -53,8 +53,8 @@ func headerList(m map[string]any) []Header {
 	return out
 }
 
-// requestBody renders request.data as reported. Buffers, streams and multipart forms serialise
-// to Node internals, so only say what they are.
+// requestBody renders request.data as reported. Buffers, streams and multipart forms are not
+// text, so only say what they are.
 func requestBody(data json.RawMessage) string {
 	data = bytes.TrimSpace(data)
 	var obj map[string]json.RawMessage
