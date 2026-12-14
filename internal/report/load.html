@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Info.Collection}} load test</title>
+<style>
+  :root { --bg:#fff; --fg:#17152a; --muted:#615d80; --line:#dddbea; --box:#f5f4fb; --ok:#14784a; --bad:#b3261e; --a:#6b4fd8; --b:#c77700; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#17152a; --fg:#eceaf7; --muted:#a6a2c3; --line:#3a365a; --box:#1f1c36; --ok:#3fd08a; --bad:#ff7069; --a:#a78bfa; --b:#f0b354; } }
+  body { margin:0 auto; max-width:980px; padding:24px 16px; background:var(--bg); color:var(--fg); font:14px/1.5 system-ui, "Segoe UI", sans-serif; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  h2 { font-size:14px; margin:24px 0 6px; }
+  .muted, dt { color:var(--muted); }
+  .bad { color:var(--bad); }
+  .tiles { display:grid; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin:16px 0; }
+  .tile { background:var(--box); border:1px solid var(--line); border-radius:6px; padding:8px 10px; }
+  .tile b { display:block; font-size:18px; }
+  table { border-collapse:collapse; }
+  td, th { text-align:left; padding:3px 16px 3px 0; border-bottom:1px solid var(--line); }
+  td.n { text-align:right; font-variant-numeric:tabular-nums; }
+  .url { overflow-wrap:anywhere; }
+  svg { width:100%; height:auto; background:var(--box); border:1px solid var(--line); border-radius:6px; }
+  svg text { fill:var(--muted); font:11px system-ui, sans-serif; }
+  .key span { display:inline-block; width:10px; height:10px; border-radius:2px; margin:0 4px 0 12px; }
+</style>
+</head>
+<body>
+<h1>{{.Info.Collection}} load test</h1>
+<div class="muted">{{.Senders}} at once for {{.Elapsed}}{{if .Info.Environment}} · environment {{.Info.Environment}}{{end}}{{if not .Info.Started.IsZero}} · {{.Info.Started.Format "2006-01-02 15:04:05 MST"}}{{end}}{{if .Info.RunBy}} · by {{.Info.RunBy}}{{end}}{{if .Info.Version}} · brugo {{.Info.Version}}{{end}}</div>
+{{if .Note}}<p class="bad">{{.Note}}</p>{{end}}
+<div class="tiles">
+  <div class="tile"><span class="muted">Requests</span><b>{{.Requests}}</b></div>
+  <div class="tile"><span class="muted">A second</span><b>{{.RPS}}</b></div>
+  <div class="tile"><span class="muted">Failed</span><b{{if .AnyFailed}} class="bad"{{end}}>{{.FailedShare}}</b>{{.Failed}}</div>
+  <div class="tile"><span class="muted">Median</span><b>{{.P50}}</b></div>
+  <div class="tile"><span class="muted">95%</span><b>{{.P95}}</b></div>
+  <div class="tile"><span class="muted">99%</span><b>{{.P99}}</b></div>
+  <div class="tile"><span class="muted">Slowest</span><b>{{.Max}}</b></div>
+  <div class="tile"><span class="muted">Received</span><b>{{.Bytes}}</b></div>
+</div>
+{{if .Chart}}
+<h2>Over time</h2>
+<div class="key muted"><span style="background:var(--a)"></span>requests a second (up to {{.Chart.TopRate}})<span style="background:var(--b)"></span>95% time (up to {{.Chart.TopTime}})</div>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {{.Chart.W}} {{.Chart.H}}" role="img" aria-label="Requests a second and 95% response time over the run">
+  <polyline fill="none" stroke="var(--a)" stroke-width="2" points="{{.Chart.Rate}}"/>
+  <polyline fill="none" stroke="var(--b)" stroke-width="2" points="{{.Chart.Time}}"/>
+  <text x="6" y="{{.Chart.Base}}">0 s</text>
+  <text x="{{.Chart.W}}" y="{{.Chart.Base}}" text-anchor="end" dx="-6">{{.Chart.Last}} s</text>
+</svg>
+{{end}}
+<h2>Requests</h2>
+<table>
+{{range .Targets}}<tr><td>{{.Method}}</td><td class="url">{{.URL}}</td><td class="muted">{{.Rel}}</td></tr>
+{{end}}</table>
+{{if .Status}}
+<h2>Responses</h2>
+<table>
+{{range .Status}}<tr><td{{if .Bad}} class="bad"{{end}}>{{.Code}}</td><td class="n">{{.Count}}</td></tr>
+{{end}}</table>
+{{end}}
+{{if .Errors}}
+<h2>No response</h2>
+<table>
+{{range .Errors}}<tr><td class="bad">{{.Text}}</td><td class="n">{{.Count}}</td></tr>
+{{end}}</table>
+{{end}}
+<p class="muted">The requests were sent once as a run sends them, scripts included, and then resent as they went out. A request failed when it got no response or a status of 400 or more.</p>
+</body>
+</html>
