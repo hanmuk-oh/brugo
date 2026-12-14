@@ -17,5 +17,6 @@ type Options struct {
 	NoRedirects  bool
 	MaxRedirects int
 	ClientCerts  []ClientCert
-	Jar          *Jar // nil: no cookies
+	Jar          *Jar   // nil: no cookies
+	Conns        *Conns // nil: a connection of its own for every request
 }

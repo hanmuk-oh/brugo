@@ -73,7 +73,7 @@ func Send(ctx context.Context, r *model.HTTPRequest, o Options) (*model.HTTPResp
 		if u.Scheme != "http" && u.Scheme != "https" {
 			return nil, fmt.Errorf("unsupported protocol %q", u.Scheme)
 		}
-		transport, err := newTransport(u, o)
+		transport, done, err := o.transport(u)
 		if err != nil {
 			return nil, err
 		}
@@ -92,7 +92,7 @@ func Send(ctx context.Context, r *model.HTTPRequest, o Options) (*model.HTTPResp
 		addCookies(req.Header, u, o.Jar)
 		resp, err := transport.RoundTrip(withUserInfo(req))
 		if err != nil {
-			transport.CloseIdleConnections()
+			done()
 			return fail(err)
 		}
 		if o.Jar != nil {
@@ -103,7 +103,7 @@ func Send(ctx context.Context, r *model.HTTPRequest, o Options) (*model.HTTPResp
 		if next != nil && !o.NoRedirects && hop < limit {
 			io.Copy(io.Discard, io.LimitReader(resp.Body, 64<<10))
 			resp.Body.Close()
-			transport.CloseIdleConnections()
+			done()
 			if resp.StatusCode <= 303 && method != "HEAD" {
 				method, body = "GET", nil
 				headers.Del("Content-Type")
@@ -126,7 +126,7 @@ func Send(ctx context.Context, r *model.HTTPRequest, o Options) (*model.HTTPResp
 		decoded := false
 		out.Body, decoded, err = readBody(resp, method)
 		resp.Body.Close()
-		transport.CloseIdleConnections()
+		done()
 		if err != nil {
 			return fail(err)
 		}

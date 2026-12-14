@@ -55,6 +55,7 @@ type rnRun struct {
 	process map[string]string
 	prefs   rnPrefs
 	jar     *httpx.Jar
+	conns   *httpx.Conns // of a run of several requests
 	prompts map[string]string
 	quiet   bool
 	iter    int
@@ -144,7 +145,7 @@ func (r *rnRun) options(vars *model.Scopes, settings map[string]any) httpx.Optio
 	o := httpx.Options{
 		Insecure: p.Insecure, CACert: p.CACert, ReplaceRoots: p.CAOnly && p.CACert != "",
 		ProxyMode: p.ProxyMode, ProxyURL: p.ProxyURL, NoProxy: p.NoProxy,
-		TimeoutMs: p.Timeout, NoRedirects: p.NoFollow, MaxRedirects: 5, Jar: r.jar,
+		TimeoutMs: p.Timeout, NoRedirects: p.NoFollow, MaxRedirects: 5, Jar: r.jar, Conns: r.conns,
 	}
 	if o.ProxyMode == "" {
 		o.ProxyMode = "system"
@@ -498,6 +499,8 @@ func rnDoRun(s *Session, c *Call) (map[string]any, error) {
 
 	if len(items) > 1 || (m.Plan != nil && m.Plan.Iterations > 1) {
 		defer rnCollectLess()()
+		r.conns = httpx.NewConns()
+		defer r.conns.Close()
 	}
 
 	if m.Plan != nil {
