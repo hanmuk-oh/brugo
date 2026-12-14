@@ -103,9 +103,9 @@ sent to a server on the same machine.
 
 | Command line | brugo | Bruno CLI | Bruno CLI, developer sandbox |
 | --- | --- | --- | --- |
-| Run 2,400 requests | 6.6 s | 193–197 s | 11.4 s |
-| CPU time for that run | 7.5 s | about 178 s | 11.3 s |
-| Peak memory for that run | 66 MB | 246 MB | 447 MB |
+| Run 2,400 requests | 2.8 s | 193–197 s | 11.4 s |
+| CPU time for that run | 3.8 s | about 178 s | 11.3 s |
+| Peak memory for that run | 60 MB | 246 MB | 447 MB |
 | Run one request, start to exit | 0.12 s | 1.46 s | not measured |
 | Peak memory for one request | 28 MB | 195 MB | not measured |
 
@@ -119,14 +119,16 @@ sent to a server on the same machine.
 What these numbers do and don't say:
 
 - Most of the gap in run time is Bruno's default sandbox running test scripts. With
-  `--sandbox=developer` the two are much closer.
+  `--sandbox=developer` the gap is far smaller.
 - While it runs several requests, brugo collects garbage less often: less CPU for more memory.
-  `GOGC=100 brugo-tui run` gives the smaller footprint back, for about a third more CPU.
+  `GOGC=100 brugo-tui run` gives the smaller footprint back, for about a quarter more CPU.
+- A run keeps its connections open between requests, so the time of a request in a run doesn't
+  include connecting again. A single send still connects afresh.
 - A server on the same machine shows the largest difference. Against an API that takes a while to
   answer, both spend most of the run waiting.
 - Desktop memory is the private working set, as Task Manager shows it, summed over the app's
   processes. Both apps started with a new, empty profile; the figures are medians of three starts.
-- On the command line the 2,400 requests were run three times with brugo, twice with Bruno (once
+- On the command line the 2,400 requests were run six times with brugo, twice with Bruno (once
   with the developer sandbox), and the single request five times.
 - Scrolling and search were not measured, and brugo does less than Bruno (see
   [Limitations](#limitations)).
@@ -140,10 +142,18 @@ What these numbers do and don't say:
 - **Auth:** basic, bearer, API key and OAuth 2.0 (client credentials, password, authorization code
   with PKCE).
 - **Responses:** search, copy, save to a file or as an example, history, and test results.
+  Server-sent events (`text/event-stream`) are listed one by one while they arrive; scripts and
+  tests run on the whole response once it ends or you stop it.
 - **Filtering:** the funnel beside the filter box (in the terminal, `Filter` or `f`) narrows the
   tree by method and tag; `#tag` in the box or the search finds by tag too.
 - **Runner:** run a folder or the whole collection, optionally with folders in parallel.
   A finished run can be saved as one HTML report, with secrets masked, to share or keep as evidence. It opens in your browser once saved; the Windows app asks where to save it with Explorer's own dialog.
+- **Load test:** put a request or a folder under load with the auth, environment and variables it
+  already has: up to 200 requests at once for up to 30 minutes. Each request is sent once first
+  with its scripts (a login, say), then resent without them. brugo shows the addresses and asks
+  before it starts, then requests a second, failures, median, 95% and 99% times and a graph over
+  time, and saves them as one HTML page. HTTP and GraphQL only. For heavy load or scenarios, use a
+  load testing tool.
 - **Collections:** several collections and workspaces, folder and collection settings, cookies and
   cloning from git.
 - **Import and export:** import Postman, Insomnia, OpenAPI, Swagger, WSDL and Bruno files; export
