@@ -8,6 +8,8 @@ without one.
 
 ![The Windows app after running the sample collection](assets/screenshot-gui.png)
 
+![A finished load test: totals, response times and requests each second](assets/screenshot-load.png)
+
 brugo reads OpenCollection YAML collections (`opencollection.yml`) and legacy `.bru` collections
 (`bruno.json`). It is one binary and needs neither Node nor `bru`.
 
@@ -106,8 +108,8 @@ sent to a server on the same machine.
 | Run 2,400 requests | 2.8 s | 193–197 s | 11.4 s |
 | CPU time for that run | 3.8 s | about 178 s | 11.3 s |
 | Peak memory for that run | 60 MB | 246 MB | 447 MB |
-| Run one request, start to exit | 0.12 s | 1.46 s | not measured |
-| Peak memory for one request | 28 MB | 195 MB | not measured |
+| Run one request, start to exit | 0.10 s | 1.46 s | not measured |
+| Peak memory for one request | 24 MB | 195 MB | not measured |
 
 | Desktop app, the collection open | brugo | Bruno |
 | --- | --- | --- |
@@ -132,7 +134,7 @@ What these numbers do and don't say:
   77 MB instead of 45 MB with a small collection: the whole program file is read into memory once,
   as happens to any new program on that PC. From the second start on it is gone.
 - On the command line the 2,400 requests were run six times with brugo, twice with Bruno (once
-  with the developer sandbox), and the single request five times.
+  with the developer sandbox), and the single request, in a collection holding only that one, at least five times.
 - Scrolling and search were not measured, and brugo does less than Bruno (see
   [Limitations](#limitations)).
 
