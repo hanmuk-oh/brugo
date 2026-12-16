@@ -6,6 +6,7 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"github.com/hanmuk-oh/brugo/internal/xmlfmt"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -254,6 +255,9 @@ func prettyBody(data json.RawMessage) string {
 			if pretty, err := json.MarshalIndent(v, "", "  "); err == nil {
 				return string(pretty)
 			}
+		}
+		if x, ok := xmlfmt.Pretty(s); ok {
+			return x
 		}
 		return s
 	}

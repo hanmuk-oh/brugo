@@ -322,3 +322,15 @@ func TestToolbarClicks(t *testing.T) {
 	}
 	h.shot(t, "history-live")
 }
+
+func TestResponseXMLIsIndentedAndRawStaysAsSent(t *testing.T) {
+	var v respView
+	r := &runner.Result{Body: `<a><b>1</b></a>`, Raw: `<a><b>1</b></a>`}
+	v.show(r)
+	if v.lang != langXML || v.pretty != "<a>\n  <b>1</b>\n</a>" {
+		t.Fatalf("lang %d, shown %q", v.lang, v.pretty)
+	}
+	if r.Raw != `<a><b>1</b></a>` {
+		t.Fatalf("raw changed: %q", r.Raw)
+	}
+}

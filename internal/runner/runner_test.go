@@ -48,3 +48,9 @@ func TestStripANSI(t *testing.T) {
 		t.Errorf("got %q", got)
 	}
 }
+
+func TestPrettyBodyIndentsXML(t *testing.T) {
+	if got := prettyBody([]byte(`"<a><b>1</b></a>"`)); got != "<a>\n  <b>1</b>\n</a>" {
+		t.Errorf("got %q", got)
+	}
+}

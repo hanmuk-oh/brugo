@@ -2,6 +2,7 @@ package ui
 
 import (
 	"encoding/json"
+	"github.com/hanmuk-oh/brugo/internal/xmlfmt"
 	"strings"
 	"unsafe"
 
@@ -44,6 +45,9 @@ func (v *respView) show(r *runner.Result) {
 		}
 	case strings.HasPrefix(trimmed, "<"):
 		v.lang = langXML
+		if x, ok := xmlfmt.Pretty(trimmed); ok && x != r.Body {
+			v.pretty = x
+		}
 	}
 }
 
