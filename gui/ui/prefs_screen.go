@@ -15,7 +15,6 @@ import (
 	"gioui.org/widget/material"
 
 	"github.com/hanmuk-oh/brugo/internal/config"
-	"github.com/hanmuk-oh/brugo/internal/desktop"
 )
 
 // The Preferences screen. Changes apply and are saved as they are made.
@@ -40,11 +39,7 @@ type prefsView struct {
 	historyDD, signInDD                  dropdown
 	timeout, caFile, proxyURL, proxySkip widget.Editor
 	verify, defaultCAs, follow           widget.Bool
-	winCerts                             widget.Bool
 }
-
-// onWSL is a variable so that a test can show the WSL-only rows anywhere.
-var onWSL = desktop.OnWSL
 
 func (u *UI) loadPrefsView() {
 	v, p := &u.tools.prefs, u.cfg.Prefs
@@ -61,7 +56,6 @@ func (u *UI) loadPrefsView() {
 	v.proxyURL.SetText(p.ProxyURL)
 	v.proxySkip.SetText(p.ProxyBypass)
 	v.verify.Value, v.defaultCAs.Value, v.follow.Value = !p.SkipTLSVerify, !p.CAOnly, !p.NoFollow
-	v.winCerts.Value = !p.NoWindowsCerts
 }
 
 // setPrefs changes the preferences, saves them and puts them into effect.
@@ -89,7 +83,7 @@ func (u *UI) commitPrefs(gtx C) {
 			}
 		}
 	}
-	for _, b := range []*widget.Bool{&v.verify, &v.defaultCAs, &v.follow, &v.winCerts} {
+	for _, b := range []*widget.Bool{&v.verify, &v.defaultCAs, &v.follow} {
 		changed = b.Update(gtx) || changed
 	}
 	if !changed {
@@ -101,7 +95,6 @@ func (u *UI) commitPrefs(gtx C) {
 		p.ProxyURL = strings.TrimSpace(v.proxyURL.Text())
 		p.ProxyBypass = strings.TrimSpace(v.proxySkip.Text())
 		p.SkipTLSVerify, p.CAOnly, p.NoFollow = !v.verify.Value, !v.defaultCAs.Value, !v.follow.Value
-		p.NoWindowsCerts = !v.winCerts.Value
 	})
 	gtx.Execute(invalidate)
 }
@@ -192,13 +185,6 @@ func (u *UI) prefsScreen(gtx C) D {
 		row("CA certificate", input(&v.caFile, "path of a PEM file, optional")),
 		note(caProblem(p.CAFile), true),
 		row("", u.check(&v.defaultCAs, "Also trust the default certificates")),
-	}
-	if onWSL() {
-		rows = append(rows,
-			row("", u.check(&v.winCerts, "Trust the Windows certificates")),
-			note("Asked only when a server's authority is unknown to Linux, as Bruno on Windows would.", false))
-	}
-	rows = append(rows, []layout.Widget{
 		row("OAuth sign-in", pick(&v.signInDD, signInModes, signInLabels, signIn, func(p *config.Preferences, s string) {
 			p.SignIn = s
 			if s == "window" {
@@ -216,7 +202,7 @@ func (u *UI) prefsScreen(gtx C) D {
 				p.ProxyMode = ""
 			}
 		})),
-	}...)
+	}
 	if mode == "manual" {
 		rows = append(rows,
 			row("Proxy URL", input(&v.proxyURL, "http://user:password@host:port")),

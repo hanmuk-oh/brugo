@@ -27,7 +27,7 @@ func TestEditorCommand(t *testing.T) {
 func TestEditorPreference(t *testing.T) {
 	m, _ := setup(t)
 	m.openPrefs()
-	for range prefRows {
+	for range prefList() {
 		press(m, "down")
 	}
 	press(m, "enter", "down", "enter") // the second choice is VS Code

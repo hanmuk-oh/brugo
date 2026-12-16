@@ -381,36 +381,3 @@ func TestShotTools(t *testing.T) {
 	h.shot(t, "large-prefs")
 	New(NewTheme(), u.engine, u.col.Root, nil, nil) // back to the default theme
 }
-
-func TestWindowsCertificatesPreferenceShowsOnWSLOnly(t *testing.T) {
-	was := onWSL
-	defer func() { onWSL = was }()
-	count := map[bool]int{}
-	for _, wsl := range []bool{false, true} {
-		onWSL = func() bool { return wsl }
-		h, _ := newLiveRequest(t)
-		u := h.u
-		dir := t.TempDir()
-		u.cfg = config.Load(dir)
-		u.applyPrefs()
-		u.openPreferences()
-		h.frame()
-		if !u.tools.prefs.winCerts.Value {
-			t.Fatal("trusting the Windows certificates is the default")
-		}
-		count[wsl] = u.tools.prefs.list.Position.Count
-		if wsl && u.tools.prefs.list.Position.First != 0 {
-			t.Skip("the list is scrolled")
-		}
-		if wsl {
-			u.tools.prefs.winCerts.Value = false
-			u.setPrefs(func(p *config.Preferences) { p.NoWindowsCerts = true })
-			if !config.Load(dir).Prefs.NoWindowsCerts {
-				t.Fatal("the choice is not kept")
-			}
-		}
-	}
-	if count[true] <= count[false] {
-		t.Fatalf("rows drawn: %d off WSL, %d on WSL", count[false], count[true])
-	}
-}

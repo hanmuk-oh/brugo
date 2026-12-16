@@ -204,8 +204,8 @@ unknown authority` when only Windows trusts that authority. brugo then asks Wind
 Local Machine and Current User stores, read once with `powershell.exe`) and accepts the server if
 a Windows root vouches for it. The store is read only after that exact failure: a wrong host name
 or an expired certificate is still refused, and nothing is read when **Verify SSL certificates**
-is off or when only your **CA certificate** file is trusted. Switch it off in Preferences
-(**Windows certificates**). The terminal version has the same row.
+is off or when only your **CA certificate** file is trusted. Switch it off in the terminal
+version's Preferences (**Windows certificates**, shown only under WSL).
 
 ## OAuth 2.0 sign-in
 

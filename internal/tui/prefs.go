@@ -14,6 +14,7 @@ import (
 	"charm.land/lipgloss/v2"
 
 	"github.com/hanmuk-oh/brugo/internal/config"
+	"github.com/hanmuk-oh/brugo/internal/desktop"
 	"github.com/hanmuk-oh/brugo/internal/runner"
 )
 
@@ -56,6 +57,9 @@ func yesNo(b bool) string {
 	return "[ ] no"
 }
 
+// onWSL is a variable so that a test can show the WSL-only row anywhere.
+var onWSL = desktop.OnWSL
+
 var prefRows = []prefRow{
 	{name: "Request timeout (ms)",
 		get: func(p config.Preferences) string {
@@ -77,9 +81,6 @@ var prefRows = []prefRow{
 	{name: "Also trust default CAs",
 		value:  func(p config.Preferences) string { return yesNo(!p.CAOnly) },
 		toggle: func(p *config.Preferences) { p.CAOnly = !p.CAOnly }},
-	{name: "Windows certificates (WSL)",
-		value:  func(p config.Preferences) string { return yesNo(!p.NoWindowsCerts) },
-		toggle: func(p *config.Preferences) { p.NoWindowsCerts = !p.NoWindowsCerts }},
 	{name: "Proxy",
 		value: func(p config.Preferences) string {
 			i := slices.IndexFunc(proxyModes, func(x struct{ id, label string }) bool { return x.id == p.ProxyMode })
@@ -166,10 +167,21 @@ type prefScreen struct {
 
 func (m *Model) openPrefs() { m.enterScreen(&prefScreen{m: m, p: picker{id: "pref"}}) }
 
+// prefList is the rows to show: "Windows certificates" only where there is a Windows to ask.
+func prefList() []prefRow {
+	if !onWSL() {
+		return prefRows
+	}
+	at := slices.IndexFunc(prefRows, func(r prefRow) bool { return r.name == "Also trust default CAs" }) + 1
+	return slices.Insert(slices.Clone(prefRows), at, prefRow{name: "Windows certificates (WSL)",
+		value:  func(p config.Preferences) string { return yesNo(!p.NoWindowsCerts) },
+		toggle: func(p *config.Preferences) { p.NoWindowsCerts = !p.NoWindowsCerts }})
+}
+
 // edit changes the row the cursor is on.
 func (s *prefScreen) edit() tea.Cmd {
 	m, i := s.m, s.p.at
-	r := prefRows[i]
+	r := prefList()[i]
 	switch {
 	case r.toggle != nil:
 		m.setPrefs(r.toggle)
@@ -188,7 +200,7 @@ func (s *prefScreen) edit() tea.Cmd {
 }
 
 func (s *prefScreen) clearValue() {
-	if r := prefRows[s.p.at]; r.set != nil {
+	if r := prefList()[s.p.at]; r.set != nil {
 		s.m.setPrefs(func(p *config.Preferences) { r.set(p, "") })
 	} else if r.name == "External editor (^O)" {
 		s.m.setPrefs(func(p *config.Preferences) { p.Editor = "" })
@@ -206,8 +218,8 @@ func (s *prefScreen) buttons() []zbutton {
 func (s *prefScreen) view(w, h int) string {
 	p := s.m.cfg.Prefs
 	out := []string{accent.Render(" Preferences"), s.m.zoneButtons(s.buttons()), ""}
-	out = append(out, s.p.view(s.m, len(prefRows), w-2, len(prefRows), func(i int) string {
-		r := prefRows[i]
+	out = append(out, s.p.view(s.m, len(prefList()), w-2, len(prefList()), func(i int) string {
+		r := prefList()[i]
 		v := ""
 		if r.value != nil {
 			v = r.value(p)
@@ -239,7 +251,7 @@ func (s *prefScreen) key(msg tea.KeyPressMsg) tea.Cmd {
 	case "delete", "backspace":
 		s.clearValue()
 	default:
-		s.p.key(k, len(prefRows))
+		s.p.key(k, len(prefList()))
 	}
 	return nil
 }
@@ -248,13 +260,13 @@ func (s *prefScreen) click(msg tea.MouseClickMsg) tea.Cmd {
 	if cmd, ok := s.m.zoneClick(s.buttons(), msg); ok {
 		return cmd
 	}
-	if _, ok := s.p.click(s.m, msg, len(prefRows)); ok {
+	if _, ok := s.p.click(s.m, msg, len(prefList())); ok {
 		return s.edit()
 	}
 	return nil
 }
 
-func (s *prefScreen) wheel(delta int)        { s.p.wheel(delta, len(prefRows)) }
+func (s *prefScreen) wheel(delta int)        { s.p.wheel(delta, len(prefList())) }
 func (s *prefScreen) update(tea.Msg) tea.Cmd { return nil }
 
 func init() {

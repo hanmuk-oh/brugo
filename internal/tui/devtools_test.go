@@ -97,6 +97,9 @@ func TestPreferencesApplyAtStartAndWhenChanged(t *testing.T) {
 }
 
 func TestWindowsCertificatesCanBeSwitchedOff(t *testing.T) {
+	was := onWSL
+	defer func() { onWSL = was }()
+	onWSL = func() bool { return true }
 	root := t.TempDir()
 	write(t, root, "opencollection.yml", "opencollection: 1.0.0\n\ninfo:\n  name: P\n")
 	write(t, root, "a.yml", "info:\n  name: A\n  type: http\n  seq: 1\n\nhttp:\n  method: GET\n  url: http://x\n")
@@ -116,5 +119,16 @@ func TestWindowsCertificatesCanBeSwitchedOff(t *testing.T) {
 	}
 	if !config.Load(dir).Prefs.NoWindowsCerts {
 		t.Fatal("not kept")
+	}
+}
+
+func TestWindowsCertificatesRowIsOnlyOnWSL(t *testing.T) {
+	was := onWSL
+	defer func() { onWSL = was }()
+	onWSL = func() bool { return false }
+	off := len(prefList())
+	onWSL = func() bool { return true }
+	if len(prefList()) != off+1 {
+		t.Fatalf("rows: %d off WSL, %d on WSL", off, len(prefList()))
 	}
 }
