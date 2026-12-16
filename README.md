@@ -48,6 +48,14 @@ brugo-tui --version
 The download is checked against the release's `SHA256SUMS`. Set `BRUGO_NO_UPDATE_CHECK=1` to stop
 brugo looking for releases.
 
+## Privacy
+
+brugo collects and sends no usage data, crash reports or identifiers, and has no accounts. The
+only traffic is what you ask for: your requests, sign-in and token calls to the servers you name,
+and the `git` commands you run, which use your own git. The terminal version also looks for a new
+release at start (a plain request to github.com that carries no version or collection data; see
+**Update** to turn it off). The Windows app makes no such request.
+
 ## Build
 
 Needs Go 1.26 or later. No C compiler.
