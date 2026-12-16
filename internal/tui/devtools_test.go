@@ -95,3 +95,26 @@ func TestPreferencesApplyAtStartAndWhenChanged(t *testing.T) {
 		t.Fatal("complains about a proxy that is off")
 	}
 }
+
+func TestWindowsCertificatesCanBeSwitchedOff(t *testing.T) {
+	root := t.TempDir()
+	write(t, root, "opencollection.yml", "opencollection: 1.0.0\n\ninfo:\n  name: P\n")
+	write(t, root, "a.yml", "info:\n  name: A\n  type: http\n  seq: 1\n\nhttp:\n  method: GET\n  url: http://x\n")
+	eng := runner.NewEngine()
+	t.Cleanup(eng.Close)
+	dir := t.TempDir()
+	cfg := config.Load(dir)
+	m, err := New(eng, cfg, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	m.openPrefs()
+	wantOnScreen(t, m, "Windows certificates (WSL)")
+	press(m, "down", "down", "down", "down", "down", "enter")
+	if !cfg.Prefs.NoWindowsCerts {
+		t.Fatalf("not switched off: %+v", cfg.Prefs)
+	}
+	if !config.Load(dir).Prefs.NoWindowsCerts {
+		t.Fatal("not kept")
+	}
+}

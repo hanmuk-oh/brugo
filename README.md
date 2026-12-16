@@ -197,6 +197,16 @@ and saving over a changed file asks first.
 | `Alt+S` | GraphQL schema documentation |
 | `^Q` / `q` | quit |
 
+## Certificates under WSL
+
+A server signed by a company's own authority fails under WSL with `x509: certificate signed by
+unknown authority` when only Windows trusts that authority. brugo then asks Windows (the
+Local Machine and Current User stores, read once with `powershell.exe`) and accepts the server if
+a Windows root vouches for it. The store is read only after that exact failure: a wrong host name
+or an expired certificate is still refused, and nothing is read when **Verify SSL certificates**
+is off or when only your **CA certificate** file is trusted. Switch it off in Preferences
+(**Windows certificates**). The terminal version has the same row.
+
 ## OAuth 2.0 sign-in
 
 The sign-in page opens in your default browser (the Windows one under WSL). A callback on

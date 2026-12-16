@@ -10,6 +10,9 @@ type Options struct {
 	Insecure     bool   // don't verify certificates
 	CACert       string // extra roots, a PEM file
 	ReplaceRoots bool   // trust only CACert
+	// WindowsCerts also trusts what Windows' certificate store does, for a server whose
+	// authority the other roots don't know. It matters under WSL only.
+	WindowsCerts bool
 	ProxyMode    string // "off" | "system" | "manual"
 	ProxyURL     string // for manual, credentials included
 	NoProxy      string

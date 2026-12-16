@@ -21,7 +21,7 @@ import (
 func (m *Model) applyPrefs() {
 	p := m.cfg.Prefs
 	m.eng.SetPrefs(runner.Prefs{
-		TimeoutMs: p.TimeoutMs, Insecure: p.SkipTLSVerify, CAFile: p.CAFile, CAOnly: p.CAOnly,
+		TimeoutMs: p.TimeoutMs, Insecure: p.SkipTLSVerify, CAFile: p.CAFile, CAOnly: p.CAOnly, NoWindowsCerts: p.NoWindowsCerts,
 		ProxyMode: p.ProxyMode, ProxyURL: p.ProxyURL, ProxyBypass: p.ProxyBypass, NoFollow: p.NoFollow,
 		CookieFile: m.cfg.CookieFile(),
 	})
@@ -77,6 +77,9 @@ var prefRows = []prefRow{
 	{name: "Also trust default CAs",
 		value:  func(p config.Preferences) string { return yesNo(!p.CAOnly) },
 		toggle: func(p *config.Preferences) { p.CAOnly = !p.CAOnly }},
+	{name: "Windows certificates (WSL)",
+		value:  func(p config.Preferences) string { return yesNo(!p.NoWindowsCerts) },
+		toggle: func(p *config.Preferences) { p.NoWindowsCerts = !p.NoWindowsCerts }},
 	{name: "Proxy",
 		value: func(p config.Preferences) string {
 			i := slices.IndexFunc(proxyModes, func(x struct{ id, label string }) bool { return x.id == p.ProxyMode })

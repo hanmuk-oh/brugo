@@ -23,15 +23,16 @@ func init() {
 
 // prefsValues are the send settings that apply to every collection (runner.Prefs).
 type prefsValues struct {
-	Timeout     int    `json:"timeout"`
-	Insecure    bool   `json:"insecure"`
-	CACert      string `json:"cacert"`
-	CAOnly      bool   `json:"caOnly"`
-	ProxyMode   string `json:"proxyMode"`
-	ProxyURL    string `json:"proxyUrl"`
-	ProxyBypass string `json:"proxyBypass"`
-	NoFollow    bool   `json:"noFollow"`
-	CookieFile  string `json:"cookieFile"`
+	Timeout        int    `json:"timeout"`
+	Insecure       bool   `json:"insecure"`
+	CACert         string `json:"cacert"`
+	CAOnly         bool   `json:"caOnly"`
+	NoWindowsCerts bool   `json:"noWindowsCerts"`
+	ProxyMode      string `json:"proxyMode"`
+	ProxyURL       string `json:"proxyUrl"`
+	ProxyBypass    string `json:"proxyBypass"`
+	NoFollow       bool   `json:"noFollow"`
+	CookieFile     string `json:"cookieFile"`
 }
 
 // prefsGet reads State["prefs"], a json.RawMessage.

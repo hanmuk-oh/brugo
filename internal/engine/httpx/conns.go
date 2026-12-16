@@ -47,7 +47,7 @@ func (o Options) transport(u *url.URL) (*http.Transport, func(), error) {
 			break
 		}
 	}
-	key := fmt.Sprintf("%t\x00%q\x00%t\x00%q\x00%q\x00%q\x00%q", o.Insecure, o.CACert, o.ReplaceRoots, o.ProxyMode, o.ProxyURL, o.NoProxy, cert)
+	key := fmt.Sprintf("%t\x00%q\x00%t\x00%t\x00%q\x00%q\x00%q\x00%q", o.Insecure, o.CACert, o.ReplaceRoots, o.WindowsCerts, o.ProxyMode, o.ProxyURL, o.NoProxy, cert)
 	c := o.Conns
 	c.mu.Lock()
 	defer c.mu.Unlock()

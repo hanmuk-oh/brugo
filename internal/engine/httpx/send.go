@@ -356,6 +356,7 @@ func certMatches(domain string, u *url.URL) bool {
 
 func tlsConfig(u *url.URL, o Options) (*tls.Config, error) {
 	config := &tls.Config{InsecureSkipVerify: o.Insecure}
+	var base *x509.CertPool // nil: the system's
 	if o.CACert != "" && !o.Insecure {
 		data, err := os.ReadFile(o.CACert)
 		if err != nil {
@@ -370,7 +371,13 @@ func tlsConfig(u *url.URL, o Options) (*tls.Config, error) {
 		if !pool.AppendCertsFromPEM(data) {
 			return nil, errors.New("CA certificate: no certificate in the file")
 		}
-		config.RootCAs = pool
+		config.RootCAs, base = pool, pool
+	}
+	if o.WindowsCerts && !o.Insecure && !o.ReplaceRoots {
+		// The checking is done here, to the standard library's rules, so that the store is
+		// read only for a server the usual roots turn down.
+		config.InsecureSkipVerify = true
+		config.VerifyConnection = verifyWithWindows(base)
 	}
 	for _, c := range o.ClientCerts {
 		if !certMatches(c.Domain, u) {

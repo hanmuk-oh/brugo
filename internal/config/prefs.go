@@ -8,14 +8,15 @@ type Preferences struct {
 	UIFont   int    `json:"uiFontSize,omitempty"`   // 0 = 14
 	CodeFont int    `json:"codeFontSize,omitempty"` // 0 = 13
 
-	TimeoutMs     int    `json:"requestTimeoutMs,omitempty"` // 0 = none
-	SkipTLSVerify bool   `json:"skipTlsVerification,omitempty"`
-	CAFile        string `json:"caCertificate,omitempty"`
-	CAOnly        bool   `json:"ignoreDefaultCaCertificates,omitempty"`
-	ProxyMode     string `json:"proxyMode,omitempty"` // "off" or "manual", else the system's
-	ProxyURL      string `json:"proxyUrl,omitempty"`
-	ProxyBypass   string `json:"proxyBypass,omitempty"`
-	NoFollow      bool   `json:"dontFollowRedirects,omitempty"`
+	TimeoutMs      int    `json:"requestTimeoutMs,omitempty"` // 0 = none
+	SkipTLSVerify  bool   `json:"skipTlsVerification,omitempty"`
+	CAFile         string `json:"caCertificate,omitempty"`
+	CAOnly         bool   `json:"ignoreDefaultCaCertificates,omitempty"`
+	NoWindowsCerts bool   `json:"dontUseWindowsCertificates,omitempty"` // under WSL
+	ProxyMode      string `json:"proxyMode,omitempty"`                  // "off" or "manual", else the system's
+	ProxyURL       string `json:"proxyUrl,omitempty"`
+	ProxyBypass    string `json:"proxyBypass,omitempty"`
+	NoFollow       bool   `json:"dontFollowRedirects,omitempty"`
 
 	HistoryLimit int `json:"responseHistory,omitempty"` // responses kept per request; 0 = 20
 

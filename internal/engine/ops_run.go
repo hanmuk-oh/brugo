@@ -33,15 +33,16 @@ var (
 )
 
 type rnPrefs struct {
-	Insecure   bool   `json:"insecure"`
-	CACert     string `json:"cacert"`
-	CAOnly     bool   `json:"caOnly"`
-	ProxyMode  string `json:"proxyMode"`
-	ProxyURL   string `json:"proxyUrl"`
-	NoProxy    string `json:"proxyBypass"`
-	Timeout    int    `json:"timeout"`
-	NoFollow   bool   `json:"noFollow"`
-	CookieFile string `json:"cookieFile"`
+	Insecure       bool   `json:"insecure"`
+	CACert         string `json:"cacert"`
+	CAOnly         bool   `json:"caOnly"`
+	NoWindowsCerts bool   `json:"noWindowsCerts"`
+	ProxyMode      string `json:"proxyMode"`
+	ProxyURL       string `json:"proxyUrl"`
+	NoProxy        string `json:"proxyBypass"`
+	Timeout        int    `json:"timeout"`
+	NoFollow       bool   `json:"noFollow"`
+	CookieFile     string `json:"cookieFile"`
 }
 
 // rnRun is one run or connection.
@@ -144,7 +145,8 @@ func (r *rnRun) options(vars *model.Scopes, settings map[string]any) httpx.Optio
 	p := r.prefs
 	o := httpx.Options{
 		Insecure: p.Insecure, CACert: p.CACert, ReplaceRoots: p.CAOnly && p.CACert != "",
-		ProxyMode: p.ProxyMode, ProxyURL: p.ProxyURL, NoProxy: p.NoProxy,
+		WindowsCerts: !p.NoWindowsCerts && !p.Insecure && !(p.CAOnly && p.CACert != ""),
+		ProxyMode:    p.ProxyMode, ProxyURL: p.ProxyURL, NoProxy: p.NoProxy,
 		TimeoutMs: p.Timeout, NoRedirects: p.NoFollow, MaxRedirects: 5, Jar: r.jar, Conns: r.conns,
 	}
 	if o.ProxyMode == "" {

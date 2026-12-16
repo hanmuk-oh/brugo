@@ -106,7 +106,7 @@ func (u *UI) applyPrefs() {
 	codeScale = float32(code) / defaultCodeFont / textScale
 	followByDefault = !p.NoFollow
 	u.engine.SetPrefs(runner.Prefs{
-		TimeoutMs: p.TimeoutMs, Insecure: p.SkipTLSVerify, CAFile: p.CAFile, CAOnly: p.CAOnly,
+		TimeoutMs: p.TimeoutMs, Insecure: p.SkipTLSVerify, CAFile: p.CAFile, CAOnly: p.CAOnly, NoWindowsCerts: p.NoWindowsCerts,
 		ProxyMode: p.ProxyMode, ProxyURL: p.ProxyURL, ProxyBypass: p.ProxyBypass, NoFollow: p.NoFollow,
 		CookieFile: u.cfg.CookieFile(),
 	})
