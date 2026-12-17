@@ -20,10 +20,15 @@ tui-all:
 	cp LICENSE dist/
 	sh tools/notices.sh > dist/THIRD-PARTY-NOTICES.txt
 
-# Everything a release carries: the terminal version and the Windows desktop app.
-.PHONY: release
-release: tui-all
+# The Windows desktop app, in dist/.
+.PHONY: gui-windows-dist
+gui-windows-dist:
+	mkdir -p dist
 	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C gui -trimpath -ldflags="$(LDFLAGS) -H=windowsgui -X github.com/hanmuk-oh/brugo/internal/update.Version=$(BRUGO_VERSION)" -o ../dist/brugo-gui-windows-amd64.exe .
+
+# Everything a release carries except the Linux app: the terminal version and the Windows app.
+.PHONY: release
+release: tui-all gui-windows-dist
 
 # The Linux desktop app. It needs a C compiler and the X11/Wayland/EGL dev packages (the release
 # workflow installs them), so it is not part of `release`. Wayland and X11 both; no Vulkan.

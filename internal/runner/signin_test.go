@@ -17,6 +17,25 @@ import (
 	"time"
 )
 
+// browserProfile is a folder for a browser's profile. The browser may still be writing into it
+// when the test ends, so it is removed again for a while instead of once.
+func browserProfile(t *testing.T) string {
+	dir, err := os.MkdirTemp("", "brugo-signin-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() {
+		for i := 0; i < 50; i++ {
+			if os.RemoveAll(dir) == nil {
+				return
+			}
+			time.Sleep(200 * time.Millisecond)
+		}
+		t.Logf("left %s behind", dir)
+	})
+	return filepath.Join(dir, "signin-profile")
+}
+
 // signinProvider is an authorization server whose "case" parameter chooses how it gets to the
 // callback, plus a callback server that must never be asked for anything.
 type signinProvider struct {
@@ -339,7 +358,7 @@ func TestSigninWithoutAWindow(t *testing.T) {
 func TestSigninWindowHeadless(t *testing.T) {
 	t.Setenv("BRUGO_APP_BROWSER", "")
 	e := signinEngine(t)
-	profile := filepath.Join(t.TempDir(), "signin-profile")
+	profile := browserProfile(t)
 	headless := map[string]any{"headless": true, "profile": profile}
 
 	// Without a browser an empty callback still announces (the system browser's loopback).
