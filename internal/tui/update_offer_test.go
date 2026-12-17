@@ -47,3 +47,18 @@ func TestNoOfferWithoutANewerRelease(t *testing.T) {
 		}
 	}
 }
+
+// The command is there whatever the preference says.
+func TestCheckForUpdatesIsAlwaysInThePalette(t *testing.T) {
+	m, _ := setup(t)
+	for _, off := range []bool{false, true} {
+		m.cfg.Prefs.NoUpdateCheck = off
+		found := false
+		for _, c := range m.commands() {
+			found = found || c.title == "Check for Updates"
+		}
+		if !found {
+			t.Fatalf("no Check for Updates (NoUpdateCheck=%v)", off)
+		}
+	}
+}

@@ -1,4 +1,4 @@
-# Tests brugo, builds the terminal version for every platform and the desktop app for Windows.
+# Tests brugo, builds the terminal version for every platform and the desktop app for Windows and Linux.
 # A v* tag also makes a release. The desktop app's own tests need a GPU and run locally only.
 name: build
 
@@ -37,7 +37,6 @@ jobs:
       - name: Build
         run: |
           make release
-          cd dist && sha256sum brugo-* > SHA256SUMS
 
       - uses: actions/upload-artifact@v7
         with:
@@ -45,9 +44,40 @@ jobs:
           path: dist/
           if-no-files-found: error
 
+  # The desktop app for Linux needs cgo. It is built on the oldest runner we have so that it runs
+  # on older glibc too (Ubuntu 22.04 and later, Debian 12 and later).
+  linux-gui:
+    runs-on: ubuntu-22.04
+    env:
+      BRUGO_VERSION: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || '' }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+
+      - name: Install the window system headers
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libwayland-dev libxkbcommon-dev libegl1-mesa-dev \
+            libx11-dev libxkbcommon-x11-dev libx11-xcb-dev libxcursor-dev libxfixes-dev
+
+      - name: Vet the Linux app
+        run: go vet -C gui -tags novulkan ./...
+
+      - name: Build
+        run: make gui-linux
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: brugo-linux-gui
+          path: dist/
+          if-no-files-found: error
+
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: build
+    needs: [build, linux-gui]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -59,7 +89,18 @@ jobs:
           name: brugo
           path: dist
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: brugo-linux-gui
+          path: dist
+
+      - name: Checksums
+        run: cd dist && sha256sum brugo-* > SHA256SUMS
+
       - name: Publish the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --notes-file .github/release-notes.md --generate-notes
+        run: |
+          # The notes name this release's own files.
+          sed "s|@TAG@|$GITHUB_REF_NAME|g" .github/release-notes.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --notes-file notes.md --generate-notes

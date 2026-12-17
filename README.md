@@ -1,16 +1,28 @@
-# brugo
+<p align="center">
+  <img src="assets/app-icon.svg" width="96" alt="brugo logo" />
+</p>
 
-A terminal client and a Windows desktop app for OpenCollection API collections
-(`opencollection.yml`, the open format [Bruno](https://www.usebruno.com/) uses), written in Go.
-Send, edit and test requests in a window, or over SSH, in WSL and anywhere else without one.
+<h1 align="center">brugo</h1>
+
+<h3 align="center">A small client for OpenCollection API collections, in the terminal and on Windows and Linux.</h3>
+
+<p align="center">
+  <a href="https://github.com/hanmuk-oh/brugo/releases/latest">Download</a> ·
+  <a href="#install">Install</a> ·
+  <a href="#features">Features</a> ·
+  <a href="#performance">Performance</a>
+</p>
+
+A personal project. It opens `opencollection.yml` collections (the open format
+[Bruno](https://www.usebruno.com/) uses) and older `.bru` ones, and is written in Go. Send, edit and
+test requests in a window, or over SSH, in WSL and anywhere else without one. It is one binary and
+needs neither Node nor `bru`.
 
 ![brugo-tui showing a request and its response, with the collection tree on the left](assets/screenshot.png)
 
-![The Windows app after running the sample collection](assets/screenshot-gui.png)
+![The desktop app (on Windows) after running the sample collection](assets/screenshot-gui.png)
 
 ![A finished load test: totals, response times and requests each second](assets/screenshot-load.png)
-
-brugo also opens older `.bru` collections (`bruno.json`). It is one binary and needs neither Node nor `bru`.
 
 ## Install
 
@@ -19,26 +31,49 @@ Download from the [latest release](https://github.com/hanmuk-oh/brugo/releases/l
 | You want | File |
 |---|---|
 | The Windows app | `brugo-gui-windows-amd64.exe` |
+| The Linux app | `brugo-gui-linux-amd64` |
 | The terminal version | `brugo-tui-<os>-<arch>` for Linux, Windows or macOS |
 
-The Windows app is one file with nothing to install. It is not code-signed, so Windows SmartScreen
-asks once: choose **More info**, then **Run anyway**. To update it, download the new file.
+### Windows app (desktop)
 
-The terminal version can also be installed with Go 1.26 or later:
+One file with nothing to install. It is not code-signed, so Windows SmartScreen asks once: choose
+**More info**, then **Run anyway**.
+
+### Linux app (desktop)
+
+- **Needs:** Ubuntu 22.04 / Debian 12 or newer, on Wayland or X11.
+- **Run:** make it executable (`chmod +x brugo-gui-linux-amd64`) and start it. Or, in one go,
+  download the latest release and run it:
+
+  ```sh
+  curl -fLo brugo https://github.com/hanmuk-oh/brugo/releases/latest/download/brugo-gui-linux-amd64 \
+    && chmod +x brugo && ./brugo
+  ```
+
+- **Libraries:** a desktop install already has them. On a minimal one, install
+  `libwayland-client0 libxkbcommon0 libxkbcommon-x11-0 libegl1 libx11-6 libx11-xcb1 libxcursor1
+  libxfixes3`.
+
+### Terminal version
+
+Download `brugo-tui-<os>-<arch>` (on Linux x86-64:
+`curl -fLo brugo-tui https://github.com/hanmuk-oh/brugo/releases/latest/download/brugo-tui-linux-amd64 && chmod +x brugo-tui`),
+or install it with Go 1.26 or later:
 
 ```sh
 go install github.com/hanmuk-oh/brugo/cmd/brugo-tui@latest
 ```
 
-That installs `brugo-tui` in `$(go env GOPATH)/bin`. The Windows app can't be installed this way.
+That installs `brugo-tui` in `$(go env GOPATH)/bin`. The desktop apps can't be installed this way.
 
 ## Update
 
-This is for the terminal version.
+This is for the terminal version and the desktop apps.
 
 When a newer release exists, brugo says so at start and offers **Update** or **Cancel**. Nothing
-is replaced unless you choose Update; after Cancel it does not ask about that version again. You can
-also update from the shell:
+is replaced unless you choose Update; after Cancel it does not ask about that version again. To
+check later, run **Check for Updates** from the command palette (it offers a skipped version too).
+You can also update the terminal version from the shell:
 
 ```sh
 brugo-tui update
@@ -46,37 +81,44 @@ brugo-tui --version
 ```
 
 The download is checked against the release's `SHA256SUMS`. Set `BRUGO_NO_UPDATE_CHECK=1` to stop
-brugo looking for releases.
+brugo looking for releases, or turn off **Check for updates at start** in Preferences.
 
 ## Privacy
 
 brugo collects and sends no usage data, crash reports or identifiers, and has no accounts. The
 only traffic is what you ask for: your requests, sign-in and token calls to the servers you name,
-and the `git` commands you run, which use your own git. The terminal version also looks for a new
+and the `git` commands you run, which use your own git. brugo also looks for a new
 release at start (a plain request to github.com that carries no version or collection data; see
-**Update** to turn it off). The Windows app makes no such request.
+**Update** to turn it off).
 
 ## Build
 
-Needs Go 1.26 or later. No C compiler.
+Needs Go 1.26 or later. A C compiler is needed only for the Linux app.
 
 ```sh
-make tui        # builds ./brugo-tui
-make tui-all    # Linux, Windows and macOS binaries in dist/
-make windows    # the Windows app, ./brugo.exe
-make release    # everything a release carries, in dist/
+make tui          # the terminal version, ./brugo-tui
+make tui-all      # terminal binaries for Linux, Windows and macOS in dist/
+make gui-windows  # the Windows app, ./brugo.exe
+make gui-linux    # the Linux app, dist/brugo-gui-linux-amd64
+make release      # everything a release carries except the Linux app, in dist/
 ```
 
-Without `make`: `CGO_ENABLED=0 go build -o brugo-tui ./cmd/brugo-tui`
+The Linux app also needs the X11, Wayland and EGL development packages
+(`libwayland-dev libxkbcommon-dev libegl1-mesa-dev libx11-dev libxkbcommon-x11-dev libx11-xcb-dev
+libxcursor-dev libxfixes-dev` on Debian and Ubuntu). Without `make`, the terminal version builds with
+`CGO_ENABLED=0 go build -o brugo-tui ./cmd/brugo-tui`.
 
 The terminal version is used on Linux and WSL; its macOS and native Windows builds compile but have
-not been tried. The Windows app is new.
+not been tried. The desktop apps are newer than the terminal version.
 
 ## Run
 
 ```sh
 ./brugo-tui path/to/collection    # or run it with no argument inside a collection
 ```
+
+The desktop apps take the same argument. With none, and outside a collection, they reopen the last
+collection you had open.
 
 Everything can be clicked. In the tree and the response a plain letter is enough; `?` lists every
 key. While brugo has the mouse, hold `Shift` to select text the terminal's way.
@@ -127,52 +169,81 @@ sent to a server on the same machine.
 
 What these numbers do and don't say:
 
+**Run time and CPU**
+
 - Most of the gap in run time is Bruno's default sandbox running test scripts. With
   `--sandbox=developer` the gap is far smaller.
-- While it runs several requests, brugo collects garbage less often: less CPU for more memory.
-  `GOGC=100 brugo-tui run` gives the smaller footprint back, for about a quarter more CPU.
 - A run keeps its connections open between requests, so the time of a request in a run doesn't
   include connecting again. A single send still connects afresh.
 - A server on the same machine shows the largest difference. Against an API that takes a while to
   answer, both spend most of the run waiting.
+
+**Memory**
+
+- While it runs several requests, brugo collects garbage less often: less CPU for more memory.
+  `GOGC=100 brugo-tui run` gives the smaller footprint back, for about a quarter more CPU.
 - Desktop memory is the private working set, as Task Manager shows it, summed over the app's
-  processes. Both apps started with a new, empty profile; the figures are medians of three starts.
+  processes.
 - The first start of a newly downloaded or updated `brugo.exe` on Windows shows more memory, about
   77 MB instead of 45 MB with a small collection: the whole program file is read into memory once,
   as happens to any new program on that PC. From the second start on it is gone.
+
+**How it was measured**
+
+- Both desktop apps started with a new, empty profile; the figures are medians of three starts.
 - On the command line the 2,400 requests were run six times with brugo, twice with Bruno (once
-  with the developer sandbox), and the single request, in a collection holding only that one, at least five times.
+  with the developer sandbox), and the single request, in a collection holding only that one, at
+  least five times.
 - Scrolling and search were not measured, and brugo does less than Bruno (see
   [Limitations](#limitations)).
 
 ## Features
 
-- **Requests:** HTTP, GraphQL (schema loading, docs and completion) and WebSocket. Params, headers,
+### Requests
+
+- **Protocols:** HTTP, GraphQL (schema loading, docs and completion) and WebSocket. Params, headers,
   body, auth, vars, scripts, assertions, tests, docs and settings are editable.
-- **Variables:** collection and global environments, `.env`, runtime variables that persist between
-  sends, prompt variables (`{{?Your question}}`) and `{{` completion.
 - **Auth:** basic, bearer, API key and OAuth 2.0 (client credentials, password, authorization code
   with PKCE).
-- **Responses:** search, copy, save to a file or as an example, history, and test results.
-  Server-sent events (`text/event-stream`) are listed one by one while they arrive; scripts and
-  tests run on the whole response once it ends or you stop it.
-- **Filtering:** the funnel beside the filter box (in the terminal, `Filter` or `f`) narrows the
-  tree by method and tag; `#tag` in the box or the search finds by tag too.
+- **Variables:** collection and global environments, `.env`, runtime variables that persist between
+  sends, prompt variables (`{{?Your question}}`) and `{{` completion.
+
+### Responses
+
+- **Viewing:** search, copy, save to a file or as an example, history, and test results.
+- **Server-sent events:** `text/event-stream` responses are listed one by one while they arrive;
+  scripts and tests run on the whole response once it ends or you stop it.
+
+### Running and testing
+
 - **Runner:** run a folder or the whole collection, optionally with folders in parallel.
-  A finished run can be saved as one HTML report, with secrets masked, to share or keep as evidence. It opens in your browser once saved; the Windows app asks where to save it with Explorer's own dialog.
+  A finished run can be saved as one HTML report, with secrets masked, to share or keep as
+  evidence. It opens in your browser once saved (on Windows, saving asks with Explorer's own dialog).
 - **Load test:** put a request or a folder under load with the auth, environment and variables it
   already has: up to 200 requests at once for up to 30 minutes. Each request is sent once first
   with its scripts (a login, say), then resent without them. brugo shows the addresses and asks
   before it starts, then requests a second, failures, median, 95% and 99% times and a graph over
   time, and saves them as one HTML page. HTTP and GraphQL only. For heavy load or scenarios, use a
   load testing tool.
-- **Collections:** several collections and workspaces, folder and collection settings, cookies and
+
+### Collections
+
+- **Organising:** several collections and workspaces, folder and collection settings, cookies and
   cloning from git.
+- **Finding:** the funnel beside the filter box (in the terminal, `Filter` or `f`) narrows the
+  tree by method and tag; `#tag` in the box or the search finds by tag too.
 - **Import and export:** import Postman, Insomnia, OpenAPI, Swagger, WSDL and Bruno files; export
   to Bruno or Postman.
 - **Git:** changes (compared field by field), history, branches, stashes, fetch, pull and push.
-- **Also:** command palette, code generation (curl, fetch, Python, Go), console and network log,
-  external editor.
+
+### Around them
+
+- **Command palette:** `Ctrl+P` (in the terminal and the desktop apps) searches commands, including
+  **Check for Updates**; take out the `>` to search requests.
+- **Tools:** code generation (curl, fetch, Python, Go), console and network log, external editor.
+- **Window (desktop apps):** the top bar is the title bar, with its own minimize, maximize and close
+  buttons on Windows and Wayland, and on X11 for the main window. `BRUGO_NATIVE_FRAME=1` brings back
+  the system's.
 
 Files changed by an editor or by git show up within a few seconds. Unsaved edits are never replaced,
 and saving over a changed file asks first.
@@ -247,6 +318,7 @@ brugo keeps its own settings, separate from the Bruno app's, in `~/.config/brugo
 | `BRUGO_WORKSPACE` | Bruno workspace that provides the global environments |
 | `BRUGO_BROWSER` | program that opens the OAuth 2.0 sign-in page |
 | `BRUGO_NO_UPDATE_CHECK` | don't look for newer releases at start |
+| `BRUGO_NATIVE_FRAME` | desktop apps: keep the system's window frame |
 | `BRUGO_DEBUG` | log engine start and stop to stderr |
 
 ## Sample collection
@@ -267,19 +339,17 @@ Some requests fail on purpose or for now: `users/get-missing-user` shows a faile
 
 ## Development
 
+The desktop apps are in `gui/`, built with [Gio](https://gioui.org); the terminal version is in
+`cmd/brugo-tui` and `internal/`, and both share the engine.
+
 Import and export use [Bruno's converters](https://github.com/usebruno/bruno) (MIT), built into
 brugo and run by its own JavaScript engine. `internal/convert/js/` holds the source of that bundle;
 `make converters` rebuilds it (this needs Node).
 
-GitHub Actions tests and builds every push. A tag such as `v1.0.0` also makes a release with the
-binaries.
+GitHub Actions tests and builds every push, the Linux app on Ubuntu 22.04 so that it runs on older
+systems. A tag such as `v1.0.0` also makes a release with the binaries.
 
 ## License
 
 brugo is under the [MIT license](LICENSE). `make tui-all` writes the licences of the libraries in
 the binaries to `dist/THIRD-PARTY-NOTICES.txt`; releases include it.
-
-## Desktop app
-
-The repository also contains a desktop GUI (`gui/`, built with [Gio](https://gioui.org)). It is still
-being tested and is not released.

@@ -17,8 +17,9 @@ import (
 	"github.com/hanmuk-oh/brugo/internal/collection"
 )
 
-// The palette works like VS Code's: it searches requests (Ctrl+P, Ctrl+K), or commands when
-// the text starts with ">" (Ctrl+Shift+P). Type to filter, Enter to run.
+// The palette works like VS Code's: it searches requests (Ctrl+K, or Ctrl+P with the ">" taken
+// out), or commands when the text starts with ">" (Ctrl+P, Ctrl+Shift+P). Type to filter,
+// Enter to run.
 const commandPrefix = ">"
 
 type command struct {
@@ -101,6 +102,7 @@ func (u *UI) commands() []command {
 	add("Preferences", "", plain(u.openPreferences))
 	add("Cookies", "", plain(u.openCookies))
 	add("Toggle Devtools", "", plain(u.toggleDevtools))
+	add("Check for Updates", "", plain(func() { u.lookForUpdate(true) }))
 	if u.col == nil {
 		return out
 	}

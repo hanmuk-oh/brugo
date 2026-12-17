@@ -3,8 +3,11 @@ package ui
 import (
 	"image"
 	"image/color"
+	"time"
 
 	"gioui.org/f32"
+	"gioui.org/io/event"
+	"gioui.org/io/pointer"
 	"gioui.org/io/system"
 	"gioui.org/layout"
 	"gioui.org/op"
@@ -19,8 +22,25 @@ import (
 
 const winButtonWidth = unit.Dp(46)
 
+// WindowControls is what a window without a system frame needs done for it on X11, where Gio
+// leaves moving, sizing, minimizing and maximizing to the window manager's frame. Resize takes a
+// _NET_WM_MOVERESIZE direction: 0 top left, 1 top, 2 top right, 3 right, 4 bottom right,
+// 5 bottom, 6 bottom left, 7 left.
+type WindowControls interface {
+	Move()
+	Resize(direction int)
+	Minimize()
+	SetMaximized(on bool)
+	Maximized() bool
+}
+
 type windowFrame struct {
-	own                      bool // the window has no system title bar
+	ctl                      WindowControls // nil where the platform does it (Windows, Wayland)
+	canMaximize              bool           // double click on the bar maximizes (not in dialogs)
+	lastPress                time.Duration
+	dragTag                  bool
+	edges                    [8]bool // tags of the resize edges
+	own                      bool    // the window has no system title bar
 	maximized                bool
 	height                   int // of the title bar, this frame
 	action                   system.Action
@@ -29,6 +49,19 @@ type windowFrame struct {
 
 // UseOwnFrame makes the top bar the title bar, for a window opened without decorations.
 func (u *UI) UseOwnFrame() { u.frame.own = true }
+
+// UseControls is UseOwnFrame for an X11 window, whose frame was removed by c.
+func (u *UI) UseControls(c WindowControls) {
+	u.frame.own, u.frame.ctl, u.frame.canMaximize = true, c, true
+	u.frame.maximized = c.Maximized()
+}
+
+// RefreshMaximized asks the window manager whether the window is maximized now.
+func (u *UI) RefreshMaximized() {
+	if c := u.frame.ctl; c != nil {
+		u.frame.maximized = c.Maximized()
+	}
+}
 
 // TakeWindowAction returns what a window button asked for, once. The window performs it
 // after the frame has been handed over.
@@ -52,9 +85,7 @@ func (u *UI) titleBar(gtx C) D {
 	u.frame.height = dims.Size.Y
 
 	// Under the controls: their own areas are on top, so they stay clickable.
-	drag := clip.Rect{Max: image.Pt(gtx.Constraints.Max.X, dims.Size.Y)}.Push(gtx.Ops)
-	system.ActionInputOp(system.ActionMove).Add(gtx.Ops)
-	drag.Pop()
+	u.frame.dragArea(gtx, image.Pt(gtx.Constraints.Max.X, dims.Size.Y))
 
 	bar := clip.Rect{Max: image.Pt(gtx.Constraints.Max.X, dims.Size.Y)}.Push(gtx.Ops)
 	paint.ColorOp{Color: colPanel}.Add(gtx.Ops)
@@ -70,11 +101,18 @@ func (u *UI) windowButtons(gtx C) {
 	if !f.own {
 		return
 	}
+	f.resizeEdges(gtx)
 	if f.minBtn.Clicked(gtx) {
-		f.action = system.ActionMinimize
+		if f.ctl != nil {
+			f.ctl.Minimize()
+		} else {
+			f.action = system.ActionMinimize
+		}
 	}
 	if f.maxBtn.Clicked(gtx) {
-		if f.maximized {
+		if f.ctl != nil {
+			f.toggleMaximize()
+		} else if f.maximized {
 			f.action = system.ActionUnmaximize
 		} else {
 			f.action = system.ActionMaximize
@@ -116,6 +154,77 @@ func (u *UI) windowButtons(gtx C) {
 		})
 		off.Pop()
 		x += w
+	}
+}
+
+// dragArea makes the area of this size, at the origin, move the window when it is pressed, and
+// a double click on it (X11) maximize it. Controls drawn after it stay clickable.
+func (f *windowFrame) dragArea(gtx C, size image.Point) {
+	drag := clip.Rect{Max: size}.Push(gtx.Ops)
+	defer drag.Pop()
+	c := f.ctl
+	if c == nil {
+		system.ActionInputOp(system.ActionMove).Add(gtx.Ops)
+		return
+	}
+	event.Op(gtx.Ops, &f.dragTag)
+	for {
+		ev, ok := gtx.Event(pointer.Filter{Target: &f.dragTag, Kinds: pointer.Press})
+		if !ok {
+			return
+		}
+		if e, ok := ev.(pointer.Event); ok && e.Buttons.Contain(pointer.ButtonPrimary) {
+			if e.Time-f.lastPress > 0 && e.Time-f.lastPress < 400*time.Millisecond && f.canMaximize {
+				f.lastPress = 0
+				f.toggleMaximize()
+			} else {
+				f.lastPress = e.Time
+				c.Move()
+			}
+		}
+	}
+}
+
+func (f *windowFrame) toggleMaximize() {
+	f.maximized = !f.maximized
+	f.ctl.SetMaximized(f.maximized)
+}
+
+// resizeEdges are the strips along the window's edges that start a resize, for a window
+// whose frame is gone.
+func (f *windowFrame) resizeEdges(gtx C) {
+	if f.ctl == nil || f.maximized {
+		return
+	}
+	w, h := gtx.Constraints.Max.X, gtx.Constraints.Max.Y
+	e, c := gtx.Dp(4), gtx.Dp(10)
+	for i, r := range []struct {
+		area image.Rectangle
+		dir  int
+		cur  pointer.Cursor
+	}{
+		{image.Rect(0, 0, c, c), 0, pointer.CursorNorthWestResize},
+		{image.Rect(c, 0, w-c, e), 1, pointer.CursorNorthResize},
+		{image.Rect(w-c, 0, w, c), 2, pointer.CursorNorthEastResize},
+		{image.Rect(w-e, c, w, h-c), 3, pointer.CursorEastResize},
+		{image.Rect(w-c, h-c, w, h), 4, pointer.CursorSouthEastResize},
+		{image.Rect(c, h-e, w-c, h), 5, pointer.CursorSouthResize},
+		{image.Rect(0, h-c, c, h), 6, pointer.CursorSouthWestResize},
+		{image.Rect(0, c, e, h-c), 7, pointer.CursorWestResize},
+	} {
+		st := clip.Rect(r.area).Push(gtx.Ops)
+		event.Op(gtx.Ops, &f.edges[i])
+		r.cur.Add(gtx.Ops)
+		st.Pop()
+		for {
+			ev, ok := gtx.Event(pointer.Filter{Target: &f.edges[i], Kinds: pointer.Press})
+			if !ok {
+				break
+			}
+			if e, ok := ev.(pointer.Event); ok && e.Buttons.Contain(pointer.ButtonPrimary) {
+				f.ctl.Resize(r.dir)
+			}
+		}
 	}
 }
 

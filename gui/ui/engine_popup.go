@@ -19,6 +19,7 @@ import (
 	"gioui.org/widget/material"
 
 	"github.com/hanmuk-oh/brugo/internal/runner"
+	"github.com/hanmuk-oh/brugo/internal/update"
 )
 
 type engineView struct {
@@ -85,7 +86,11 @@ func engineRows(in runner.Info) [][2]string {
 	case runner.EngineStopped:
 		state = "Stopped"
 	}
-	return [][2]string{{"State", state}, {"Engine", "brugo"}, {"Version", cmp.Or(in.Version, "—")}, {"Last error", cmp.Or(in.Error, "—")}}
+	app := "development build"
+	if v := update.Current(); update.IsRelease(v) {
+		app = v
+	}
+	return [][2]string{{"State", state}, {"App version", app}, {"Engine", "brugo"}, {"Version", cmp.Or(in.Version, "—")}, {"Last error", cmp.Or(in.Error, "—")}}
 }
 
 // restartEngine starts a new engine, asking first when there is something to lose.

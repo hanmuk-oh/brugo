@@ -18,6 +18,8 @@ type Preferences struct {
 	ProxyBypass    string `json:"proxyBypass,omitempty"`
 	NoFollow       bool   `json:"dontFollowRedirects,omitempty"`
 
+	NoUpdateCheck bool `json:"dontCheckForUpdates,omitempty"` // at start
+
 	HistoryLimit int `json:"responseHistory,omitempty"` // responses kept per request; 0 = 20
 
 	SignIn string `json:"oauthSignIn,omitempty"` // "system" browser, else a window of brugo's own

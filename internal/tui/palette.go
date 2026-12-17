@@ -69,6 +69,7 @@ func (m *Model) commands() []command {
 		}
 	}
 	add("Reload from Disk", "^L", run(m.reloadAll))
+	add("Check for Updates", "", func() tea.Cmd { m.status = "Looking for updates…"; return checkForUpdate })
 	add("Reset Runtime Variables", "", run(func() {
 		m.eng.ResetVars()
 		m.status = "Runtime variables cleared"

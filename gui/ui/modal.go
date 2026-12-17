@@ -23,6 +23,7 @@ type modal struct {
 	ok             string // primary button, "" = none
 	danger         bool
 	onOK           func(value string)
+	onCancel       func()        // the Cancel button or Escape
 	body           layout.Widget // extra content below the message
 	width          unit.Dp
 
@@ -76,6 +77,9 @@ func (u *UI) layoutModal(gtx C) {
 		if e, ok := ev.(key.Event); ok && e.State == key.Press {
 			if e.Name == key.NameEscape {
 				u.modal = nil
+				if m.onCancel != nil {
+					m.onCancel()
+				}
 				return
 			}
 			u.submitModal()
@@ -101,6 +105,9 @@ func (u *UI) layoutModal(gtx C) {
 	}
 	if m.cancel.Clicked(gtx) {
 		u.modal = nil
+		if m.onCancel != nil {
+			m.onCancel()
+		}
 	}
 	if u.modal != m {
 		return

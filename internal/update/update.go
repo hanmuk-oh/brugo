@@ -1,4 +1,4 @@
-// Package update finds newer releases of brugo-tui and replaces the program with one.
+// Package update finds newer releases of brugo and replaces the program with one.
 package update
 
 import (
@@ -21,6 +21,9 @@ import (
 
 // Version is set by release builds (-ldflags -X).
 var Version string
+
+// App is which program this is, as its release file names it: "tui", or "gui" for the desktop app.
+var App = "tui"
 
 var repo = "https://github.com/hanmuk-oh/brugo"
 
@@ -80,7 +83,7 @@ func Latest(ctx context.Context) (string, error) {
 
 // asset is the name of this platform's binary in a release.
 func asset() string {
-	name := "brugo-tui-" + runtime.GOOS + "-" + runtime.GOARCH
+	name := "brugo-" + App + "-" + runtime.GOOS + "-" + runtime.GOARCH
 	if runtime.GOOS == "windows" {
 		name += ".exe"
 	}

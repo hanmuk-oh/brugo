@@ -48,13 +48,13 @@ func TestCommandPalette(t *testing.T) {
 	h.frame()
 	h.press("P", key.ModShortcut)
 	h.frame()
-	if len(u.palette.shown) == 0 || u.palette.shown[0].title != "Login" {
-		t.Fatalf("Ctrl+P lists requests: %+v", u.palette.shown)
+	if u.palette.input.Text() != ">" || u.palette.shown[0].title != "Open Collection…" {
+		t.Fatalf("Ctrl+P starts with > and lists commands: %q %q", u.palette.input.Text(), u.palette.shown[0].title)
 	}
-	u.palette.input.SetText(">")
+	u.palette.input.SetText("")
 	h.frame()
-	if u.palette.shown[0].title != "Open Collection…" {
-		t.Fatalf("> lists commands: %q", u.palette.shown[0].title)
+	if len(u.palette.shown) == 0 || u.palette.shown[0].title != "Login" {
+		t.Fatalf("without the > it lists requests: %+v", u.palette.shown)
 	}
 	h.press(key.NameEscape, 0)
 	if u.palette != nil {

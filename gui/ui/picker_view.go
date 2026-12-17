@@ -3,9 +3,11 @@ package ui
 import (
 	"image"
 	"image/color"
+	"os"
 	"path/filepath"
 	"strings"
 
+	"gioui.org/app"
 	"gioui.org/f32"
 	"gioui.org/font"
 	"gioui.org/io/event"
@@ -62,8 +64,16 @@ func (v pickerView) layout(gtx C) D {
 	p.drain()
 	v.handle(gtx)
 	fill(gtx, colBg)
-	return layout.Flex{Axis: layout.Vertical}.Layout(gtx,
-		layout.Rigid(v.header),
+	f := &v.UI.frame
+	dims := layout.Flex{Axis: layout.Vertical}.Layout(gtx,
+		layout.Rigid(func(gtx C) D {
+			call, dims := record(gtx, v.header)
+			if f.own {
+				f.dragArea(gtx, dims.Size)
+			}
+			call.Add(gtx.Ops)
+			return dims
+		}),
 		layout.Rigid(hline),
 		layout.Flexed(1, func(gtx C) D {
 			return layout.Flex{}.Layout(gtx,
@@ -75,6 +85,29 @@ func (v pickerView) layout(gtx C) D {
 		layout.Rigid(hline),
 		layout.Rigid(v.footer),
 	)
+	if f.own { // no frame of the system's: an edge of our own, which can be grabbed to resize
+		w, h := float32(dims.Size.X), float32(dims.Size.Y)
+		box(gtx.Ops, 0, 0, w, 1, colBorder)
+		box(gtx.Ops, 0, h-1, w, h, colBorder)
+		box(gtx.Ops, 0, 0, 1, h, colBorder)
+		box(gtx.Ops, w-1, 0, w, h, colBorder)
+		f.resizeEdges(gtx)
+	}
+	return dims
+}
+
+// frameless takes the system's frame off this window on Wayland, as for the main window; the
+// header then moves it and the edges size it. On X11 it keeps the window manager's frame: a
+// window without one was left behind, black, after it closed.
+func (v pickerView) frameless(w *app.Window, e event.Event) {
+	if os.Getenv("BRUGO_NATIVE_FRAME") != "" {
+		return
+	}
+	f := &v.UI.frame
+	if h := FrameHooks.Wayland; h != nil && h(e) {
+		w.Option(app.Decorated(false))
+		f.own = true
+	}
 }
 
 // handle processes keys, editor submits and buttons before drawing.

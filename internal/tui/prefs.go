@@ -81,6 +81,9 @@ var prefRows = []prefRow{
 	{name: "Also trust default CAs",
 		value:  func(p config.Preferences) string { return yesNo(!p.CAOnly) },
 		toggle: func(p *config.Preferences) { p.CAOnly = !p.CAOnly }},
+	{name: "Check for updates at start",
+		value:  func(p config.Preferences) string { return yesNo(!p.NoUpdateCheck) },
+		toggle: func(p *config.Preferences) { p.NoUpdateCheck = !p.NoUpdateCheck }},
 	{name: "Proxy",
 		value: func(p config.Preferences) string {
 			i := slices.IndexFunc(proxyModes, func(x struct{ id, label string }) bool { return x.id == p.ProxyMode })

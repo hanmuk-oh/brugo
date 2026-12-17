@@ -66,6 +66,12 @@ func (m *Model) footer(message string, w int) string {
 	if lipgloss.Width(left)+lipgloss.Width(usage)+2 > w {
 		usage, _, _ = strings.Cut(usage, " · ")
 	}
+	// The version goes in the corner, after the usage, where it fits.
+	if ver := versionShort(); usage == "" {
+		usage = ver
+	} else if lipgloss.Width(left)+lipgloss.Width(usage)+lipgloss.Width(ver)+6 <= w {
+		usage += "  " + ver
+	}
 	room := w - lipgloss.Width(usage) - 2
 	const tail = "  ^P palette  ^Q quit"
 	if head, ok := strings.CutSuffix(left, tail); ok && usage != "" {

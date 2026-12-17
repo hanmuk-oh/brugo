@@ -13,7 +13,10 @@ import (
 )
 
 // latestMsg is what the look for a newer release found.
-type latestMsg struct{ version, current string }
+type latestMsg struct {
+	version, current string
+	manual           bool // asked for from the palette: answers even when there is nothing new
+}
 
 type updatedMsg struct {
 	version string
@@ -23,7 +26,7 @@ type updatedMsg struct {
 // CheckUpdates has Init look for a newer release, unless this is a development build or
 // BRUGO_NO_UPDATE_CHECK is set.
 func (m *Model) CheckUpdates() {
-	m.checkUpdates = update.IsRelease(update.Current()) && os.Getenv("BRUGO_NO_UPDATE_CHECK") == ""
+	m.checkUpdates = !m.cfg.Prefs.NoUpdateCheck && update.IsRelease(update.Current()) && os.Getenv("BRUGO_NO_UPDATE_CHECK") == ""
 }
 
 // versionLabel names this build; one that isn't of a release has no number worth showing.
@@ -34,15 +37,41 @@ func versionLabel() string {
 	return "brugo development build"
 }
 
-func lookForUpdate() tea.Msg {
+// versionShort is the number in the footer's corner, or "dev" for a build that isn't of a release.
+func versionShort() string {
+	if v := update.Current(); update.IsRelease(v) {
+		return v
+	}
+	return "dev"
+}
+
+func lookForUpdate() tea.Msg { return look(false) }
+
+// checkForUpdate is the palette's Check for Updates.
+func checkForUpdate() tea.Msg { return look(true) }
+
+func look(manual bool) tea.Msg {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
-	v, _ := update.Latest(ctx) // offline or blocked: say nothing
-	return latestMsg{version: v, current: update.Current()}
+	v, err := update.Latest(ctx) // offline or blocked: say nothing, unless asked
+	if err != nil && manual {
+		return updatedMsg{err: err}
+	}
+	return latestMsg{version: v, current: update.Current(), manual: manual}
 }
 
 func (m *Model) offerUpdate(msg latestMsg) {
-	if !update.Newer(msg.version, msg.current) || msg.version == m.cfg.SkippedUpdate {
+	if msg.manual && !update.IsRelease(msg.current) {
+		m.status = "This is a development build; it has no release to update from"
+		return
+	}
+	if !update.Newer(msg.version, msg.current) {
+		if msg.manual {
+			m.status = "brugo " + msg.current + " is up to date"
+		}
+		return
+	}
+	if msg.version == m.cfg.SkippedUpdate && !msg.manual {
 		return
 	}
 	// Not over something the user is in the middle of.
@@ -65,6 +94,10 @@ func (m *Model) offerUpdate(msg latestMsg) {
 }
 
 func (m *Model) updated(msg updatedMsg) {
+	if msg.err != nil && msg.version == "" {
+		m.status = "Couldn't look for updates: " + clean(msg.err.Error())
+		return
+	}
 	if msg.err != nil {
 		m.status = "Update failed: " + clean(msg.err.Error())
 		return

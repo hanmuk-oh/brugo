@@ -745,7 +745,7 @@ func (u *UI) shortcuts(gtx C) {
 			break
 		}
 		if e, ok := ev.(key.Event); ok && e.State == key.Press {
-			u.openPalette(e.Modifiers.Contain(key.ModShift))
+			u.openPalette(e.Name == "P") // Ctrl+P starts with ">" as in the terminal version; Ctrl+K searches requests
 			return
 		}
 	}

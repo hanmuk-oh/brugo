@@ -25,6 +25,13 @@ tui-all:
 release: tui-all
 	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C gui -trimpath -ldflags="$(LDFLAGS) -H=windowsgui -X github.com/hanmuk-oh/brugo/internal/update.Version=$(BRUGO_VERSION)" -o ../dist/brugo-gui-windows-amd64.exe .
 
+# The Linux desktop app. It needs a C compiler and the X11/Wayland/EGL dev packages (the release
+# workflow installs them), so it is not part of `release`. Wayland and X11 both; no Vulkan.
+.PHONY: gui-linux
+gui-linux:
+	mkdir -p dist
+	CGO_ENABLED=1 go build -C gui -tags novulkan -trimpath -ldflags="$(LDFLAGS) -X github.com/hanmuk-oh/brugo/internal/update.Version=$(BRUGO_VERSION)" -o ../dist/brugo-gui-linux-amd64 .
+
 # Rebuilds the converters built into brugo (needs Node).
 .PHONY: converters
 converters:
@@ -44,12 +51,14 @@ sample-server:
 	go run -C examples/sample-server .
 
 # The GUI (gui/) is a module of its own.
-.PHONY: build windows run test snapshot clean
+.PHONY: build gui-windows windows run test snapshot clean
 build:
 	go build -C gui -tags $(TAGS) -trimpath -ldflags="$(LDFLAGS)" -o ../brugo .
 
 # Native Windows binary, cross-compiled (Gio needs no C compiler there).
-windows:
+# `make windows` is the old name.
+windows: gui-windows
+gui-windows:
 	CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -C gui -trimpath -ldflags="$(LDFLAGS) -H=windowsgui" -o ../brugo.exe .
 
 run: build

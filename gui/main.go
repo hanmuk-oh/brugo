@@ -22,6 +22,7 @@ import (
 	"github.com/hanmuk-oh/brugo/gui/ui"
 	"github.com/hanmuk-oh/brugo/internal/config"
 	"github.com/hanmuk-oh/brugo/internal/runner"
+	"github.com/hanmuk-oh/brugo/internal/update"
 )
 
 // preferWSLGPU makes Mesa render through the WSL GPU (d3d12) instead of the llvmpipe CPU
@@ -43,6 +44,9 @@ func preferWSLGPU() {
 }
 
 func main() {
+	ui.FrameHooks.X11, ui.FrameHooks.Wayland = x11Controls, onWayland
+	update.App = "gui"
+	update.Cleanup()
 	preferWSLGPU()
 	// At rest the live heap is small (11 to 13 MB when measured), so collecting at half the
 	// default costs little and keeps garbage from adding as much again on top of it.
@@ -96,12 +100,13 @@ func main() {
 	app.Main()
 }
 
-// ownFrame: on Windows the top bar is the title bar, as in VS Code.
+// ownFrame: on Windows (and on Wayland, see loop) the top bar is the title bar, as in VS Code.
 func ownFrame() bool { return runtime.GOOS == "windows" && os.Getenv("BRUGO_NATIVE_FRAME") == "" }
 
 func loop(w *app.Window, engine *runner.Engine, start string, cfg *config.Config) error {
 	th := ui.NewTheme()
 	u := ui.New(th, engine, start, w.Invalidate, cfg)
+	u.CheckUpdates()
 	width, height := 1280, 800
 	if cfg.Width > 0 && cfg.Height > 0 {
 		width, height = cfg.Width, cfg.Height
@@ -120,6 +125,15 @@ func loop(w *app.Window, engine *runner.Engine, start string, cfg *config.Config
 	for {
 		ev := w.Event()
 		u.Handle(ev)
+		if onWayland(ev) && os.Getenv("BRUGO_NATIVE_FRAME") == "" {
+			// Wayland: the top bar is the title bar here too; the compositor resizes by the edges.
+			w.Option(app.Decorated(false))
+			u.UseOwnFrame()
+		}
+		if c := x11Controls(ev); c != nil && os.Getenv("BRUGO_NATIVE_FRAME") == "" {
+			// X11: the same, with moving and sizing done through the window manager.
+			u.UseControls(c)
+		}
 		switch e := ev.(type) {
 		case app.DestroyEvent:
 			u.SaveSession()
@@ -137,6 +151,7 @@ func loop(w *app.Window, engine *runner.Engine, start string, cfg *config.Config
 			}
 			focused = e.Config.Focused
 			windowed = e.Config.Mode == app.Windowed
+			u.RefreshMaximized()
 		case app.FrameEvent:
 			gtx := app.NewContext(&ops, e)
 			if windowed && e.Metric.PxPerDp > 0 {

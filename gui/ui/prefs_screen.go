@@ -39,6 +39,7 @@ type prefsView struct {
 	historyDD, signInDD                  dropdown
 	timeout, caFile, proxyURL, proxySkip widget.Editor
 	verify, defaultCAs, follow           widget.Bool
+	updates                              widget.Bool
 }
 
 func (u *UI) loadPrefsView() {
@@ -56,6 +57,7 @@ func (u *UI) loadPrefsView() {
 	v.proxyURL.SetText(p.ProxyURL)
 	v.proxySkip.SetText(p.ProxyBypass)
 	v.verify.Value, v.defaultCAs.Value, v.follow.Value = !p.SkipTLSVerify, !p.CAOnly, !p.NoFollow
+	v.updates.Value = !p.NoUpdateCheck
 }
 
 // setPrefs changes the preferences, saves them and puts them into effect.
@@ -83,7 +85,7 @@ func (u *UI) commitPrefs(gtx C) {
 			}
 		}
 	}
-	for _, b := range []*widget.Bool{&v.verify, &v.defaultCAs, &v.follow} {
+	for _, b := range []*widget.Bool{&v.verify, &v.defaultCAs, &v.follow, &v.updates} {
 		changed = b.Update(gtx) || changed
 	}
 	if !changed {
@@ -95,6 +97,7 @@ func (u *UI) commitPrefs(gtx C) {
 		p.ProxyURL = strings.TrimSpace(v.proxyURL.Text())
 		p.ProxyBypass = strings.TrimSpace(v.proxySkip.Text())
 		p.SkipTLSVerify, p.CAOnly, p.NoFollow = !v.verify.Value, !v.defaultCAs.Value, !v.follow.Value
+		p.NoUpdateCheck = !v.updates.Value
 	})
 	gtx.Execute(invalidate)
 }
@@ -195,6 +198,9 @@ func (u *UI) prefsScreen(gtx C) D {
 		section("RESPONSE HISTORY"),
 		row("Keep per request", pick(&v.historyDD, historyLimits, nil, strconv.Itoa(u.historyLimit()), func(p *config.Preferences, s string) { p.HistoryLimit, _ = strconv.Atoi(s) })),
 		note("Kept in brugo's settings folder, never in the collection. Bodies over 1 MB are not kept.", false),
+		section("UPDATES"),
+		row("Updates", u.check(&v.updates, "Check for updates at start")),
+		note("Takes effect the next time brugo starts. Check for Updates in the palette works either way.", false),
 		section("PROXY"),
 		row("Proxy", pick(&v.proxyDD, prefProxyModes, proxyLabels, mode, func(p *config.Preferences, s string) {
 			p.ProxyMode = s

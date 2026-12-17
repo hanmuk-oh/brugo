@@ -108,6 +108,7 @@ func (u *UI) showDialog(mode pickMode, start string, done func(string)) {
 				if h, ok := windowHandle(e); ok {
 					p.hwnd = h
 				}
+				v.frameless(d.w, e)
 			case app.FrameEvent:
 				gtx := app.NewContext(&ops, e)
 				v.layout(gtx)
