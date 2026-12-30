@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	gioui.org v0.10.3
-	github.com/andybalholm/brotli v1.2.0 // indirect
+	github.com/andybalholm/brotli v1.2.7 // indirect
 	github.com/coder/websocket v1.8.16 // indirect
 	github.com/dop251/goja v0.0.0-20261211211448-69b1258aead8 // indirect
 	github.com/go-text/typesetting v0.3.6-0.20261025142056-be47f20d0c71
